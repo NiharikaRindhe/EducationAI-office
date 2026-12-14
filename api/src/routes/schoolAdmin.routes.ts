@@ -54,6 +54,8 @@ import {
   schoolAdminIdsController,
   schoolAdminExportController,
   bulkResetCredentialsController,
+  credentialSheetController,
+  formatCredentialSheetController,
   bulkMoveController,
   bulkSetActiveController,
   bulkExitController,
@@ -94,6 +96,12 @@ schoolAdminRouter.get('/students/directory', schoolAdminListController);
 schoolAdminRouter.get('/students/directory/ids', schoolAdminIdsController);
 schoolAdminRouter.get('/students/directory/export', schoolAdminExportController);
 schoolAdminRouter.post('/students/bulk/reset-credentials', bulkResetCredentialsController);
+/* Resets the selected logins AND downloads them as one .xlsx. Mutating, by
+   necessity — see credentialSheetController. */
+schoolAdminRouter.post('/students/credentials-sheet', credentialSheetController);
+/* Formats credentials the caller already has. Read-only — used right after an
+   import/add, where the resetting variant above would invalidate them. */
+schoolAdminRouter.post('/students/credentials-sheet/format', formatCredentialSheetController);
 schoolAdminRouter.post('/students/bulk/move', bulkMoveController);
 schoolAdminRouter.post('/students/bulk/active', bulkSetActiveController);
 // Archiving a leaver, and undoing it. Deliberately not a DELETE —

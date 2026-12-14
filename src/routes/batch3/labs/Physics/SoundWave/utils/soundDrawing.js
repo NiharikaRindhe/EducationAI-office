@@ -2,7 +2,9 @@ import { CLR, PARTICLE_COLS, PARTICLE_ROWS, MAX_DISP_PX } from "../constants/sou
 
 // ─── Background & grid ────────────────────────────────────────────────────────
 export function clearCanvas(ctx, W, H, isDark) {
-  ctx.fillStyle = isDark ? "#060a10" : CLR.bg;
+  const isLight = isDark !== undefined ? !isDark : (CLR.bg === "#ffffff" || CLR.bg === "#f8fafc");
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = isLight ? "#ffffff" : "#0d1117";
   ctx.fillRect(0, 0, W, H);
 }
 
@@ -129,11 +131,14 @@ export function drawParticles(ctx, tankLeft, tankTop, tankW, tankH, dispArr) {
     const baseX = tankLeft + col * step + dispPx;
 
     // Color particles: Cyan for compression peaks, Amber/White for rarefactions
+    const isLight = CLR.bg === "#ffffff" || CLR.bg === "#f8fafc";
     const alpha = Math.min(0.95, Math.max(0.2, 0.4 + compression * 0.5));
     ctx.fillStyle = compression > 0.1
       ? `rgba(0, 229, 255, ${alpha})`
       : compression < -0.1
       ? `rgba(227, 179, 65, ${alpha * 0.7})`
+      : isLight
+      ? `rgba(15, 23, 42, ${0.28 + Math.abs(disp) * 0.25})`
       : `rgba(240, 246, 252, ${0.3 + Math.abs(disp) * 0.2})`;
 
     for (let row = 0; row < PARTICLE_ROWS; row++) {
@@ -156,9 +161,10 @@ export function drawParticles(ctx, tankLeft, tankTop, tankW, tankH, dispArr) {
  */
 export function drawWaveGraph(ctx, gLeft, gTop, gW, gH, dispArr, targetArr, noiseArr) {
   const midY = gTop + gH / 2;
+  const isLight = CLR.bg === "#ffffff" || CLR.bg === "#f8fafc";
 
   // Background
-  ctx.fillStyle = CLR.bg;
+  ctx.fillStyle = isLight ? "#ffffff" : CLR.bg;
   ctx.fillRect(gLeft, gTop, gW, gH);
 
   // Centre baseline axis
@@ -174,16 +180,44 @@ export function drawWaveGraph(ctx, gLeft, gTop, gW, gH, dispArr, targetArr, nois
 
   // Y-axis labels & Direction
   ctx.fillStyle = CLR.muted;
-  ctx.font      = "9px monospace";
+  ctx.font      = "bold 13px 'Outfit', sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText("Displacement (y)", gLeft + 6, gTop + 12);
-  ctx.fillText("0", gLeft + 6, midY - 3);
+  ctx.fillText("Displacement (y)", gLeft + 10, gTop + 18);
+  ctx.fillText("0", gLeft + 10, midY - 4);
   ctx.textAlign = "right";
-  ctx.fillText("Distance (x) →", gLeft + gW - 6, gTop + 12);
+  ctx.fillText("Distance (x) →", gLeft + gW - 10, gTop + 18);
   ctx.restore();
 
   const ampPx = (gH / 2) * 0.78;
-  const step  = gW / (dispArr.length - 1);
+
+  // Helper to draw anti-aliased, silky-smooth waveform curves
+  const drawSmoothWavePath = (arr) => {
+    if (!arr || arr.length < 2) return;
+    const n = arr.length;
+    const step = gW / (n - 1);
+    ctx.beginPath();
+    if (n < 160) {
+      ctx.moveTo(gLeft, midY - arr[0] * ampPx);
+      for (let i = 0; i < n - 1; i++) {
+        const x0 = gLeft + i * step;
+        const y0 = midY - arr[i] * ampPx;
+        const x1 = gLeft + (i + 1) * step;
+        const y1 = midY - arr[i + 1] * ampPx;
+        const mx = (x0 + x1) * 0.5;
+        const my = (y0 + y1) * 0.5;
+        ctx.quadraticCurveTo(x0, y0, mx, my);
+      }
+      ctx.lineTo(gLeft + (n - 1) * step, midY - arr[n - 1] * ampPx);
+    } else {
+      for (let i = 0; i < n; i++) {
+        const px = gLeft + i * step;
+        const py = midY - arr[i] * ampPx;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+    }
+    ctx.stroke();
+  };
 
   // Target silhouette (Mode 1 — dashed amber)
   if (targetArr) {
@@ -192,13 +226,9 @@ export function drawWaveGraph(ctx, gLeft, gTop, gW, gH, dispArr, targetArr, nois
     ctx.lineWidth   = 1.5;
     ctx.setLineDash([5, 4]);
     ctx.globalAlpha = 0.65;
-    ctx.beginPath();
-    for (let i = 0; i < targetArr.length; i++) {
-      const px = gLeft + i * step;
-      const py = midY - targetArr[i] * ampPx;
-      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-    }
-    ctx.stroke();
+    ctx.lineCap     = "round";
+    ctx.lineJoin    = "round";
+    drawSmoothWavePath(targetArr);
     ctx.setLineDash([]);
     ctx.restore();
   }
@@ -209,13 +239,9 @@ export function drawWaveGraph(ctx, gLeft, gTop, gW, gH, dispArr, targetArr, nois
     ctx.strokeStyle = CLR.noise;
     ctx.lineWidth   = 1.5;
     ctx.globalAlpha = 0.7;
-    ctx.beginPath();
-    for (let i = 0; i < noiseArr.length; i++) {
-      const px = gLeft + i * step;
-      const py = midY - noiseArr[i] * ampPx;
-      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-    }
-    ctx.stroke();
+    ctx.lineCap     = "round";
+    ctx.lineJoin    = "round";
+    drawSmoothWavePath(noiseArr);
     ctx.restore();
   }
 
@@ -225,14 +251,9 @@ export function drawWaveGraph(ctx, gLeft, gTop, gW, gH, dispArr, targetArr, nois
   ctx.lineWidth   = 2.4;
   ctx.shadowColor = CLR.wave;
   ctx.shadowBlur  = 10;
+  ctx.lineCap     = "round";
   ctx.lineJoin    = "round";
-  ctx.beginPath();
-  for (let i = 0; i < dispArr.length; i++) {
-    const px = gLeft + i * step;
-    const py = midY - dispArr[i] * ampPx;
-    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-  }
-  ctx.stroke();
+  drawSmoothWavePath(dispArr);
   ctx.restore();
 
   // Graph border
@@ -261,7 +282,7 @@ export function drawGraphLabels(ctx, gLeft, gTop, gW, gH, wavelength, v, freq = 
   ctx.strokeStyle = "rgba(139,148,158,0.4)";
   ctx.lineWidth = 1;
   ctx.fillStyle = CLR.muted;
-  ctx.font = "9px monospace";
+  ctx.font = "bold 12px 'Outfit', sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
 
@@ -284,18 +305,22 @@ export function drawGraphLabels(ctx, gLeft, gTop, gW, gH, wavelength, v, freq = 
     }
 
     if (i > 0 && i < numTicks - 1) {
-      ctx.fillText(distLabel, x, midY + 6);
+      ctx.fillText(distLabel, x, midY + 8);
     }
   }
 
   // Right-aligned Spatial Readout Summary Badge
-  ctx.fillStyle = CLR.wave;
-  ctx.font      = "bold 10px Inter, sans-serif";
-  ctx.textAlign = "right";
+  ctx.fillStyle    = CLR.wave;
+  ctx.font         = "bold 13px 'Outfit', sans-serif";
+  ctx.textAlign    = "right";
+  ctx.textBaseline = "bottom";
+  const readoutText = gW < 450
+    ? `D = ${totalSpatialSpanMeters.toFixed(1)}m | λ = ${wavelength.toFixed(2)}m | v = ${v.toFixed(0)}m/s`
+    : `Span D = ${totalSpatialSpanMeters.toFixed(1)}m   |   λ = ${wavelength.toFixed(2)}m   |   v = ${v.toFixed(0)}m/s`;
   ctx.fillText(
-    `Span D = ${totalSpatialSpanMeters.toFixed(1)}m   |   λ = ${wavelength.toFixed(2)}m   |   v = ${v.toFixed(0)}m/s`,
-    gLeft + gW - 6,
-    gTop + gH - 6
+    readoutText,
+    gLeft + gW - 12,
+    gTop + gH - 8
   );
 
   ctx.restore();

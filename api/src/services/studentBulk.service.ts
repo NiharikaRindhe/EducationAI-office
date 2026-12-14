@@ -1,3 +1,4 @@
+import ExcelJS from 'exceljs';
 import { supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
 import { resetStudentCredential } from './schoolAdmin.service.js';
@@ -216,4 +217,109 @@ export async function reinstateStudents(
   });
 
   return { succeeded: studentIds.length, failed: [] };
+}
+
+
+/**
+ * One spreadsheet of logins for a set of students, for the school office to
+ * print and hand out.
+ *
+ * This RESETS every selected student's credential — it is not a lookup, and
+ * there is no way to make it one: passwords and PINs exist only as bcrypt
+ * hashes, so the plaintext is knowable for exactly the instant it is
+ * generated. Anyone still signed in is logged out by the reset, which is why
+ * the caller has to say so plainly before running it.
+ *
+ * The sheet lists a whole class together, by product decision, and students
+ * are not made to change the password afterwards. So treat it as a live key
+ * to every account on it for as long as it exists: it should be handed out,
+ * used, and then deleted. user_profiles.using_issued_password records who is
+ * still on their sheet password so a class teacher can see the exposure.
+ */
+export async function buildCredentialSheet(
+  schoolId: string,
+  studentIds: string[],
+  actorId: string,
+): Promise<{ buffer: Buffer; filename: string; outcome: BulkOutcome }> {
+  const result = await bulkResetStudentCredentials(schoolId, studentIds, actorId);
+  const { buffer, filename } = await formatCredentialSheet(schoolId, result.credentials);
+  return { buffer, filename, outcome: { succeeded: result.succeeded, failed: result.failed } };
+}
+
+/**
+ * Write already-issued credentials to a workbook. Pure formatting — no reset,
+ * no database write of any kind.
+ *
+ * Exists because the two ways a school gets a login sheet need opposite
+ * behaviour. Right after an import or a single add the plaintext is already in
+ * hand, and resetting again would invalidate the very passwords the admin is
+ * looking at on screen. Exporting a class months later has no plaintext to
+ * work from, so it must reset. buildCredentialSheet above is that second case.
+ */
+export async function formatCredentialSheet(
+  schoolId: string,
+  credentials: StudentCredential[],
+): Promise<{ buffer: Buffer; filename: string }> {
+  const result = { credentials };
+
+  const { data: school } = await supabaseAdmin
+    .from('schools')
+    .select('name, code')
+    .eq('id', schoolId)
+    .maybeSingle();
+
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'EduAI';
+  workbook.created = new Date();
+  const sheet = workbook.addWorksheet('Student logins');
+
+  sheet.columns = [
+    { header: 'Name', key: 'fullName', width: 28 },
+    { header: 'Class', key: 'classNum', width: 8 },
+    { header: 'Section', key: 'section', width: 9 },
+    { header: 'Login ID', key: 'username', width: 38 },
+    { header: 'Password / PIN', key: 'secret', width: 18 },
+  ];
+
+  sheet.getRow(1).font = { bold: true };
+  sheet.getRow(1).alignment = { vertical: 'middle' };
+
+  // Sorted so a printed sheet matches how a teacher reads a class list.
+  const rows = [...result.credentials].sort(
+    (a, b) =>
+      a.classNum - b.classNum ||
+      a.section.localeCompare(b.section) ||
+      a.fullName.localeCompare(b.fullName),
+  );
+
+  for (const c of rows) {
+    const row = sheet.addRow({
+      fullName: c.fullName,
+      classNum: c.classNum,
+      section: c.section,
+      username: c.username,
+      secret: c.password ?? c.pin ?? '',
+    });
+    // Force text: a numeric PIN like "0417" loses its leading zero the moment
+    // Excel decides the column is a number, and the child then cannot log in.
+    row.getCell('secret').numFmt = '@';
+    row.getCell('secret').font = { name: 'Consolas' };
+    row.getCell('username').font = { name: 'Consolas', size: 10 };
+  }
+
+  sheet.addRow([]);
+  const note = sheet.addRow([
+    'These passwords were generated just now and replace any previous ones. They are not stored anywhere and cannot be looked up again. Anyone holding this sheet can sign in as any student on it — delete it once the class is set up.',
+  ]);
+  note.font = { italic: true, size: 9 };
+  sheet.mergeCells(`A${note.number}:E${note.number}`);
+  note.getCell(1).alignment = { wrapText: true };
+
+  const stamp = new Date().toISOString().slice(0, 10);
+  const codePart = (school?.code as string | undefined)?.replace(/[^A-Za-z0-9-]/g, '') ?? 'school';
+
+  return {
+    buffer: Buffer.from(await workbook.xlsx.writeBuffer()),
+    filename: `logins-${codePart}-${stamp}.xlsx`,
+  };
 }

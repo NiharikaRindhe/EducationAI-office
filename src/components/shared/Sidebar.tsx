@@ -3,14 +3,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { schoolLogoUrl } from '../../lib/assets';
-// Nav icons are Material Symbols now (NavItem.iconName), so the long lucide
-// icon list this file used to carry is gone; only the chrome icons remain.
-import { ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ChevronDown, ChevronRight, Flame, LogOut, PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   href: string;
   label: string;
-  iconName: string; // Material symbol name
+  iconName: string; // Material symbol name for existing portals
+  icon?: LucideIcon;
   children?: NavItem[];
 }
 
@@ -21,6 +20,7 @@ interface SidebarProps {
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
   showStreak?: boolean;
+  iconFamily?: 'material' | 'lucide';
 }
 
 const REAL_AUTH_PORTALS = new Set(['teacher', 'schoolAdmin', 'superAdmin', 'labIncharge']);
@@ -32,6 +32,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   collapsed = false,
   onCollapsedChange,
   showStreak = true,
+  iconFamily = 'material',
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -232,7 +233,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     }`}
                   >
                     <div className={`flex items-center ${collapsed ? '' : 'md:gap-3'}`}>
-                      <span className="material-symbols-outlined text-lg">{item.iconName}</span>
+                      {item.icon ? <item.icon size={20} strokeWidth={2} className="shrink-0" aria-hidden="true" /> : <span className="material-symbols-outlined text-lg">{item.iconName}</span>}
                       {!collapsed && <span className="hidden md:inline">{item.label}</span>}
                     </div>
                     {!collapsed && <span className="hidden md:inline-flex">{isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</span>}
@@ -246,7 +247,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       isActive ? currentTheme.activeItem : currentTheme.hoverItem
                     }`}
                   >
-                    <span className="material-symbols-outlined text-lg">{item.iconName}</span>
+                    {item.icon ? <item.icon size={20} strokeWidth={2} className="shrink-0" aria-hidden="true" /> : <span className="material-symbols-outlined text-lg">{item.iconName}</span>}
                     {!collapsed && <span className="hidden md:inline">{item.label}</span>}
                   </Link>
                 )}
@@ -266,7 +267,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100/50'
                           }`}
                         >
-                          <span className="material-symbols-outlined text-[16px]">{sub.iconName}</span>
+                          {sub.icon ? <sub.icon size={16} strokeWidth={2} className="shrink-0" aria-hidden="true" /> : <span className="material-symbols-outlined text-[16px]">{sub.iconName}</span>}
                           <span>{sub.label}</span>
                         </Link>
                       );
@@ -292,7 +293,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             </div>
             {showStreak && <div className={`items-center gap-0.5 text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-lg border border-amber-100 ${collapsed ? 'hidden' : 'hidden md:flex'}`}>
-              <span className="material-symbols-outlined text-xs font-fill">local_fire_department</span>
+              {iconFamily === 'lucide' ? <Flame size={12} aria-hidden="true" /> : <span className="material-symbols-outlined text-xs font-fill">local_fire_department</span>}
               <span className="text-[10px] font-bold">{studentStreak}d</span>
             </div>}
           </div>
@@ -326,7 +327,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           aria-label="Sign out"
           className={`flex items-center py-2.5 rounded-xl font-sans text-sm font-semibold text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all cursor-pointer w-full ${collapsed ? 'justify-center px-2' : 'justify-center px-2 md:justify-start md:gap-3 md:px-4 md:text-left'}`}
         >
-          <span className="material-symbols-outlined text-lg">logout</span>
+          {iconFamily === 'lucide' ? <LogOut size={20} className="shrink-0" aria-hidden="true" /> : <span className="material-symbols-outlined text-lg">logout</span>}
           {!collapsed && <span className="hidden md:inline">Sign Out</span>}
         </button>
       </div>

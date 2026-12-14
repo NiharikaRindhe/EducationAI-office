@@ -8,48 +8,43 @@ import {
   RotateCcw,
   BookOpen,
   ArrowLeft,
+  Sun,
+  Moon,
 } from "lucide-react";
 import SidebarNav from "../SidebarNav";
 import DiagramViewer from "../DiagramViewer";
 import InfoCard from "../InfoCard";
-import { getTopicById } from "../../../../../data/biologyRegistry";
+import { getTopicById, firstTopicIdForClass } from "../../../../../data/biologyRegistry";
+import { useLabClass, useLabsBase } from "../../../../../lib/labAccess";
 import { CLR } from "../constants/bioConstants";
 
 // ─── Compact Mode Toggle Pill ──────────────────────────────────────────────────
-function ModeToggle({ mode, onStudy, onTest }) {
+function ModeToggle({ mode, onStudy, onTest, theme = "light" }) {
+  const isDark = theme === "dark";
   return (
     <div
-      className="flex items-center p-1 rounded-xl border"
-      style={{ background: CLR.bg, borderColor: CLR.border }}
+      className={`flex items-center p-1 rounded-xl border ${
+        isDark ? "bg-slate-950 border-slate-800" : "bg-slate-100 border-slate-200"
+      }`}
     >
       <button
         onClick={onStudy}
-        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all"
-        style={
+        className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
           mode === "study"
-            ? {
-                background: "#10b981",
-                color: "#0d1117",
-                boxShadow: "0 2px 10px rgba(16,185,129,0.3)",
-              }
-            : { color: CLR.muted }
-        }
+            ? "bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-xs"
+            : isDark ? "text-slate-400 hover:text-slate-200" : "text-slate-600 hover:text-slate-900"
+        }`}
       >
         <Sparkles className="w-3.5 h-3.5" />
         Study Mode
       </button>
       <button
         onClick={onTest}
-        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all"
-        style={
+        className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
           mode === "test"
-            ? {
-                background: "#f59e0b",
-                color: "#0d1117",
-                boxShadow: "0 2px 10px rgba(245,158,11,0.3)",
-              }
-            : { color: CLR.muted }
-        }
+            ? "bg-amber-500 text-slate-950 shadow-xs"
+            : isDark ? "text-slate-400 hover:text-slate-200" : "text-slate-600 hover:text-slate-900"
+        }`}
       >
         <Brain className="w-3.5 h-3.5" />
         Quiz Mode
@@ -67,12 +62,12 @@ function ScoreBadge({ mode, testState, onRestart }) {
       style={{ background: "#f59e0b10", borderColor: "#f59e0b44" }}
     >
       <Trophy className="w-3.5 h-3.5 text-amber-400" />
-      <span className="text-[10px] font-mono font-bold text-amber-300">
-        {testState.score} pts · {testState.correctCount}/{testState.totalQuestions}
+      <span className="text-[10px] font-mono tabular-nums font-bold text-amber-300">
+        {testState.correctCount}/{testState.totalQuestions} Solved
       </span>
       <button
         onClick={onRestart}
-        className="p-0.5 hover:bg-amber-500/20 rounded transition-colors text-amber-300"
+        className="p-0.5 hover:bg-amber-500/20 rounded transition-colors text-amber-300 cursor-pointer"
         title="Restart Quiz"
       >
         <RotateCcw className="w-3 h-3" />
@@ -82,158 +77,128 @@ function ScoreBadge({ mode, testState, onRestart }) {
 }
 
 // ─── Single Unified Top Bar ───────────────────────────────────────────────────
-function TopicStrip({ topic, mode, testState, onStudy, onTest, onRestart, onBack }) {
+function TopicStrip({ topic, mode, testState, onStudy, onTest, onRestart, onBack, theme = "light", toggleTheme }) {
   const navigate = useNavigate();
-  const handleBack = onBack || (() => navigate(-1));
+  const labsBase = useLabsBase();
+  const labClass = useLabClass();
+  const handleBack = onBack || (() => navigate(labsBase));
+  const isDark = theme === "dark";
 
   return (
     <div
-      className="h-14 shrink-0 flex items-center justify-between gap-3 px-4 border-b select-none"
-      style={{ background: CLR.panel, borderColor: CLR.border }}
+      className={`h-16 shrink-0 flex items-center justify-between gap-3 px-4 border-b select-none transition-colors shadow-xs ${
+        isDark ? "bg-slate-900 border-slate-800 text-slate-100" : "bg-white border-slate-200 text-slate-900"
+      }`}
     >
       {/* Left: Back button + Divider + Topic Title & Subtitle */}
       <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={handleBack}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border"
-          style={{
-            color: CLR.muted,
-            background: "rgba(148,163,184,0.08)",
-            borderColor: CLR.border,
-          }}
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border cursor-pointer ${
+            isDark
+              ? "bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-slate-700/60"
+              : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200 shadow-2xs"
+          }`}
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back
         </button>
 
-        <div className="h-5 w-px shrink-0" style={{ background: CLR.border }} />
+        <div className={`h-6 w-px shrink-0 ${isDark ? "bg-slate-800" : "bg-slate-200"}`} />
 
         <div
-          className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-          style={{ background: "rgba(57,211,83,0.12)" }}
+          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+            isDark
+              ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
+              : "bg-emerald-50 border-emerald-200 text-emerald-700"
+          }`}
         >
-          <BookOpen className="w-4 h-4" style={{ color: CLR.accent }} />
+          <BookOpen className="w-4.5 h-4.5" />
         </div>
 
         <div className="min-w-0">
           <div className="flex items-center gap-2 truncate">
-            <h1 className="text-xs font-bold truncate" style={{ color: CLR.text }}>
-              {topic?.title || "Select a Topic"}
-            </h1>
+            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-teal-600 dark:text-teal-400">
+              Class {labClass} Biology
+            </span>
             {topic?.grade && (
               <span
-                className="px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0"
-                style={{
-                  background: "rgba(57,211,83,0.15)",
-                  color: CLR.accent,
-                  borderColor: "rgba(57,211,83,0.3)",
-                }}
+                className={`px-2 py-0.5 rounded-full text-[10px] font-mono border shrink-0 ${
+                  isDark
+                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                    : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                }`}
               >
                 {topic.grade}
               </span>
             )}
           </div>
-          <p className="text-[10px] truncate" style={{ color: CLR.muted }}>
-            {topic?.components?.length || 0} interactive regions
-          </p>
+          <h1 className={`font-display text-sm font-bold tracking-tight truncate leading-tight ${
+            isDark ? "text-slate-100" : "text-slate-900"
+          }`}>
+            {topic?.title || "Select a Topic"}
+          </h1>
         </div>
       </div>
 
-      {/* Right: Study Mode & Quiz Mode Toggle Switch + Live Quiz Score */}
+      {/* Right: Study Mode & Quiz Mode Toggle Switch + Theme Switcher */}
       <div className="flex items-center gap-3 shrink-0">
-        <ModeToggle mode={mode} onStudy={onStudy} onTest={onTest} />
-        {mode === "test" && (
-          <ScoreBadge
-            mode={mode}
-            testState={testState}
-            onRestart={onRestart}
-          />
+        <ModeToggle mode={mode} onStudy={onStudy} onTest={onTest} theme={theme} />
+        {toggleTheme && (
+          <button
+            onClick={toggleTheme}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer shadow-xs ${
+              isDark
+                ? "bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200"
+                : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"
+            }`}
+            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          >
+            {isDark ? (
+              <>
+                <Sun size={13} className="text-amber-400" />
+                <span>Light</span>
+              </>
+            ) : (
+              <>
+                <Moon size={13} className="text-violet-600" />
+                <span>Dark</span>
+              </>
+            )}
+          </button>
         )}
       </div>
     </div>
   );
 }
 
-// ─── Test Completed Overlay ────────────────────────────────────────────────────
-function TestCompleteOverlay({ testState, topicTitle, onStudy, onRetake }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.92 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.92 }}
-      className="absolute inset-0 flex items-center justify-center p-6 z-40"
-      style={{ background: "rgba(13,17,23,0.92)", backdropFilter: "blur(10px)" }}
-    >
-      <div
-        className="max-w-md w-full rounded-2xl p-6 shadow-2xl text-center space-y-5 border"
-        style={{ background: CLR.panel, borderColor: CLR.accent + "44" }}
-      >
-        {/* Icon */}
-        <div
-          className="w-16 h-16 rounded-full flex items-center justify-center mx-auto border"
-          style={{ background: CLR.accent + "18", borderColor: CLR.accent + "44" }}
-        >
-          <Trophy className="w-8 h-8" style={{ color: CLR.accent }} />
-        </div>
 
-        <div>
-          <h2 className="text-xl font-extrabold" style={{ color: CLR.text }}>
-            Spatial Recall Complete!
-          </h2>
-          <p className="text-xs mt-1" style={{ color: CLR.muted }}>{topicTitle}</p>
-        </div>
-
-        {/* Stats grid */}
-        {/* <div
-          className="grid grid-cols-2 gap-3 p-4 rounded-xl border"
-          style={{ background: CLR.bg, borderColor: CLR.border }}
-        >
-          <div>
-            <div className="text-[11px]" style={{ color: CLR.muted }}>Final Score</div>
-            <div className="text-lg font-bold font-mono" style={{ color: CLR.accent }}>
-              {testState.score} pts
-            </div>
-          </div>
-          <div>
-            <div className="text-[11px]" style={{ color: CLR.muted }}>Accuracy</div>
-            <div className="text-lg font-bold font-mono" style={{ color: CLR.amber }}>
-              {testState.totalQuestions > 0
-                ? Math.round((testState.correctCount / testState.totalQuestions) * 100)
-                : 0}%
-            </div>
-          </div>
-        </div> */}
-
-        <div className="flex gap-3">
-          <button
-            onClick={onStudy}
-            className="flex-1 py-2.5 rounded-xl text-xs font-bold transition-colors border"
-            style={{ background: CLR.panel, borderColor: CLR.border, color: CLR.text }}
-          >
-            Review in Study Mode
-          </button>
-          <button
-            onClick={onRetake}
-            className="flex-1 py-2.5 rounded-xl text-xs font-bold transition-colors shadow-lg"
-            style={{
-              background: CLR.accent,
-              color: CLR.bg,
-              boxShadow: `0 4px 14px ${CLR.accent}33`,
-            }}
-          >
-            Retake Test
-          </button>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
 
 // ─── Main NCERTDiagramHub Tab Component ──────────────────────────────────────
 export default function NCERTDiagramHub({ active }) {
-  const [activeTopicId, setActiveTopicId] = useState("animal_cell");
+  const labClass = useLabClass();
+  const [activeTopicId, setActiveTopicId] = useState(() => firstTopicIdForClass(labClass));
   const [mode, setMode] = useState("study"); // "study" | "test"
   const [selectedComponent, setSelectedComponent] = useState(null);
   const [customAssets] = useState({});
+
+  // Theme State
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("bio_theme") || "light";
+    } catch {
+      return "light";
+    }
+  });
+
+  const toggleTheme = () => {
+    setTheme(prev => {
+      const next = prev === "light" ? "dark" : "light";
+      try { localStorage.setItem("bio_theme", next); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
+  const isDark = theme === "dark";
 
   const [testState, setTestState] = useState({
     targetComponent: null,
@@ -255,7 +220,7 @@ export default function NCERTDiagramHub({ active }) {
     }
   });
 
-  const currentTopic = getTopicById(activeTopicId);
+  const currentTopic = getTopicById(activeTopicId, labClass);
 
   // Auto-select first component on topic/mode change
   useEffect(() => {
@@ -334,7 +299,9 @@ export default function NCERTDiagramHub({ active }) {
   if (!active) return null;
 
   return (
-    <div className="flex flex-col h-full overflow-hidden" style={{ background: CLR.bg }}>
+    <div className={`flex flex-col h-full overflow-hidden transition-colors ${
+      isDark ? "bg-slate-950 text-slate-100" : "bg-[#f8fafc] text-slate-800"
+    }`}>
       {/* ── Compact Topic Strip / Mode Bar ─────────────────── */}
       <TopicStrip
         topic={currentTopic}
@@ -344,19 +311,22 @@ export default function NCERTDiagramHub({ active }) {
         onStudy={() => setMode("study")}
         onTest={() => setMode("test")}
         onRestart={() => startTestMode(currentTopic)}
+        theme={theme}
+        toggleTheme={toggleTheme}
       />
 
       {/* ── Main 3-column workspace ─────────────────────────── */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden min-w-0">
         {/* Left: Sidebar Nav */}
         <SidebarNav
           activeTopicId={activeTopicId}
           onSelectTopic={(id) => setActiveTopicId(id)}
           masteryScores={masteryScores}
+          theme={theme}
         />
 
         {/* Center: Diagram Viewer */}
-        <main className="flex-1 relative overflow-hidden flex flex-col" style={{ background: CLR.bg }}>
+        <main className="flex-1 min-w-0 relative overflow-hidden flex flex-col bg-white">
           <DiagramViewer
             topic={currentTopic}
             mode={mode}
@@ -366,19 +336,11 @@ export default function NCERTDiagramHub({ active }) {
             onAnswerSubmit={handleAnswerSubmit}
             customAssetUrl={customAssets[activeTopicId]}
             solvedIds={testState.solvedIds || []}
+            testState={testState}
+            onRestart={() => startTestMode(currentTopic)}
+            onStudy={() => setMode("study")}
+            theme={theme}
           />
-
-          {/* Test Complete Overlay */}
-          <AnimatePresence>
-            {mode === "test" && testState.testCompleted && (
-              <TestCompleteOverlay
-                testState={testState}
-                topicTitle={currentTopic?.title}
-                onStudy={() => setMode("study")}
-                onRetake={() => startTestMode(currentTopic)}
-              />
-            )}
-          </AnimatePresence>
         </main>
 
         {/* Right: InfoCard (Study Mode only) */}
@@ -387,7 +349,11 @@ export default function NCERTDiagramHub({ active }) {
             <InfoCard
               component={selectedComponent}
               topicTitle={currentTopic?.title}
+              currentTopic={currentTopic}
+              allComponents={currentTopic?.components || []}
+              onSelectComponent={(comp) => setSelectedComponent(comp)}
               onClose={() => setSelectedComponent(null)}
+              theme={theme}
             />
           )}
         </AnimatePresence>

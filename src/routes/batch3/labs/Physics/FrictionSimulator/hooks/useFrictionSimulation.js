@@ -1,18 +1,19 @@
 import { useRef, useState, useEffect, useCallback } from "react";
-import { G, DT, BLOCK_SIZE, CLR } from "../constants/frictionConstants";
+import { G, DT, BLOCK_SIZE, CLR, RAMP_LENGTH, MAX_RAMP_METRES } from "../constants/frictionConstants";
 import {
-  getRampGeometry, blockCentre,
+  blockCentre,
   clearCanvas, drawDotGrid, drawGroundLine, drawRamp,
   drawAngleArc, drawBlock, drawForceVectors,
-  drawSlipAngleLine, drawFrictionUtilBar, drawForceReadout,
+  drawSlipAngleLine, drawForceReadout,
 } from "../utils/frictionDrawing";
 
 // ─── Simulation state machine ─────────────────────────────────────────────────
 // "idle"    → not started, block sits at top
 // "static"  → running, but gravity < static friction limit → no movement
 // "kinetic" → running, block is sliding down
+// "paused"  → paused in place along ramp, can resume
 // "done"    → block reached the bottom
-const STATES = { IDLE: "idle", STATIC: "static", KINETIC: "kinetic", DONE: "done" };
+const STATES = { IDLE: "idle", STATIC: "static", KINETIC: "kinetic", PAUSED: "paused", DONE: "done" };
 
 export function useFrictionSimulation({ canvasRef, canvasSize }) {
   // ── Mutable sim refs (never trigger re-renders, read inside RAF) ───────────
@@ -35,7 +36,7 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
   const muSRef      = useRef(0.50);
   const muKRef      = useRef(0.30);
   const massRef     = useRef(5);
-  const rampLenRef  = useRef(0.75);  // fraction of canvas min(W,H)
+  const rampLenRef  = useRef(RAMP_LENGTH);  // physical ramp length in metres (m)
   const showVecRef  = useRef(true);
   const showGridRef = useRef(true);
   const sizeRef     = useRef(canvasSize);
@@ -62,8 +63,113 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
     frictionHeat:   0,     // same as workByFriction, renamed for clarity
   });
 
+  // Helper to compute a constant pixel-to-metre scale factor independent of the ramp length multiplier
+  const getPixelsPerMetre = useCallback((W, H) => {
+    return (Math.min(W, H) * 0.75) / 10;
+  }, []);
+
+  // ─── Dynamic Kinematics Telemetry Recalculator ──────────────────────────────
+  const updateTelemetryDynamics = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const s = simRef.current;
+
+    const rad0 = (angleRef.current * Math.PI) / 180;
+    const m    = massRef.current;
+    const muS  = muSRef.current;
+    const muK  = muKRef.current;
+
+    const maxD = Math.max(0.1, rampLenRef.current);
+
+    const fNormal    = m * G * Math.cos(rad0);
+    const fParallel  = m * G * Math.sin(rad0);
+    const fStaticLim = muS * fNormal;
+
+    const canSlip = fParallel > fStaticLim;
+    let fFric = 0;
+    let accel = 0;
+
+    if (s.state === STATES.KINETIC || (s.state === STATES.DONE && canSlip)) {
+      fFric = muK * fNormal;
+      accel = Math.max(0, (fParallel - fFric) / m);
+    } else if (s.state === STATES.STATIC) {
+      fFric = Math.min(fParallel, fStaticLim);
+      accel = 0;
+    } else if (s.state === STATES.PAUSED) {
+      fFric = canSlip ? muK * fNormal : Math.min(fParallel, fStaticLim);
+      accel = canSlip ? Math.max(0, (fParallel - fFric) / m) : 0;
+    } else {
+      // IDLE state
+      if (canSlip) {
+        fFric = muK * fNormal;
+        accel = Math.max(0, (fParallel - fFric) / m);
+      } else {
+        fFric = fParallel;
+        accel = 0;
+      }
+    }
+
+    const fNet = (s.state === STATES.KINETIC || s.state === STATES.DONE || s.state === STATES.IDLE || s.state === STATES.PAUSED) && canSlip
+      ? Math.max(0, fParallel - fFric)
+      : 0;
+
+    if (s.state === STATES.DONE) {
+      s.d = maxD;
+    }
+
+    const currentD = s.state === STATES.DONE ? maxD : s.d;
+    const targetD  = (s.state === STATES.DONE || s.state === STATES.IDLE) ? maxD : currentD;
+
+    const tExact = accel > 0 && targetD > 0 ? Math.sqrt((2 * targetD) / accel) : 0;
+    const vExact = accel > 0 && targetD > 0 ? Math.sqrt(2 * accel * targetD) : 0;
+    const vTheory = targetD > 0 ? Math.sqrt(2 * G * Math.sin(rad0) * targetD) : 0;
+
+    if (s.state === STATES.DONE) {
+      s.t = tExact;
+      s.v = vExact;
+      s.maxSpeed = vExact;
+    }
+
+    const currentSpeed   = s.state === STATES.DONE ? vExact : (s.state === STATES.IDLE ? 0 : s.v);
+    const currentElapsed = s.state === STATES.DONE ? tExact : s.t;
+    const activeDistance = s.state === STATES.IDLE ? maxD : currentD;
+
+    const evalV = s.state === STATES.IDLE ? vExact : currentSpeed;
+    const kineticEnergy  = 0.5 * m * evalV * evalV;
+    const workByGravity  = fParallel * targetD;
+    const workByFriction = fFric * targetD;
+    const efficiency     = workByGravity > 0 ? Math.min(100, Math.max(0, (kineticEnergy / workByGravity) * 100)) : 0;
+
+    setTelemetry({
+      state:          s.state,
+      speed:          currentSpeed,
+      maxSpeed:       s.state === STATES.DONE ? vExact : Math.max(s.maxSpeed, currentSpeed),
+      vTheory,
+      vActual:        evalV,
+      acceleration:   accel,
+      elapsed:        currentElapsed,
+      distance:       activeDistance,
+      fGravity:       m * G,
+      fNormal,
+      fFriction:      fFric,
+      fNet,
+      frictionRatio:  fStaticLim > 0 ? fParallel / fStaticLim : 0,
+      kineticEnergy,
+      workByGravity,
+      workByFriction,
+      frictionHeat:   workByFriction,
+      efficiency,
+    });
+  }, [canvasRef, getPixelsPerMetre]);
+
   // ── Canvas resize seed ────────────────────────────────────────────────────
-  useEffect(() => { sizeRef.current = canvasSize; }, [canvasSize]);
+  useEffect(() => {
+    sizeRef.current = canvasSize;
+    updateTelemetryDynamics();
+  }, [canvasSize, updateTelemetryDynamics]);
 
   // ─── Core physics tick ────────────────────────────────────────────────────
   /**
@@ -133,15 +239,15 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
 
     clearCanvas(ctx, W, H);
 
-    const frac   = rampLenRef.current;
-    const deg    = angleRef.current;
-    const rad0   = (deg * Math.PI) / 180;
-
-    // ── 1. Compute raw geometry at natural origin (0,0) ───────────────────────
-    // We treat the ramp origin as (0,0) in scene-space, then offset to center.
-    const rampLen  = Math.min(W, H) * frac;
+    const rampLenM = Math.max(0.1, rampLenRef.current);
+    const deg      = angleRef.current;
+    const rad0     = (deg * Math.PI) / 180;
     const cosA     = Math.cos(rad0);
     const sinA     = Math.sin(rad0);
+
+    // Constant pixel-to-metre scale factor
+    const pixelsPerMetre = getPixelsPerMetre(W, H);
+    const rampLen        = rampLenM * pixelsPerMetre;
 
     // Canvas-pixel margin reserved on every side.
     const PAD_PX = 32;
@@ -152,10 +258,9 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
     const baseX =  tipX;
     const baseY =  0;
 
-    // ── 2. Stable reference bounds (set to maximum slider capacity 1.50) ─
-    // Using max capacity 1.50 guarantees that even when ramp length is maxed out, it stays 100% inside the canvas.
-    const MAX_RAMP_FRACTION = 1.50;
-    const refRampLen        = Math.min(W, H) * MAX_RAMP_FRACTION;
+    // ── 2. Stable reference bounds (set to maximum slider capacity in metres) ─
+    // Using max capacity guarantees that even when ramp length is maxed out, it stays 100% inside the canvas.
+    const refRampLen        = MAX_RAMP_METRES * pixelsPerMetre;
     const refTipX           = refRampLen * cosA;
     const refTipY           = -refRampLen * sinA;
     const roughScale        = Math.min((W - PAD_PX * 2) / (refTipX + 50), (H - PAD_PX * 2) / (Math.abs(refTipY) + 50), 2.2);
@@ -206,8 +311,9 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
     drawSlipAngleLine(ctx, origin, gW * 1.1, slipDeg, deg, autoScale);
 
     const s              = simRef.current;
-    const pixelsPerMetre = rampLen / 10;
-    const dPx            = s.d * pixelsPerMetre;
+    const progress       = Math.min(1, Math.max(0, s.d / rampLenM));
+    const travelLenPx    = Math.max(0, rampLen - BLOCK_SIZE);
+    const dPx            = progress * travelLenPx;
     const { x: cx, y: cy } = blockCentre(tip, cosA, sinA, rampLen, dPx);
 
     const m          = massRef.current;
@@ -219,7 +325,7 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
     let   fFriction  = 0;
     if (s.state === STATES.STATIC || s.state === STATES.IDLE) {
       fFriction = Math.min(fParallel, fStaticLim);
-    } else if (s.state === STATES.KINETIC) {
+    } else if (s.state === STATES.KINETIC || s.state === STATES.PAUSED) {
       fFriction = muK * fNormal;
     }
 
@@ -236,32 +342,23 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
     ctx.restore();
 
     // ── 6. Fixed overlays — drawn AFTER restore so they ignore scale/translate ─
-    drawFrictionUtilBar(ctx, W, H, forces.frictionRatio);
-    drawForceReadout(ctx, W, H, forces, deg, s.state);
-
     if (autoScale < 0.68) {
       ctx.save();
-      ctx.font      = "bold 10px monospace";
+      ctx.font      = "bold 10px 'Outfit', sans-serif";
       ctx.fillStyle = CLR.muted;
       ctx.textAlign = "left";
       ctx.fillText(`zoom: ${Math.round(autoScale * 100)}%`, 10, H - 8);
       ctx.restore();
     }
-  }, [canvasRef]);
+  }, [canvasRef, getPixelsPerMetre]);
 
   // ─── RAF physics + draw loop (runs while sim is active) ──────────────────
   const loop = useCallback(() => {
     const s = simRef.current;
     if (s.state !== STATES.STATIC && s.state !== STATES.KINETIC) return;
 
-    // Get ramp length to check stopping condition
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const W   = canvas.width;
-    const H   = canvas.height;
-    const geo = getRampGeometry(W, H, angleRef.current, rampLenRef.current);
-    const pixelsPerMetre = geo.rampLen / 10;
-    const maxD = (geo.rampLen - BLOCK_SIZE) / pixelsPerMetre;
+    // Check stopping condition directly against physical ramp length in metres
+    const maxD = Math.max(0.1, rampLenRef.current);
 
     const forces = physicsStep();
 
@@ -315,7 +412,7 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
 
     drawFrame();
     rafRef.current = requestAnimationFrame(loop);
-  }, [canvasRef, physicsStep, drawFrame]);
+  }, [canvasRef, physicsStep, drawFrame, getPixelsPerMetre]);
 
   // ─── Continuous idle RAF (redraws when idle/done — keeps angle changes live) ─
   const idleLoop = useCallback(() => {
@@ -330,80 +427,59 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
   // Start idle loop on mount
   useEffect(() => {
     idleRafRef.current = requestAnimationFrame(idleLoop);
+    updateTelemetryDynamics();
     return () => {
       if (idleRafRef.current) cancelAnimationFrame(idleRafRef.current);
       if (rafRef.current)     cancelAnimationFrame(rafRef.current);
     };
-  }, [idleLoop]);
+  }, [idleLoop, updateTelemetryDynamics]);
 
   // ─── Telemetry poll at ~10 fps ───────────────────────────────────────────
   useEffect(() => {
     const id = setInterval(() => {
       const s = simRef.current;
       if (s.state === STATES.IDLE || s.state === STATES.DONE) return;
-
-      const tRad    = (angleRef.current * Math.PI) / 180;
-      const m       = massRef.current;
-      const muS     = muSRef.current;
-      const muK     = muKRef.current;
-      const fNormal = m * G * Math.cos(tRad);
-      const fPar    = m * G * Math.sin(tRad);
-      const fSLim   = muS * fNormal;
-      const fFric   = s.state === STATES.KINETIC ? muK * fNormal : Math.min(fPar, fSLim);
-      const fNet    = s.state === STATES.KINETIC ? Math.max(0, fPar - fFric) : 0;
-      const accel   = m > 0 ? fNet / m : 0;
-
-      const d = s.d;
-
-      // Actual speed with friction (v_actual = sqrt(2 * a * d) or current integrated v)
-      const vActual = accel > 0 && d > 0 ? Math.sqrt(2 * accel * d) : s.v;
-
-      // Theoretical terminal speed without friction: v_frictionless = sqrt(2 * g * sin(theta) * d)
-      const vFrictionless = d > 0 ? Math.sqrt(2 * G * Math.sin(tRad) * d) : 0;
-
-      // Continuous Energy & Efficiency recalculations:
-      const kineticEnergy = 0.5 * m * vActual * vActual;
-      const workByGravity = fPar * d;
-      const workByFric    = fFric * d;
-      const efficiency    = workByGravity > 0 ? Math.min(100, Math.max(0, (kineticEnergy / workByGravity) * 100)) : 0;
-
-      const currentMax = Math.max(s.maxSpeed, vActual);
-      s.maxSpeed = currentMax;
-
-      setTelemetry({
-        state:          s.state,
-        speed:          vActual,
-        maxSpeed:       currentMax,
-        vTheory:        vFrictionless,
-        vActual:        vActual,
-        acceleration:   accel,
-        elapsed:        s.t,
-        distance:       d,
-        fGravity:       m * G,
-        fNormal,
-        fFriction:      fFric,
-        fNet,
-        frictionRatio:  fSLim > 0 ? fPar / fSLim : 0,
-        kineticEnergy,
-        workByGravity,
-        workByFriction: workByFric,
-        frictionHeat:   workByFric,
-        efficiency,
-      });
+      updateTelemetryDynamics();
     }, 100);
     return () => clearInterval(id);
-  }, []);
+  }, [updateTelemetryDynamics]);
 
   // Idle redraw on canvas resize
   useEffect(() => { drawFrame(); }, [drawFrame, canvasSize]);
 
   // ─── Public handlers ──────────────────────────────────────────────────────
+  const handleResume = useCallback(() => {
+    const s = simRef.current;
+    if (s.state !== STATES.PAUSED) return;
+
+    if (idleRafRef.current) cancelAnimationFrame(idleRafRef.current);
+    if (rafRef.current)     cancelAnimationFrame(rafRef.current);
+
+    const tRad    = (angleRef.current * Math.PI) / 180;
+    const m       = massRef.current;
+    const fPar    = m * G * Math.sin(tRad);
+    const fNormal = m * G * Math.cos(tRad);
+    const fSLim   = muSRef.current * fNormal;
+    const fKLim   = muKRef.current * fNormal;
+
+    s.state = (fPar > fSLim || (s.v > 0 && fPar >= fKLim)) ? STATES.KINETIC : STATES.STATIC;
+
+    setTelemetry(prev => ({ ...prev, state: s.state }));
+    rafRef.current = requestAnimationFrame(loop);
+  }, [loop]);
+
   const handleRun = useCallback(() => {
     const s = simRef.current;
     if (s.state === STATES.KINETIC) return; // already running
 
     if (idleRafRef.current) cancelAnimationFrame(idleRafRef.current);
     if (rafRef.current)     cancelAnimationFrame(rafRef.current);
+
+    // If paused, resume
+    if (s.state === STATES.PAUSED) {
+      handleResume();
+      return;
+    }
 
     // If idle/done — fresh start
     if (s.state === STATES.IDLE || s.state === STATES.DONE) {
@@ -421,43 +497,48 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
 
     setTelemetry(prev => ({ ...prev, state: s.state }));
     rafRef.current = requestAnimationFrame(loop);
-  }, [loop]);
+  }, [loop, handleResume]);
 
   const handlePause = useCallback(() => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     const s = simRef.current;
     if (s.state === STATES.KINETIC || s.state === STATES.STATIC) {
-      s.state = STATES.IDLE; // treat pause as idle-in-place
-      setTelemetry(prev => ({ ...prev, state: STATES.IDLE }));
-      idleRafRef.current = requestAnimationFrame(idleLoopRef.current);
+      s.state = STATES.PAUSED;
+      setTelemetry(prev => ({ ...prev, state: STATES.PAUSED }));
+      if (idleLoopRef.current) {
+        idleRafRef.current = requestAnimationFrame(idleLoopRef.current);
+      }
     }
   }, []);
+
+  const handlePauseResume = useCallback(() => {
+    const s = simRef.current;
+    if (s.state === STATES.PAUSED) {
+      handleResume();
+    } else if (s.state === STATES.KINETIC || s.state === STATES.STATIC) {
+      handlePause();
+    }
+  }, [handlePause, handleResume]);
 
   const handleReset = useCallback(() => {
     if (rafRef.current)     cancelAnimationFrame(rafRef.current);
     if (idleRafRef.current) cancelAnimationFrame(idleRafRef.current);
 
     simRef.current = { d: 0, v: 0, a: 0, t: 0, maxSpeed: 0, state: STATES.IDLE };
-    setTelemetry({
-      state: STATES.IDLE, speed: 0, maxSpeed: 0, acceleration: 0, elapsed: 0,
-      distance: 0, fGravity: 0, fNormal: 0, fFriction: 0, fNet: 0,
-      frictionRatio: 0, kineticEnergy: 0, workByGravity: 0,
-      workByFriction: 0, frictionHeat: 0,
-    });
-
+    updateTelemetryDynamics();
     idleRafRef.current = requestAnimationFrame(idleLoopRef.current);
-  }, []);
+  }, [updateTelemetryDynamics]);
 
   // ─── Setters that update both React state and refs ────────────────────────
   // Angle / friction params are set from outside via these; the ref mirrors
   // update immediately so the next RAF frame picks them up.
-  const setAngleRef    = useCallback((v) => { angleRef.current    = v; }, []);
-  const setMuSRef      = useCallback((v) => { muSRef.current      = v; }, []);
-  const setMuKRef      = useCallback((v) => { muKRef.current      = v; }, []);
-  const setMassRef     = useCallback((v) => { massRef.current     = v; }, []);
-  const setRampLenRef  = useCallback((v) => { rampLenRef.current  = v; }, []);
-  const setShowVecRef  = useCallback((v) => { showVecRef.current  = v; }, []);
-  const setShowGridRef = useCallback((v) => { showGridRef.current = v; }, []);
+  const setAngleRef    = useCallback((v) => { angleRef.current    = v; updateTelemetryDynamics(); }, [updateTelemetryDynamics]);
+  const setMuSRef      = useCallback((v) => { muSRef.current      = v; updateTelemetryDynamics(); }, [updateTelemetryDynamics]);
+  const setMuKRef      = useCallback((v) => { muKRef.current      = v; updateTelemetryDynamics(); }, [updateTelemetryDynamics]);
+  const setMassRef     = useCallback((v) => { massRef.current     = v; updateTelemetryDynamics(); }, [updateTelemetryDynamics]);
+  const setRampLenRef  = useCallback((v) => { rampLenRef.current  = v; updateTelemetryDynamics(); }, [updateTelemetryDynamics]);
+  const setShowVecRef  = useCallback((v) => { showVecRef.current  = v; drawFrame(); }, [drawFrame]);
+  const setShowGridRef = useCallback((v) => { showGridRef.current = v; drawFrame(); }, [drawFrame]);
 
   return {
     telemetry,
@@ -465,6 +546,8 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
     STATES,
     handleRun,
     handlePause,
+    handleResume,
+    handlePauseResume,
     handleReset,
     syncAngle:    setAngleRef,
     syncMuS:      setMuSRef,

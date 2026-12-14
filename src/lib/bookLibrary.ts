@@ -158,7 +158,7 @@ export function useBookLibrary({ basePath, pollMs = 5000 }: UseBookLibraryOption
   const [sortKey, setSortKey] = React.useState<BookSortKey>('created');
   const [sortDir, setSortDir] = React.useState<'asc' | 'desc'>('desc');
   const [page, setPage] = React.useState(1);
-  const [pageSize, setPageSize] = React.useState(25);
+  const [pageSize, setPageSize] = React.useState(10);
 
   const jobsPath = `${basePath}/ncert/jobs`;
 
@@ -187,9 +187,10 @@ export function useBookLibrary({ basePath, pollMs = 5000 }: UseBookLibraryOption
     return [...rows].sort((a, b) => compare(a, b, sortKey) * dir);
   }, [all, filters, sortKey, sortDir]);
 
+  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)));
   const rows = React.useMemo(
-    () => filtered.slice((page - 1) * pageSize, page * pageSize),
-    [filtered, page, pageSize],
+    () => filtered.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [filtered, safePage, pageSize],
   );
 
   const setFilters = React.useCallback((update: Partial<BookFilters>) => {
@@ -240,7 +241,7 @@ export function useBookLibrary({ basePath, pollMs = 5000 }: UseBookLibraryOption
     all, rows, filtered, counts, subjectsPresent, pyqYearsPresent,
     filters, setFilters, resetFilters, hasActiveFilters,
     sortKey, sortDir, changeSort,
-    page, setPage, pageSize, setPageSize,
+    page: safePage, setPage, pageSize, setPageSize,
     reload, basePath,
   };
 }

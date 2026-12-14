@@ -1,6 +1,6 @@
 import React, { useEffect, Suspense, useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Maximize2, Minimize2 } from 'lucide-react';
+import { Beaker, BookOpen, Bot, ClipboardCheck, Files, House, User, Maximize2, Minimize2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth, type FeatureKey } from '../../context/AuthContext';
 import { Sidebar, NavItem } from '../../components/shared/Sidebar';
@@ -40,15 +40,15 @@ export const Batch3Layout: React.FC = () => {
   // shown disabled — a student shouldn't be advertised their school's billing.
   // This is presentation only; each route's API is gated independently.
   const navItems: NavItem[] = ([
-    { href: '/batch3/home', label: 'Home', iconName: 'home' },
-    { href: '/batch3/labs', label: 'Science Labs', iconName: 'science', feature: 'virtual_labs' },
+    { href: '/batch3/home', label: 'Home', iconName: 'home', icon: House },
+    { href: '/batch3/labs', label: 'Science Labs', iconName: 'science', icon: Beaker, feature: 'virtual_labs' },
     ...(PDF_SIMULATOR_ENABLED
-      ? [{ href: '/batch3/reader', label: 'PDF Simulator', iconName: 'auto_stories', feature: 'pdf_simulator' as const }]
+      ? [{ href: '/batch3/reader', label: 'PDF Simulator', iconName: 'auto_stories', icon: BookOpen, feature: 'pdf_simulator' as const }]
       : []),
-    { href: '/batch3/chat', label: 'AI Doubt Tutor', iconName: 'chat', feature: 'ai_tutor' },
-    { href: '/batch3/exams', label: 'Exams & Mocks', iconName: 'edit_document' },
-    { href: '/batch3/pyq', label: 'Board PYQ Hub', iconName: 'bookmark', feature: 'pyq_hub' },
-    { href: '/batch3/profile', label: 'Profile', iconName: 'person' }
+    { href: '/batch3/chat', label: 'AI Doubt Tutor', iconName: 'chat', icon: Bot, feature: 'ai_tutor' },
+    { href: '/batch3/exams', label: 'Exams & Mocks', iconName: 'edit_document', icon: ClipboardCheck },
+    { href: '/batch3/pyq', label: 'Board PYQ Hub', iconName: 'bookmark', icon: Files, feature: 'pyq_hub' },
+    { href: '/batch3/profile', label: 'Profile', iconName: 'person', icon: User }
   ] as (NavItem & { feature?: FeatureKey })[])
     .filter((item) => !item.feature || hasFeature(item.feature));
 
@@ -57,9 +57,9 @@ export const Batch3Layout: React.FC = () => {
     // Labs first — their paths contain segments (/chemistry/teacher) that would
     // otherwise fall through to a dashboard match below.
     if (path === '/batch3/labs') return { title: 'Science Labs', sub: 'Interactive NCERT labs for Physics, Chemistry and Biology.' };
-    if (path.includes('/labs/physics')) return { title: 'Physics Lab', sub: 'Motion, friction, sound, circuits and optics simulators.' };
+    if (path.includes('/labs/physics')) return { title: 'Physics Lab', sub: `Interactive physics simulators for Class ${currentClass}.` };
     if (path.includes('/labs/chemistry')) return { title: 'Chemistry Lab', sub: 'Balance reactions, craft compounds, and run the free lab.' };
-    if (path.includes('/labs/biology')) return { title: 'Biology Lab', sub: 'NCERT diagram hub, cell sandbox, and spatial recall quizzes.' };
+    if (path.includes('/labs/biology')) return { title: 'Biology Lab', sub: `NCERT diagrams and recall quizzes for Class ${currentClass}.` };
     if (path.includes('/reader')) return { title: 'PDF Simulator', sub: 'Interactive simulations from your textbooks.' };
     if (path.includes('/chat')) return { title: 'AI Doubt Tutor', sub: 'Ask questions from your class textbooks and get source-backed explanations.' };
     if (path.includes('/exams')) return { title: 'Practice Exams', sub: 'CBSE Board exam pattern mock tests.' };
@@ -75,10 +75,13 @@ export const Batch3Layout: React.FC = () => {
      viewport height instead of the usual padded, max-width, page-scrolling
      <main> — same treatment for both, since the reader is a standalone app
      ported in whole, just like the labs. */
+  /* One test, not two: the labs index used to be a hand-written portal page
+     that wanted the padded <main>, so `isLab` deliberately matched only the
+     deeper `/labs/<subject>` routes. It is now ScienceHub — a full-bleed page
+     from the lab source itself — so the whole subtree gets the same treatment. */
   const isLabRoute = location.pathname.startsWith('/batch3/labs');
   const isReaderRoute = PDF_SIMULATOR_ENABLED && location.pathname.startsWith('/batch3/reader');
-  const isLab = location.pathname.includes('/labs/');
-  const isImmersive = isLab || isReaderRoute;
+  const isImmersive = isLabRoute || isReaderRoute;
 
   // Must stay ABOVE the class guard below: this effect used to sit after an
   // early `return null`, so a student whose class moved in or out of 9-10
@@ -95,6 +98,7 @@ export const Batch3Layout: React.FC = () => {
       {/* Sidebar Navigation */}
       {!labFocusMode && (
         <Sidebar
+          iconFamily="lucide"
           navItems={navItems}
           batchColor="teal"
           logoText="EduAI"
@@ -109,6 +113,7 @@ export const Batch3Layout: React.FC = () => {
         {/* Header TopBar */}
         {!labFocusMode && (
           <TopBar
+            iconFamily="lucide"
             greeting="Study Workspace,"
             userName={studentName}
             subtitle={header.sub}
@@ -132,7 +137,7 @@ export const Batch3Layout: React.FC = () => {
 
         {/* Dynamic page container */}
         {isImmersive ? (
-          <main className={`${isLab ? 'lab-embed' : 'reader-embed'} relative flex-1 min-h-0 w-full overflow-hidden font-sans text-slate-800`} data-batch="3">
+          <main className={`${isLabRoute ? 'lab-embed' : 'reader-embed'} relative flex-1 min-h-0 w-full overflow-hidden font-sans text-slate-800`} data-batch="3">
             {labFocusMode && (
               <button
                 type="button"

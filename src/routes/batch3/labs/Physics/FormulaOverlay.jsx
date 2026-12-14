@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, ChevronUp, X, Sparkles, Sigma } from "lucide-react";
+import { ChevronDown, ChevronUp, X, Sigma } from "lucide-react";
 
 /**
  * FormulaOverlay Component
@@ -13,12 +13,46 @@ export default function FormulaOverlay({
   isOpen,
   onClose,
   data = {},
-  position = "left", // "left" | "right" | "dock"
+  position = "left", // "left" | "right"
+  theme,
 }) {
   const [activeTab, setActiveTab] = useState(0);
   const [isMinimized, setIsMinimized] = useState(true);
 
-  if (!isOpen) return null;
+  // Synchronize theme with prop or localStorage reactive listener
+  const [currentTheme, setCurrentTheme] = useState(() => {
+    if (theme !== undefined) {
+      return typeof theme === "boolean" ? (theme ? "dark" : "light") : theme;
+    }
+    try {
+      return localStorage.getItem("physics-theme") || "dark";
+    } catch {
+      return "dark";
+    }
+  });
+
+  useEffect(() => {
+    if (theme !== undefined) {
+      setCurrentTheme(typeof theme === "boolean" ? (theme ? "dark" : "light") : theme);
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const checkTheme = () => {
+      try {
+        const saved = localStorage.getItem("physics-theme");
+        if (saved && saved !== currentTheme) {
+          setCurrentTheme(saved);
+        }
+      } catch {}
+    };
+    window.addEventListener("storage", checkTheme);
+    const interval = setInterval(checkTheme, 300);
+    return () => {
+      window.removeEventListener("storage", checkTheme);
+      clearInterval(interval);
+    };
+  }, [currentTheme]);
 
   // Render mathematical formula cards based on domain type
   const renderFormulaContent = () => {
@@ -49,21 +83,21 @@ export default function FormulaOverlay({
           {
             title: "Initial Velocity Components",
             symbolic: "v₀ₓ = v₀ · cos(θ)   |   v₀ᵧ = v₀ · sin(θ)",
-            substitution: `v₀ₓ = ${velocity} · cos(${angle}°) = ${v0x.toFixed(2)} m/s\nv₀ᵧ = ${velocity} · sin(${angle}°) = ${v0y.toFixed(2)} m/s`,
+            substitution: `v₀ₓ = ${velocity} × cos(${angle}°) = ${v0x.toFixed(2)} m/s\nv₀ᵧ = ${velocity} × sin(${angle}°) = ${v0y.toFixed(2)} m/s`,
             description: "Break the total launch speed into independent horizontal and vertical vectors.",
             badge: "Vector Splitting",
           },
           {
             title: "Maximum Height (H_max)",
-            symbolic: "H_max = h₀ + (v₀ᵧ²) / (2g)",
+            symbolic: "H_max = h₀ + (v₀ᵧ²) / (2 · g)",
             substitution: `H_max = ${height} + (${v0y.toFixed(2)}²) / (2 × ${gravity.toFixed(2)}) = ${maxHeight.toFixed(2)} m`,
             description: "The peak vertical distance achieved when vertical velocity vᵧ reaches 0.",
             badge: "Peak Apex",
           },
           {
             title: "Total Flight Time (t_flight)",
-            symbolic: "t = [ v₀ᵧ + √(v₀ᵧ² + 2g h₀) ] / g",
-            substitution: `t = [ ${v0y.toFixed(2)} + √(${v0y.toFixed(2)}² + 2 × ${gravity.toFixed(2)} × ${height}) ] / ${gravity.toFixed(2)}\n  = ${flightTime.toFixed(2)} s`,
+            symbolic: "t_flight = [ v₀ᵧ + √(v₀ᵧ² + 2 · g · h₀) ] / g",
+            substitution: `t_flight = [ ${v0y.toFixed(2)} + √(${v0y.toFixed(2)}² + 2 × ${gravity.toFixed(2)} × ${height}) ] / ${gravity.toFixed(2)}\n        = ${flightTime.toFixed(2)} s`,
             description: "Duration of time until the projectile impacts the ground.",
             badge: "Duration",
           },
@@ -76,8 +110,8 @@ export default function FormulaOverlay({
           },
           {
             title: "Position at Instant t",
-            symbolic: "x(t) = v₀ₓ · t   |   y(t) = h₀ + v₀ᵧ · t - ½ g t²",
-            substitution: `At t = ${curT.toFixed(2)}s:\nx = ${v0x.toFixed(2)} × ${curT.toFixed(2)} = ${curX.toFixed(2)} m\ny = ${height} + ${v0y.toFixed(2)}(${curT.toFixed(2)}) - ½(${gravity.toFixed(2)})(${curT.toFixed(2)})² = ${curY.toFixed(2)} m`,
+            symbolic: "x(t) = v₀ₓ · t   |   y(t) = h₀ + v₀ᵧ · t - ½ · g · t²",
+            substitution: `At t = ${curT.toFixed(2)} s:\nx(t) = ${v0x.toFixed(2)} × ${curT.toFixed(2)} = ${curX.toFixed(2)} m\ny(t) = ${height} + ${v0y.toFixed(2)}(${curT.toFixed(2)}) - ½(${gravity.toFixed(2)})(${curT.toFixed(2)})² = ${curY.toFixed(2)} m`,
             description: "Real-time parametric equations governing spatial coordinates.",
             badge: "Live Trajectory",
           },
@@ -119,30 +153,30 @@ export default function FormulaOverlay({
             badge: "Contact Force",
           },
           {
-            title: "Parallel Gravity Component (F_∥)",
+            title: "Downslope Gravity Component (F_∥)",
             symbolic: "F_∥ = m · g · sin(θ)",
             substitution: `F_∥ = ${mass} kg × ${gravity} m/s² × sin(${angle}°) = ${parallelForce.toFixed(2)} N`,
-            description: "Downslope component of weight pushing the block down the ramp.",
+            description: "Downslope component of weight pulling the block down the ramp.",
             badge: "Downslope Force",
           },
           {
             title: "Friction Limits (f_s_max & f_k)",
-            symbolic: "f_s_max = μ_s · N   |   f_k = μ_k · N",
-            substitution: `f_s_max = ${muS} × ${normalForce.toFixed(2)} N = ${maxStatic.toFixed(2)} N\nf_k = ${muK} × ${normalForce.toFixed(2)} N = ${kineticFriction.toFixed(2)} N`,
+            symbolic: "f_s(max) = μ_s · N   |   f_k = μ_k · N",
+            substitution: `f_s(max) = ${muS} × ${normalForce.toFixed(2)} N = ${maxStatic.toFixed(2)} N\nf_k = ${muK} × ${normalForce.toFixed(2)} N = ${kineticFriction.toFixed(2)} N`,
             description: "Threshold force resisting initial motion vs kinetic resistance during motion.",
             badge: "Friction Forces",
           },
           {
-            title: "Critical Slip Angle (θ_slip)",
-            symbolic: "θ_slip = arctan(μ_s)",
-            substitution: `θ_slip = arctan(${muS}) = ${slipAngleDeg.toFixed(1)}°\nCurrent angle (${angle}°) ${isSliding ? "> θ_slip ➔ Block Slips!" : "≤ θ_slip ➔ Block Stays Stationary"}`,
+            title: "Critical Slip Angle (θ_c)",
+            symbolic: "tan(θ_c) = μ_s   ➔   θ_c = tan⁻¹(μ_s)",
+            substitution: `θ_c = tan⁻¹(${muS}) = ${slipAngleDeg.toFixed(1)}°\nCurrent incline (${angle}°) ${isSliding ? "> θ_c ➔ Block slips!" : "≤ θ_c ➔ Block stays at rest"}`,
             description: "Maximum angle at which static friction can prevent sliding.",
             badge: "Slip Condition",
           },
           {
             title: "Downslope Acceleration (a)",
-            symbolic: "a = g · (sin θ - μ_k · cos θ)",
-            substitution: `a = ${gravity} × (sin(${angle}°) - ${muK} · cos(${angle}°))\n  = ${accel.toFixed(2)} m/s²`,
+            symbolic: "a = g · [ sin(θ) - μ_k · cos(θ) ]   (for θ > θ_c)",
+            substitution: `a = ${gravity} × [ sin(${angle}°) - ${muK} × cos(${angle}°) ] = ${accel.toFixed(2)} m/s²`,
             description: "Net acceleration when incline angle exceeds critical slip angle.",
             badge: "Kinematic Acceleration",
           },
@@ -169,32 +203,34 @@ export default function FormulaOverlay({
         const nodes = telemetry.nodes ?? 0;
         const tEcho = telemetry.tEcho;
 
+        const mediumLabel = medium ? medium.charAt(0).toUpperCase() + medium.slice(1) : "Air";
+
         const formulas = [
           {
             title: "Harmonic Wave Equation",
-            symbolic: "y(x,t) = A · sin(ω · t - k · x + ϕ)",
-            substitution: `y(x,t) = ${amp.toFixed(2)} · sin(${omega.toFixed(1)}t - ${k.toFixed(3)}x + ${phase}°)`,
+            symbolic: "y(x, t) = A · sin(ω · t - k · x + φ)",
+            substitution: `y(x, t) = ${amp.toFixed(2)} · sin(${omega.toFixed(1)}t - ${k.toFixed(3)}x + ${phase}°)`,
             description: "Mathematical expression describing longitudinal pressure oscillations.",
             badge: "Wave Model",
           },
           {
             title: "Speed of Sound in Medium (v)",
-            symbolic: medium === "gas" ? "v_air ≈ 331.3 · √(1 + T / 273.15) (m/s)" : "v = f · λ",
-            substitution: `v = ${speed.toFixed(0)} m/s (Medium: ${medium.toUpperCase()}, T = ${temp}°C)`,
+            symbolic: "v = f · λ   |   In air: v(T) ≈ 331.3 + 0.606 · T (m/s)",
+            substitution: `v = ${speed.toFixed(0)} m/s (Medium: ${mediumLabel}, T = ${temp}°C)`,
             description: "Velocity of pressure propagation governed by medium elasticity & density.",
             badge: "Wave Velocity",
           },
           {
             title: "Wavelength (λ) & Wave Number (k)",
             symbolic: "λ = v / f   |   k = 2π / λ",
-            substitution: `λ = (${speed.toFixed(0)} m/s) / (${freq} Hz) = ${wavelength.toFixed(2)} m\nk = 2π / ${wavelength.toFixed(2)} = ${k.toFixed(3)} rad/m`,
+            substitution: `λ = (${speed.toFixed(0)} m/s) / (${freq} Hz) = ${wavelength.toFixed(2)} m\nk = 2π / ${wavelength.toFixed(2)} m = ${k.toFixed(3)} rad/m`,
             description: "Spatial distance per cycle and angular wave number per meter.",
             badge: "Spatial Dynamics",
           },
           {
-            title: "Temporal Period (T), Angular Frequency (ω) & Echo",
-            symbolic: "T = 1 / f   |   ω = 2π · f   |   t_echo = 2D / v",
-            substitution: `T = 1 / ${freq} Hz = ${period >= 1 ? period.toFixed(2) + " s" : (period * 1000).toFixed(1) + " ms"}\nω = 2π × ${freq} = ${omega.toFixed(1)} rad/s\nStanding Nodes: ${nodes}  |  Echo Time: ${tEcho !== null && tEcho !== undefined ? tEcho.toFixed(3) + " s" : "N/A"}`,
+            title: "Period (T), Angular Frequency (ω) & Echo",
+            symbolic: "T = 1 / f   |   ω = 2π · f   |   t_echo = 2 · d / v",
+            substitution: `T = 1 / ${freq} Hz = ${period >= 1 ? period.toFixed(2) + " s" : (period * 1000).toFixed(1) + " ms"}\nω = 2π × ${freq} = ${omega.toFixed(1)} rad/s\nEcho time (2d/v) = ${tEcho !== null && tEcho !== undefined ? tEcho.toFixed(3) + " s" : "N/A"}`,
             description: "Time duration per cycle, angular frequency in rad/s, and round-trip echo time.",
             badge: "Temporal & Echo",
           },
@@ -222,7 +258,7 @@ export default function FormulaOverlay({
             {
               title: "Snell's Law of Refraction",
               symbolic: "n₁ · sin(θ_i) = n₂ · sin(θ_t)",
-              substitution: `${n1.toFixed(2)} · sin(${thetaI.toFixed(1)}°) = ${n2.toFixed(2)} · sin(${tir ? "TIR" : (thetaT !== undefined ? thetaT.toFixed(1) + "°" : "—")})`,
+              substitution: `${n1.toFixed(2)} × sin(${thetaI.toFixed(1)}°) = ${n2.toFixed(2)} × sin(${tir ? "Total Internal Reflection" : (thetaT !== undefined ? thetaT.toFixed(1) + "°" : "—")})`,
               description: "Governs the bending of light rays crossing the boundary between optical media.",
               badge: "Refraction",
             },
@@ -237,10 +273,10 @@ export default function FormulaOverlay({
               title: "Critical Angle for Total Internal Reflection (θ_c)",
               symbolic: "sin(θ_c) = n₂ / n₁   (for n₁ > n₂)",
               substitution: n1 > n2 && thetaC !== undefined
-                ? `θ_c = arcsin(${n2.toFixed(2)} / ${n1.toFixed(2)}) = ${thetaC.toFixed(1)}°\nStatus: ${tir ? "Total Internal Reflection (θ_i > θ_c)" : "Partial Reflection & Refraction"}`
-                : `n₁ (${n1.toFixed(2)}) ≤ n₂ (${n2.toFixed(2)}) ➔ No TIR possible`,
+                ? `θ_c = sin⁻¹(${n2.toFixed(2)} / ${n1.toFixed(2)}) = ${thetaC.toFixed(1)}°\nStatus: ${tir ? "Total Internal Reflection (θ_i > θ_c)" : "Partial Refraction & Reflection"}`
+                : `n₁ (${n1.toFixed(2)}) ≤ n₂ (${n2.toFixed(2)}) ➔ No Total Internal Reflection possible`,
               description: "Incidence angle threshold beyond which no light refracts into medium 2.",
-              badge: "TIR Threshold",
+              badge: "Reflection Threshold",
             },
           ];
 
@@ -251,19 +287,20 @@ export default function FormulaOverlay({
           const defect = telemetry.defect || "myopia";
           const diopt = telemetry.corrDiopt ?? 2.0;
           const onRetina = telemetry.onRetina ?? false;
+          const defectName = defect.charAt(0).toUpperCase() + defect.slice(1);
 
           const formulas = [
             {
-              title: "Lens Diopter Power (P)",
-              symbolic: "P = 1 / f (in meters)",
-              substitution: `Correction Power P = ${diopt.toFixed(1)} D ➔ Lens Focal Length f = ${(1000 / diopt).toFixed(0)} mm`,
+              title: "Lens Power (P)",
+              symbolic: "P = 1 / f (in meters)   |   P = 1000 / f (in mm)",
+              substitution: `Correction Power P = ${diopt.toFixed(1)} D ➔ Focal Length f = ${(1000 / diopt).toFixed(0)} mm`,
               description: "Refractive optical power measured in reciprocal meters (Diopters).",
               badge: "Diopters",
             },
             {
               title: "Eye Focal Correction Equation",
               symbolic: "P_total = P_eye + P_lens",
-              substitution: `Target Focus: Retina\nDefect: ${defect.toUpperCase()}\nStatus: ${onRetina ? "Focal Point on Retina ✓ (Clear Vision)" : "Adjust Diopter Power to focus on Retina"}`,
+              substitution: `Target Focus: Retina\nDefect: ${defectName}\nStatus: ${onRetina ? "Focal Point on Retina ✓ (Clear Vision)" : "Adjust Diopter Power to focus on Retina"}`,
               description: "Combines spectacle lens power with crystalline lens to move focal point to retina.",
               badge: "Retinal Focus",
             },
@@ -286,27 +323,27 @@ export default function FormulaOverlay({
         const formulas = [
           {
             title: "Thin Lens / Mirror Formula",
-            symbolic: "1 / f = 1 / v - 1 / u   ➔   v = (f · u) / (f + u)",
+            symbolic: "1 / f = 1 / v - 1 / u   ➔   v = (u · f) / (u + f)",
             substitution: isFinite(v)
-              ? `u = ${u.toFixed(1)} px  |  f = ${f > 0 ? "+" : ""}${f.toFixed(1)} px\nv = (${f.toFixed(1)} · ${u.toFixed(1)}) / (${f.toFixed(1)} + (${u.toFixed(1)})) = ${v > 0 ? "+" : ""}${v.toFixed(1)} px`
-              : `v = ∞ (Parallel rays, object at focus f)`,
+              ? `u = ${u.toFixed(1)} px,  f = ${f > 0 ? "+" : ""}${f.toFixed(1)} px\nv = (${u.toFixed(1)} × ${f.toFixed(1)}) / (${u.toFixed(1)} + (${f.toFixed(1)})) = ${v > 0 ? "+" : ""}${v.toFixed(1)} px`
+              : `v = ∞ (Parallel rays, object at focal point)`,
             description: "New Cartesian sign convention relation: object distance u is negative in front of optic element.",
             badge: "Lens Formula",
           },
           {
             title: "Linear Magnification (m)",
-            symbolic: "m = v / u = H_i / H_o",
+            symbolic: "m = v / u = h_i / h_o",
             substitution: isFinite(m)
-              ? `m = (${isFinite(v) ? v.toFixed(1) : "0"}) / (${u.toFixed(1)}) = ${m > 0 ? "+" : ""}${m.toFixed(2)}\nH_o = ${h_o.toFixed(1)} px  |  H_i = ${isFinite(h_i) ? (h_i > 0 ? "+" : "") + h_i.toFixed(1) + " px" : "∞"}\nScale: ${scaleText || "—"}  |  Nature: ${nature || "—"}`
+              ? `m = (${isFinite(v) ? v.toFixed(1) : "0"}) / (${u.toFixed(1)}) = ${m > 0 ? "+" : ""}${m.toFixed(2)}\nh_o = ${h_o.toFixed(1)} px,  h_i = ${isFinite(h_i) ? (h_i > 0 ? "+" : "") + h_i.toFixed(1) + " px" : "∞"}\nScale: ${scaleText || "—"}  |  Nature: ${nature || "—"}`
               : `m = ∞ (Infinite magnification)`,
             description: "Ratio of image height to object height. Negative m indicates inverted orientation.",
             badge: "Magnification",
           },
           {
             title: "Lens Power (P)",
-            symbolic: "P = 1000 / f (in px/mm)",
+            symbolic: "P = 1 / f (m) = 1000 / f (in mm)",
             substitution: isFinite(power)
-              ? `P = 1000 / (${f > 0 ? "+" : ""}${f.toFixed(1)} px) = ${power > 0 ? "+" : ""}${power.toFixed(2)} Diopters (D)`
+              ? `P = 1000 / (${f > 0 ? "+" : ""}${f.toFixed(1)} px) = ${power > 0 ? "+" : ""}${power.toFixed(2)} D`
               : "P = 0 D",
             description: "Optical refractive power rating in Diopters (D). Negative for diverging, positive for converging.",
             badge: "Power (D)",
@@ -349,7 +386,7 @@ export default function FormulaOverlay({
           },
           {
             title: "Equivalent Resistance (R_eq)",
-            symbolic: "Series: R_eq = ∑ Rᵢ   |   Parallel: 1/R_eq = ∑ (1/Rᵢ)",
+            symbolic: "Series: R_eq = ∑ Rᵢ   |   Parallel: 1 / R_eq = ∑ (1 / Rᵢ)",
             substitution: `R_eq = V_source / I_total = ${totalV.toFixed(2)} V / ${totalI.toFixed(3)} A = ${equivalentR.toFixed(2)} Ω`,
             description: "Combines individual branch resistances into a single equivalent load value.",
             badge: "Network Resistance",
@@ -373,141 +410,214 @@ export default function FormulaOverlay({
 
   const { title, formulas } = renderFormulaContent();
   const currentFormula = formulas[activeTab] || formulas[0];
-  const isDocked = position === "dock";
+
+  const isLight = currentTheme === "light";
 
   return (
     <AnimatePresence>
-      <motion.div
-        drag={!isDocked}
-        dragMomentum={false}
-        initial={{ opacity: 0, y: 15, scale: 0.96 }}
+      {isOpen && (
+        <motion.div
+        initial={{ opacity: 0, y: 10, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 15, scale: 0.96 }}
-        transition={{ duration: 0.22, ease: "easeOut" }}
-        className={
-          isDocked
-            ? "relative z-20 w-full shrink-0 overflow-hidden rounded-xl border backdrop-blur-xl"
-            : `absolute ${position === "right" ? "right-4" : "left-4"} top-16 z-30 w-fit max-w-md overflow-hidden rounded-2xl border shadow-2xl backdrop-blur-xl`
-        }
+        exit={{ opacity: 0, y: 10, scale: 0.98 }}
+        transition={{ duration: 0.18, ease: "easeOut" }}
+        className={`absolute ${
+          position === "right" ? "right-3" : "left-3"
+        } top-3 z-30 w-fit max-w-lg rounded-2xl border backdrop-blur-md shadow-lg overflow-hidden transition-all select-none`}
         style={{
-          background: "rgba(13, 17, 23, 0.92)",
-          borderColor: "rgba(88, 166, 255, 0.3)",
-          boxShadow: isDocked ? "0 8px 24px rgba(0,0,0,0.12)" : "0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(88,166,255,0.15)",
-          fontFamily: "Inter, sans-serif",
+          background: isLight ? "rgba(241, 245, 249, 0.97)" : "rgba(15, 23, 42, 0.96)",
+          borderColor: isLight ? "#cbd5e1" : "#1e293b",
+          boxShadow: isLight
+            ? "0 10px 30px -4px rgba(15, 23, 42, 0.1), 0 2px 6px -1px rgba(15, 23, 42, 0.05)"
+            : "0 15px 35px -5px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(30, 41, 59, 0.5)",
+          fontFamily: "var(--font-display, inherit)",
         }}
       >
-        {/* Header Bar */}
+        {/* Formula Bar Header */}
         <div
           onClick={() => setIsMinimized((prev) => !prev)}
-          className={`group relative flex items-center justify-between px-4 py-3 border-b select-none overflow-hidden transition-all duration-300 hover:bg-slate-800/50 ${isDocked ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}`}
-          style={{
-            borderColor: "rgba(48, 54, 61, 0.8)",
-            background: "linear-gradient(90deg, rgba(88,166,255,0.14) 0%, rgba(13,17,23,0.4) 100%)",
-          }}
+          className={`flex items-center justify-between px-3.5 py-2.5 cursor-pointer transition-colors ${
+            !isMinimized
+              ? isLight
+                ? "border-b border-slate-300"
+                : "border-b border-slate-800"
+              : ""
+          } ${isLight ? "hover:bg-slate-200/50" : "hover:bg-slate-800/40"}`}
         >
-          {/* Sweeping Light Beam Shine Effect on Hover */}
-          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent pointer-events-none" />
-
-          <div className="flex items-center gap-2.5 relative z-10">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 transition-all duration-300 group-hover:scale-110 group-hover:bg-cyan-400/30 group-hover:border-cyan-400/60 group-hover:shadow-[0_0_14px_rgba(6,182,212,0.6)]">
-              <Sigma size={15} />
-            </div>
+          <div className="flex items-center gap-2.5">
+            
             <div>
-              <h4 className="text-xs font-bold text-slate-100 flex items-center gap-1.5 leading-none transition-colors duration-300 group-hover:text-cyan-300">
+              <h4
+                className={`text-xs font-bold tracking-tight leading-none ${
+                  isLight ? "text-slate-900" : "text-slate-100"
+                }`}
+              >
                 {title}
               </h4>
-              <p className="text-[9px] text-slate-400 mt-0.5 leading-none transition-colors duration-300 group-hover:text-slate-300">
-                Showcasing mathematical equations &amp; live substitution
+              <p
+                className={`text-[10px] mt-0.5 leading-none ${
+                  isLight ? "text-slate-500" : "text-slate-400"
+                }`}
+              >
+                Mathematical Equations & Live Substitution
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 relative z-10">
+          <div className="flex items-center gap-0.5">
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 setIsMinimized((prev) => !prev);
               }}
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 transition-colors"
+              className={`p-1 rounded-md transition-colors ${
+                isLight
+                  ? "text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                  : "text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+              }`}
               title={isMinimized ? "Expand formulas" : "Minimize formulas"}
             >
               {isMinimized ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
             </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onClose?.();
-              }}
-              className="p-1 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors"
-              title="Hide formulas"
-            >
-              <X size={14} />
-            </button>
+            {onClose && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onClose();
+                }}
+                className={`p-1 rounded-md transition-colors ${
+                  isLight
+                    ? "text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+                }`}
+                title="Close"
+              >
+                <X size={13} />
+              </button>
+            )}
           </div>
         </div>
 
         {/* Content Body */}
         {!isMinimized && (
-          <div className={`p-3 flex flex-col gap-3 ${isDocked ? "max-h-64 overflow-y-auto" : ""}`}>
-            {/* Tabs selection */}
-            <div className="flex items-center gap-1 overflow-x-auto p-1">
-              {formulas.map((f, idx) => (
-                <button
-                  key={f.title}
-                  onClick={() => setActiveTab(idx)}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap border transition-all ${activeTab === idx
-                      ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-300"
-                      : "bg-slate-900/40 border-slate-800 text-slate-400 hover:text-slate-200"
+          <div className="p-3 flex flex-col gap-3">
+            {/* Tabs Selection */}
+            <div
+              className={`flex items-center gap-1 p-1 rounded-lg border overflow-x-auto select-none ${
+                isLight
+                  ? "bg-slate-200/80 border-slate-300"
+                  : "bg-slate-950/70 border-slate-800"
+              }`}
+            >
+              {formulas.map((f, idx) => {
+                const isActive = activeTab === idx;
+                return (
+                  <button
+                    key={f.title}
+                    onClick={() => setActiveTab(idx)}
+                    className={`px-2.5 py-1 rounded-md text-[10px] font-mono whitespace-nowrap transition-all border ${
+                      isActive
+                        ? isLight
+                          ? "bg-white text-sky-700 border-slate-300 font-semibold shadow-xs"
+                          : "bg-slate-800 text-sky-400 border-slate-700 font-semibold shadow-xs"
+                        : isLight
+                        ? "bg-transparent text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-300/40"
+                        : "bg-transparent text-slate-400 border-transparent hover:text-slate-200 hover:bg-slate-800/50"
                     }`}
-                >
-                  {f.badge || `Eq ${idx + 1}`}
-                </button>
-              ))}
+                  >
+                    {f.badge || `Eq ${idx + 1}`}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Active Formula Detail Box */}
             {currentFormula && (
               <motion.div
                 key={currentFormula.title}
-                initial={{ opacity: 0, x: 6 }}
+                initial={{ opacity: 0, x: 4 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.15 }}
-                className="flex flex-col gap-2.5 rounded-xl border p-3 bg-slate-900/80"
-                style={{ borderColor: "rgba(48, 54, 61, 0.9)" }}
+                className={`flex flex-col gap-2.5 rounded-xl border p-3 ${
+                  isLight
+                    ? "bg-slate-200/50 border-slate-300"
+                    : "bg-slate-950/50 border-slate-800"
+                }`}
               >
                 {/* Title & Badge */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-cyan-400 flex items-center gap-1">
-                    <Sparkles size={11} className="text-amber-400" />
+                  <span
+                    className={`text-xs font-bold tracking-tight ${
+                      isLight ? "text-slate-900" : "text-slate-100"
+                    }`}
+                  >
                     {currentFormula.title}
                   </span>
-                  <span className="text-[9px] font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                  {/* <span
+                    className={`text-[9px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
+                      isLight
+                        ? "bg-sky-50 text-sky-700 border-sky-200"
+                        : "bg-sky-500/10 text-sky-400 border-sky-500/20"
+                    }`}
+                  >
                     {currentFormula.badge}
-                  </span>
+                  </span> */}
                 </div>
 
                 {/* Symbolic Formula Box */}
-                <div className="rounded-lg p-2.5 bg-black/50 border border-cyan-500/20 flex flex-col gap-1">
-                  <span className="text-[9px] uppercase tracking-wider font-bold text-slate-400">
+                <div
+                  className={`rounded-lg p-3 border flex flex-col gap-1.5 ${
+                    isLight
+                      ? "bg-white border-slate-300 shadow-2xs"
+                      : "bg-slate-900 border-slate-800"
+                  }`}
+                >
+                  <span
+                    className={`text-xs font-semibold ${
+                      isLight ? "text-slate-500" : "text-slate-400"
+                    }`}
+                  >
                     Symbolic Equation
                   </span>
-                  <code className="text-xs font-mono font-bold text-amber-300 whitespace-pre-wrap leading-relaxed">
+                  <code
+                    className={`text-sm sm:text-[15px] font-mono font-semibold whitespace-pre-wrap leading-relaxed select-all ${
+                      isLight ? "text-slate-900" : "text-slate-100"
+                    }`}
+                  >
                     {currentFormula.symbolic}
                   </code>
                 </div>
 
                 {/* Live Numeric Substitution Box */}
-                <div className="rounded-lg p-2.5 bg-cyan-950/20 border border-cyan-500/30 flex flex-col gap-1">
-                  <span className="text-[9px] uppercase tracking-wider font-bold text-cyan-400">
+                <div
+                  className={`rounded-lg p-3 border flex flex-col gap-1.5 ${
+                    isLight
+                      ? "bg-white border-slate-300 shadow-2xs"
+                      : "bg-slate-900 border-slate-800"
+                  }`}
+                >
+                  <span
+                    className={`text-xs font-semibold ${
+                      isLight ? "text-slate-500" : "text-slate-400"
+                    }`}
+                  >
                     Live Numerical Substitution
                   </span>
-                  <code className="text-[11px] font-mono font-semibold text-cyan-200 whitespace-pre-wrap leading-relaxed">
+                  <code
+                    className={`text-xs sm:text-[13px] font-mono font-medium whitespace-pre-wrap leading-relaxed select-all ${
+                      isLight ? "text-sky-700" : "text-sky-300"
+                    }`}
+                  >
                     {currentFormula.substitution}
                   </code>
                 </div>
 
                 {/* Description */}
-                <p className="text-[10px] text-slate-300 leading-snug">
+                <p
+                  className={`text-xs leading-relaxed ${
+                    isLight ? "text-slate-600" : "text-slate-400"
+                  }`}
+                >
                   {currentFormula.description}
                 </p>
               </motion.div>
@@ -515,6 +625,7 @@ export default function FormulaOverlay({
           </div>
         )}
       </motion.div>
+      )}
     </AnimatePresence>
   );
 }

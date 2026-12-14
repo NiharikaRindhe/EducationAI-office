@@ -17,6 +17,7 @@ import {
   type updateTeacherProfileSchema,
 } from '../schemas/schoolAdmin.schema.js';
 import type { z } from 'zod';
+import { issueLoginId, internalAuthEmail, publicLoginId } from '../lib/loginIds.js';
 
 type UpdateStudentInput = z.infer<typeof updateStudentProfileSchema>;
 type UpdateTeacherInput = z.infer<typeof updateTeacherProfileSchema>;
@@ -155,7 +156,7 @@ export async function parseTeacherSheet(
 // ─────────────────────────────────────────────────────────────
 async function createOneStudent(
   schoolId: string,
-  schoolCode: string,
+  _schoolCode: string,
   row: StudentCsvRow,
 ): Promise<StudentCredential> {
   row.section = row.section.trim().toUpperCase();
@@ -163,14 +164,16 @@ async function createOneStudent(
   // so class_sections never drifts out of sync with the roster.
   await ensureSectionExists(schoolId, row.class_num, row.section);
 
-  const disambiguator = randomUUID();
-  const username = generateUsername(row.full_name, schoolCode, disambiguator);
+  /* The school login ID, e.g. DEMO2024-S0007. Issued first so the auth
+     identity can be derived from it. A failed create below burns the number,
+     which is harmless: numbers are never reused. */
+  const username = await issueLoginId(schoolId, 'student');
   const isBatch1 = row.class_num <= 4;
   const password = isBatch1 ? generatePassword(16) : generatePassword(8); // Batch 1 password is unused but required by GoTrue
   const pin = isBatch1 ? generatePin() : undefined;
 
   const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
-    email: username,
+    email: internalAuthEmail(username),
     password,
     email_confirm: true,
   });
@@ -182,6 +185,7 @@ async function createOneStudent(
     id: authUser.user.id,
     school_id: schoolId,
     role: 'student',
+    login_id: username,
     full_name: row.full_name,
   });
 
@@ -240,17 +244,70 @@ export async function importStudents(schoolId: string, rows: StudentCsvRow[]) {
 // ─────────────────────────────────────────────────────────────
 //  ONE TEACHER
 // ─────────────────────────────────────────────────────────────
+
+/**
+ * Employee IDs must be unique within a school.
+ *
+ * There is no DB constraint backing this: employee_id lives on teacher_profiles
+ * but the school lives on user_profiles, so "unique per school" cannot be
+ * expressed as a single-table unique index without denormalising school_id onto
+ * the profile. Enforced here instead, on every write path that can set it.
+ *
+ * Compared case-insensitively — "emp-104" and "EMP-104" are the same ID to a
+ * school office, and letting both exist defeats the point of the check.
+ * Former staff are included: their IDs stay reserved, otherwise reinstating an
+ * exited teacher (see reinstateStaff) would silently create the duplicate this
+ * guards against.
+ *
+ * @param exceptUserId teacher being edited, so saving their own unchanged ID
+ *                     is not reported as a clash with themselves.
+ */
+async function assertEmployeeIdFree(
+  schoolId: string,
+  employeeId: string | null | undefined,
+  exceptUserId?: string,
+): Promise<void> {
+  const value = employeeId?.trim();
+  if (!value) return; // Optional field — any number of teachers may have none.
+
+  // ilike treats % and _ as wildcards; an ID containing one would otherwise
+  // match unrelated rows and reject a legitimate ID.
+  const pattern = value.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+  const { data, error } = await supabaseAdmin
+    .from('user_profiles')
+    .select('id, full_name, teacher_profiles!inner(employee_id)')
+    .eq('school_id', schoolId)
+    .eq('role', 'teacher')
+    .ilike('teacher_profiles.employee_id', pattern);
+
+  if (error) throw new ApiError('INTERNAL_ERROR', 'Failed to check employee ID', error.message);
+
+  const clash = (data ?? []).find((r) => r.id !== exceptUserId);
+  if (clash) {
+    throw new ApiError(
+      'VALIDATION_ERROR',
+      `Employee ID "${value}" is already used by ${clash.full_name}.`,
+    );
+  }
+}
+
 async function createOneTeacher(
   schoolId: string,
-  schoolCode: string,
+  _schoolCode: string,
   row: TeacherCsvRow,
 ): Promise<TeacherCredential> {
-  const disambiguator = randomUUID();
-  const username = generateUsername(row.full_name, schoolCode, disambiguator);
+  // Before creating the auth user, so a rejected duplicate leaves nothing behind.
+  await assertEmployeeIdFree(schoolId, row.employee_id);
+
+  /* The school login ID, e.g. DEMO2024-T003. Issued first so the auth
+     identity can be derived from it. A failed create below burns the number,
+     which is harmless: numbers are never reused. */
+  const username = await issueLoginId(schoolId, 'teacher');
   const password = generatePassword(10);
 
   const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
-    email: username,
+    email: internalAuthEmail(username),
     password,
     email_confirm: true,
   });
@@ -262,6 +319,7 @@ async function createOneTeacher(
     id: authUser.user.id,
     school_id: schoolId,
     role: 'teacher',
+    login_id: username,
     full_name: row.full_name,
   });
 
@@ -428,6 +486,10 @@ export async function updateTeacherProfile(
       .update({ full_name: input.fullName, updated_at: new Date().toISOString() })
       .eq('id', teacherId);
     if (error) throw new ApiError('INTERNAL_ERROR', 'Failed to update name', error.message);
+  }
+
+  if (input.employeeId !== undefined) {
+    await assertEmployeeIdFree(schoolId, input.employeeId, teacherId);
   }
 
   const profilePatch: Record<string, unknown> = {};
@@ -857,7 +919,7 @@ export async function resetLabInchargePassword(
   if (error || !profile) throw new ApiError('NOT_FOUND', 'Lab in-charge not found in this school');
 
   const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(id);
-  const username = authUser?.user?.email ?? '';
+  const username = await publicLoginId(id, authUser?.user?.email ?? '');
 
   const password = generatePassword(10);
   const { error: pwError } = await supabaseAdmin.auth.admin.updateUserById(id, { password });
@@ -882,7 +944,11 @@ export async function resetLabInchargePassword(
 export async function listTeachers(schoolId: string, includeLeft = false) {
   let query = supabaseAdmin
     .from('user_profiles')
-    .select('id, full_name, is_active, has_logged_in_ever, exited_at, exit_reason, teacher_profiles(employee_id, specialization, classes_taught)')
+    // login_id so the Teachers screen can show the ID a teacher signs in
+    // with (DEMO2024-T001). Same reason students carry it on their
+    // directory view: without it the only way to read an ID back was to
+    // reset the password, which invalidates a working credential.
+    .select('id, full_name, login_id, is_active, has_logged_in_ever, exited_at, exit_reason, teacher_profiles(employee_id, specialization, classes_taught)')
     .eq('school_id', schoolId)
     .eq('role', 'teacher');
 
@@ -919,8 +985,20 @@ export async function resetStudentCredential(
   if (!sp) throw new ApiError('NOT_FOUND', 'Student profile missing');
 
   const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(studentId);
-  const username = authUser?.user?.email ?? '';
+  const username = await publicLoginId(studentId, authUser?.user?.email ?? '');
   const isBatch1 = sp.class_num <= 4;
+
+  /* Whoever triggered this reset knows the new password, and on a whole-class
+     credential sheet so does everyone else on that sheet. Students are not
+     made to change it (product decision), so this flag is informational: it
+     lets a class teacher see who is still on the issued password. Classes 1-4
+     never set it -- their PIN never leaves a supervised classroom. */
+  if (!isBatch1) {
+    await supabaseAdmin
+      .from('user_profiles')
+      .update({ using_issued_password: true })
+      .eq('id', studentId);
+  }
 
   if (isBatch1) {
     const pin = generatePin();
@@ -972,7 +1050,7 @@ export async function resetTeacherPassword(
   if (error || !profile) throw new ApiError('NOT_FOUND', 'Teacher not found in this school');
 
   const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(teacherId);
-  const username = authUser?.user?.email ?? '';
+  const username = await publicLoginId(teacherId, authUser?.user?.email ?? '');
 
   const password = generatePassword(10);
   const { error: pwError } = await supabaseAdmin.auth.admin.updateUserById(teacherId, { password });

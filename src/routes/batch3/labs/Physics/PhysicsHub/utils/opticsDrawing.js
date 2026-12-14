@@ -50,8 +50,8 @@ export function drawAxis(ctx, W, H) {
   ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(W, midY); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = CLR_O.muted;
-  ctx.font = "9px monospace";
-  ctx.fillText("Principal Axis", 8, midY - 5);
+  ctx.font = "bold 12px 'Outfit', sans-serif";
+  ctx.fillText("Principal Axis", 10, midY - 6);
   ctx.restore();
 }
 
@@ -135,8 +135,8 @@ export function drawOpticElement(ctx, W, H, type, focalPx, lensX) {
     ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(x, midY - 10); ctx.lineTo(x, midY + 10); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = CLR_O.muted; ctx.font = "9px monospace"; ctx.textAlign = "center";
-    ctx.fillText(Math.abs(offset) === fAbs ? "F" : "2F", x, midY + 20);
+    ctx.fillStyle = CLR_O.muted; ctx.font = "bold 13px 'Outfit', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(Math.abs(offset) === fAbs ? "F" : "2F", x, midY + 22);
     ctx.restore();
   });
 
@@ -159,8 +159,21 @@ export function drawObject(ctx, objX, H, objHeight) {
   ctx.lineTo(objX - 6, tipY + 10);
   ctx.lineTo(objX + 6, tipY + 10);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle = CLR_O.object; ctx.font = "10px monospace"; ctx.textAlign = "left";
-  ctx.fillText("Object", objX + 8, tipY + 4);
+
+  ctx.fillStyle = CLR_O.object;
+  ctx.font = "bold 13px 'Outfit', sans-serif";
+  const isUp = objHeight >= 0;
+
+  // Position label to the left of the arrow (or above if close to edge) so rays traveling right never collide
+  if (objX > 60) {
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Object", objX - 10, tipY + (isUp ? 4 : -4));
+  } else {
+    ctx.textAlign = "center";
+    ctx.textBaseline = isUp ? "bottom" : "top";
+    ctx.fillText("Object", objX, isUp ? tipY - 10 : tipY + 10);
+  }
   ctx.restore();
 }
 
@@ -183,10 +196,10 @@ export function drawImage(ctx, imgX, H, imgHeight, isReal, isVirtual, W = 800) {
     const dirIcon = isOffLeft ? "← " : isOffRight ? " →" : isOffTop ? "↑ " : "↓ ";
     const label = `${dirIcon}Off-Screen Image (${isVirtual ? "Virtual" : "Real"})${isOffRight ? dirIcon : ""}`;
 
-    ctx.font = "bold 10px monospace";
+    ctx.font = "bold 12px 'Outfit', sans-serif";
     const textW = ctx.measureText(label).width;
-    const px = textW + 14;
-    const py = 22;
+    const px = textW + 16;
+    const py = 26;
 
     const drawX = isOffLeft ? 10 : isOffRight ? W - px - 10 : Math.max(10, Math.min(W - px - 10, imgX - px / 2));
     const drawY = isOffTop ? 10 : isOffBottom ? H - py - 10 : Math.max(10, Math.min(H - py - 10, tipY - py / 2));
@@ -204,7 +217,7 @@ export function drawImage(ctx, imgX, H, imgHeight, isReal, isVirtual, W = 800) {
     ctx.fillStyle = col;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, drawX + 7, drawY + py / 2);
+    ctx.fillText(label, drawX + 8, drawY + py / 2);
     ctx.restore();
 
     // Guide stub line to canvas edge
@@ -237,8 +250,8 @@ export function drawImage(ctx, imgX, H, imgHeight, isReal, isVirtual, W = 800) {
   ctx.lineTo(imgX - 5, tipY + dir * 9);
   ctx.lineTo(imgX + 5, tipY + dir * 9);
   ctx.closePath(); ctx.fill();
-  ctx.font = "10px monospace"; ctx.textAlign = imgX > W / 2 ? "left" : "right";
-  const textOffset = imgX > W / 2 ? 8 : -8;
+  ctx.font = "bold 13px 'Outfit', sans-serif"; ctx.textAlign = imgX > W / 2 ? "left" : "right";
+  const textOffset = imgX > W / 2 ? 10 : -10;
   ctx.fillText(isVirtual ? "Image (virtual)" : "Image (real)", imgX + textOffset, tipY + 4);
   ctx.restore();
 }
@@ -403,9 +416,9 @@ export function drawOpticsTelemetry(ctx, W, H, data) {
     { label: "Image Nature", value: nature || "—" },
     { label: "Ray Path", value: pathType || "—" },
   ];
-  const cardW = 210, cardH = 19, pad = 10;
+  const cardW = 230, cardH = 22, pad = 12;
   const bx = W - cardW - 14, by = 14;
-  const totalH = pad * 2 + 16 + items.length * cardH;
+  const totalH = pad * 2 + 18 + items.length * cardH;
 
   ctx.save();
   ctx.fillStyle = "rgba(22,27,34,0.92)";
@@ -414,14 +427,14 @@ export function drawOpticsTelemetry(ctx, W, H, data) {
   ctx.roundRect(bx - pad, by - pad, cardW + pad * 2, totalH, 8);
   ctx.fill(); ctx.stroke();
 
-  ctx.fillStyle = "#8b949e"; ctx.font = "bold 10px monospace"; ctx.textAlign = "left";
-  ctx.fillText("OPTICS TELEMETRY", bx, by + 4);
+  ctx.fillStyle = "#8b949e"; ctx.font = "bold 11px 'Outfit', sans-serif"; ctx.textAlign = "left";
+  ctx.fillText("Optics Telemetry", bx, by + 4);
 
   items.forEach((item, i) => {
-    const y = by + 20 + i * cardH;
-    ctx.fillStyle = "#8b949e"; ctx.font = "10px monospace";
+    const y = by + 22 + i * cardH;
+    ctx.fillStyle = "#8b949e"; ctx.font = "12px 'Outfit', sans-serif";
     ctx.fillText(item.label, bx, y);
-    ctx.fillStyle = "#e6edf3"; ctx.font = "bold 11px monospace"; ctx.textAlign = "right";
+    ctx.fillStyle = "#e6edf3"; ctx.font = "bold 12px 'Outfit', sans-serif"; ctx.textAlign = "right";
     ctx.fillText(item.value, bx + cardW, y);
     ctx.textAlign = "left";
   });
@@ -460,7 +473,7 @@ export function drawEye(ctx, W, H) {
   ctx.stroke();
 
   ctx.fillStyle = CLR_O.muted;
-  ctx.font = "9px monospace"; ctx.textAlign = "center";
+  ctx.font = "bold 12px 'Outfit', sans-serif"; ctx.textAlign = "center";
   ctx.fillText("Cornea", cx - rX - 4, cy - rY * 0.42);
 
   // Crystalline lens
@@ -485,7 +498,8 @@ export function drawEye(ctx, W, H) {
   ctx.shadowBlur = 0;
 
   ctx.fillStyle = CLR_O.retina;
-  ctx.fillText("Retina", cx + rX * 0.85 + 12, cy + 3);
+  ctx.font = "bold 13px 'Outfit', sans-serif";
+  ctx.fillText("Retina", cx + rX * 0.85 + 14, cy + 3);
 
   // Pupil
   ctx.fillStyle = CLR_O.pupil;
@@ -648,8 +662,8 @@ export function drawCorrectionLens(ctx, W, H, type, diopter) {
   }
 
   ctx.fillStyle = CLR_O.corrLens;
-  ctx.font = "9px monospace"; ctx.textAlign = "center";
-  ctx.fillText(`${isConcave ? "−" : "+"}${diopter.toFixed(1)} D`, entryX, cy + lH / 2 + 16);
+  ctx.font = "bold 12px 'Outfit', sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(`${isConcave ? "−" : "+"}${diopter.toFixed(1)} D`, entryX, cy + lH / 2 + 18);
   ctx.restore();
 }
 
@@ -678,8 +692,10 @@ export function drawReflectRefract(ctx, W, H, { n1, n2, thetaI, showProtractor }
     ctx.fillRect(0, cy, W, H - cy);
   }
 
+  const isLight = CLR_O.bg === "#ffffff" || CLR_O.bg === "#f8fafc" || CLR_O.text === "#0f172a";
+
   // 2. Draw boundary line
-  ctx.strokeStyle = "#30363d";
+  ctx.strokeStyle = isLight ? "#64748b" : "#30363d";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(0, cy);
@@ -687,7 +703,7 @@ export function drawReflectRefract(ctx, W, H, { n1, n2, thetaI, showProtractor }
   ctx.stroke();
 
   // 3. Draw normal line (vertical dashed line)
-  ctx.strokeStyle = "rgba(139,148,158,0.4)";
+  ctx.strokeStyle = isLight ? "rgba(51, 65, 85, 0.65)" : "rgba(139,148,158,0.4)";
   ctx.lineWidth = 1.2;
   ctx.setLineDash([5, 5]);
   ctx.beginPath();
@@ -697,36 +713,66 @@ export function drawReflectRefract(ctx, W, H, { n1, n2, thetaI, showProtractor }
   ctx.setLineDash([]);
 
   // Labels for Normal
-  ctx.fillStyle = "#8b949e";
-  ctx.font = "9px monospace";
+  ctx.fillStyle = isLight ? "#334155" : "#8b949e";
+  ctx.font = "bold 12px 'Outfit', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("Normal", cx, 14);
-  ctx.fillText("Normal", cx, H - 8);
+  ctx.fillText("Normal", cx, 16);
+  ctx.fillText("Normal", cx, H - 10);
 
-  // Labels for media
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#8b949e";
-  ctx.fillText(`Medium 1 (n₁ = ${n1.toFixed(2)})`, 16, 22);
-  ctx.fillText(`Medium 2 (n₂ = ${n2.toFixed(2)})`, 16, H - 16);
+  // Labels for media (positioned on the right to avoid overlay on the left)
+  ctx.textAlign = "right";
+  ctx.fillStyle = isLight ? "#475569" : (CLR_O.muted || "#8b949e");
+  ctx.font = "bold 13px 'Outfit', sans-serif";
+  ctx.fillText(`Medium 1 (n₁ = ${n1.toFixed(2)})`, W - 16, 24);
+  ctx.fillText(`Medium 2 (n₂ = ${n2.toFixed(2)})`, W - 16, H - 18);
 
   // 4. Protractor overlay
   if (showProtractor) {
     const protR = 140;
-    ctx.strokeStyle = "rgba(139,148,158,0.15)";
-    ctx.lineWidth = 1;
+    ctx.save();
+
+    // Subtle translucent protractor disc for contrast against media background
+    ctx.fillStyle = isLight ? "rgba(241, 245, 249, 0.55)" : "rgba(15, 23, 42, 0.35)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, protR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer circular rim
+    ctx.strokeStyle = isLight ? "rgba(51, 65, 85, 0.6)" : "rgba(139,148,158,0.25)";
+    ctx.lineWidth = isLight ? 1.5 : 1;
     ctx.beginPath();
     ctx.arc(cx, cy, protR, 0, Math.PI * 2);
     ctx.stroke();
 
+    // Inner guide ring
+    ctx.strokeStyle = isLight ? "rgba(100, 116, 139, 0.25)" : "rgba(139,148,158,0.12)";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.arc(cx, cy, protR - 24, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Protractor ticks and angle labels
     for (let deg = 0; deg < 360; deg += 10) {
       const rad = deg * Math.PI / 180;
       const xStart = cx + protR * Math.cos(rad);
       const yStart = cy + protR * Math.sin(rad);
-      const tickL = deg % 90 === 0 ? 10 : deg % 30 === 0 ? 7 : 4;
+      const isMajor = deg % 90 === 0;
+      const isMedium = deg % 30 === 0;
+      const tickL = isMajor ? 12 : isMedium ? 8 : 5;
       const xEnd = cx + (protR - tickL) * Math.cos(rad);
       const yEnd = cy + (protR - tickL) * Math.sin(rad);
 
-      ctx.strokeStyle = "rgba(139,148,158,0.22)";
+      if (isMajor) {
+        ctx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.85)" : "rgba(248, 250, 252, 0.8)";
+        ctx.lineWidth = isLight ? 1.8 : 1.4;
+      } else if (isMedium) {
+        ctx.strokeStyle = isLight ? "rgba(30, 41, 59, 0.75)" : "rgba(203, 213, 225, 0.6)";
+        ctx.lineWidth = isLight ? 1.4 : 1.1;
+      } else {
+        ctx.strokeStyle = isLight ? "rgba(71, 85, 105, 0.55)" : "rgba(139, 148, 158, 0.3)";
+        ctx.lineWidth = isLight ? 1.1 : 0.9;
+      }
+
       ctx.beginPath();
       ctx.moveTo(xStart, yStart);
       ctx.lineTo(xEnd, yEnd);
@@ -735,23 +781,35 @@ export function drawReflectRefract(ctx, W, H, { n1, n2, thetaI, showProtractor }
       if (deg % 30 === 0) {
         let relAngle = 0;
         if (deg <= 180) {
-          relAngle = Math.abs(deg - 90);
+          relAngle = Math.min(deg, 180 - deg);
         } else {
-          relAngle = Math.abs(deg - 270);
+          relAngle = Math.min(deg - 180, 360 - deg);
         }
+
         if (relAngle <= 90) {
-          const textR = protR - 18;
+          const textR = protR - 16;
           const lx = cx + textR * Math.cos(rad);
           const ly = cy + textR * Math.sin(rad);
-          ctx.fillStyle = "rgba(139,148,158,0.32)";
-          ctx.font = "8px monospace";
+
+          const text = `${relAngle}°`;
+          ctx.font = isLight ? "bold 11px 'Outfit', sans-serif" : "bold 10px 'Outfit', sans-serif";
+          const tw = ctx.measureText(text).width;
+
+          // Soft background pill so numbers stay perfectly readable over boundary & normal lines
+          ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.9)" : "rgba(15, 23, 42, 0.85)";
+          ctx.beginPath();
+          ctx.roundRect(lx - tw / 2 - 3, ly - 7, tw + 6, 14, 3);
+          ctx.fill();
+
+          ctx.fillStyle = isLight ? "#0f172a" : "rgba(241, 245, 249, 0.95)";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(`${relAngle}°`, lx, ly);
+          ctx.fillText(text, lx, ly);
         }
       }
     }
     ctx.textBaseline = "alphabetic";
+    ctx.restore();
   }
 
   // 5. Laser source position and drawing
@@ -845,13 +903,13 @@ export function drawReflectRefract(ctx, W, H, { n1, n2, thetaI, showProtractor }
     ctx.strokeStyle = "#f47067";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(W / 2 - 100, H - 38, 200, 24, 6);
+    ctx.roundRect(W / 2 - 130, H - 42, 260, 28, 6);
     ctx.fill(); ctx.stroke();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 9px monospace";
+    ctx.font = "bold 12px 'Outfit', sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("TOTAL INTERNAL REFLECTION", W / 2, H - 23);
+    ctx.fillText("Total internal reflection", W / 2, H - 24);
     ctx.restore();
   }
 }

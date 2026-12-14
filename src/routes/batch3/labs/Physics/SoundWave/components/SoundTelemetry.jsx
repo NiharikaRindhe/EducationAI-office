@@ -25,118 +25,94 @@ export default function SoundTelemetry({ telemetry, sonarGuess, setSonarGuess, o
   } = telemetry;
 
   const isRigid = boundary === BOUNDARY.RIGID;
+  const isDark = CLR.bg !== "#ffffff" && CLR.bg !== "#f8fafc";
   const mediumLabel = mediumKey === "gas" ? "Gas (Air)" : mediumKey === "liquid" ? "Liquid (H₂O)" : "Solid (Iron)";
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between px-0.5">
-        <p className="text-[10px] uppercase tracking-widest font-semibold text-slate-400">
+        <p className="text-sm font-semibold" style={{ color: CLR.muted }}>
           Telemetry &amp; Spatial Dynamics
         </p>
         {mission !== MISSION.FREE && (
-          <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
+          <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded border ${
             matchWon || cancelWon 
-              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-              : "bg-cyan-500/10 border-cyan-500/30 text-cyan-300"
+              ? (isDark ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400" : "bg-emerald-50 border-emerald-300 text-emerald-700")
+              : (isDark ? "bg-cyan-500/10 border-cyan-500/30 text-cyan-300" : "bg-cyan-50 border-cyan-300 text-cyan-700")
           }`}>
-            Mission: {mission.toUpperCase()}
+            Mission: {mission}
           </span>
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
-        {/* CARD 1: WAVE PROPAGATION */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+        {/* CARD 1: WAVE CHARACTERISTICS (Class 9 NCERT) */}
         <div className="flex flex-col gap-1.5 rounded-xl p-3 border shadow-sm"
           style={{ background: CLR.panel, borderColor: CLR.border }}>
           <div className="flex items-center justify-between pb-1 border-b" style={{ borderColor: CLR.border + "88" }}>
-            <span className="text-[10px] uppercase tracking-wider font-bold text-cyan-400 flex items-center gap-1.5">
-            WAVE PROPAGATION
+            <span className={`text-sm font-bold flex items-center gap-1.5 ${isDark ? "text-cyan-400" : "text-cyan-700"}`}>
+              Wave Characteristics
             </span>
-            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-              Kinematics
+            <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded border ${
+              isDark ? "bg-cyan-500/10 text-cyan-300 border-cyan-500/20" : "bg-cyan-50 text-cyan-700 border-cyan-200"
+            }`}>
+              v = λ × f
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-2 pt-1">
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
             <div>
-              <p className="text-[10px] text-slate-400">Wavelength (λ)</p>
-              <p className="text-xs font-mono font-bold text-cyan-400">{wavelength.toFixed(2)} m</p>
+              <p className="text-xs font-medium" style={{ color: CLR.muted }}>Wavelength (λ)</p>
+              <p className="text-sm font-mono font-bold" style={{ color: CLR.text }}>{wavelength.toFixed(2)} m</p>
             </div>
             <div>
-              <p className="text-[10px] text-slate-400">Wave Speed (v)</p>
-              <p className="text-xs font-mono font-bold text-emerald-400">{v.toFixed(0)} m/s</p>
+              <p className="text-xs font-medium" style={{ color: CLR.muted }}>Speed of Sound (v)</p>
+              <p className="text-sm font-mono font-bold" style={{ color: CLR.text }}>{v.toFixed(0)} m/s</p>
             </div>
             <div>
-              <p className="text-[10px] text-slate-400">Frequency (f)</p>
-              <p className="text-xs font-mono font-bold text-amber-300">{freq.toFixed(1)} Hz</p>
+              <p className="text-xs font-medium" style={{ color: CLR.muted }}>Frequency (f)</p>
+              <p className="text-sm font-mono font-bold" style={{ color: CLR.text }}>{freq.toFixed(1)} Hz</p>
             </div>
             <div>
-              <p className="text-[10px] text-slate-400">Time Period (T)</p>
-              <p className="text-xs font-mono font-bold text-sky-400">
+              <p className="text-xs font-medium" style={{ color: CLR.muted }}>Time Period (T = 1/f)</p>
+              <p className="text-sm font-mono font-bold" style={{ color: CLR.text }}>
                 {period >= 1 ? `${period.toFixed(2)} s` : `${(period * 1000).toFixed(1)} ms`}
               </p>
             </div>
           </div>
         </div>
 
-        {/* CARD 2: SPATIAL & WAVE EQUATION CONSTANTS */}
+        {/* CARD 2: MEDIUM & ECHO (Class 9 NCERT) */}
         <div className="flex flex-col gap-1.5 rounded-xl p-3 border shadow-sm"
           style={{ background: CLR.panel, borderColor: CLR.border }}>
           <div className="flex items-center justify-between pb-1 border-b" style={{ borderColor: CLR.border + "88" }}>
-            <span className="text-[10px] uppercase tracking-wider font-bold text-sky-400 flex items-center gap-1.5">
-            SPATIAL CONSTANTS
+            <span className={`text-sm font-bold flex items-center gap-1.5 ${isDark ? "text-amber-400" : "text-amber-700"}`}>
+              Medium &amp; Echo (2d = v × t)
             </span>
-            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20">
-              Equation
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <div>
-              <p className="text-[10px] text-slate-400">Wave Number (k)</p>
-              <p className="text-xs font-mono font-bold text-purple-400">{k.toFixed(3)} rad/m</p>
-            </div>
-            <div>
-              <p className="text-[10px] text-slate-400">Angular Freq (ω)</p>
-              <p className="text-xs font-mono font-bold text-indigo-300">{omega.toFixed(1)} rad/s</p>
-            </div>
-            <div>
-              <p className="text-[10px] text-slate-400">Canvas Width (D)</p>
-              <p className="text-xs font-mono font-bold text-sky-300">{totalSpatialSpanMeters.toFixed(1)} m</p>
-            </div>
-            <div>
-              <p className="text-[10px] text-slate-400">Standing Nodes (N)</p>
-              <p className="text-xs font-mono font-bold text-amber-400">{nodes} Nodes</p>
-            </div>
-          </div>
-        </div>
-
-        {/* CARD 3: ENVIRONMENT & BOUNDARY */}
-        <div className="flex flex-col gap-1.5 rounded-xl p-3 border shadow-sm"
-          style={{ background: CLR.panel, borderColor: CLR.border }}>
-          <div className="flex items-center justify-between pb-1 border-b" style={{ borderColor: CLR.border + "88" }}>
-            <span className="text-[10px] uppercase tracking-wider font-bold text-amber-400 flex items-center gap-1.5">
-            ENVIRONMENT &amp; ECHO
-            </span>
-            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
-              Boundary
+            <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded border ${
+              isDark ? "bg-amber-500/10 text-amber-300 border-amber-500/20" : "bg-amber-50 text-amber-800 border-amber-200"
+            }`}>
+              {mediumLabel}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <div className="col-span-2">
-              <p className="text-[10px] text-slate-400">Medium &amp; Density</p>
-              <p className="text-xs font-bold text-slate-200 truncate">
-                {mediumLabel} @ {tempC}°C ({density} kg/m³)
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <p className="text-xs font-medium" style={{ color: CLR.muted }}>Temperature (T)</p>
+              <p className="text-sm font-mono font-bold" style={{ color: CLR.text }}>{tempC}°C</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium" style={{ color: CLR.muted }}>Sound Speed in Medium</p>
+              <p className="text-sm font-mono font-bold" style={{ color: CLR.text }}>{v.toFixed(0)} m/s</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium" style={{ color: CLR.muted }}>Boundary Reflection</p>
+              <p className="text-sm font-bold" style={{ color: CLR.text }}>
+                {isRigid ? "Rigid Wall (Echo)" : "Absorbing Foam"}
               </p>
             </div>
             <div>
-              <p className="text-[10px] text-slate-400">Boundary Type</p>
-              <p className={`text-xs font-bold ${isRigid ? "text-cyan-300" : "text-slate-400"}`}>
-                {isRigid ? "Rigid Wall (Echo)" : "Foam Absorb"}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] text-slate-400">Echo Time (t_echo)</p>
-              <p className={`text-xs font-mono font-bold ${isRigid && tEcho !== null ? "text-emerald-400" : "text-slate-500"}`}>
-                {isRigid && tEcho !== null ? `${tEcho.toFixed(3)} s` : "N/A (Absorbed)"}
+              <p className="text-xs font-medium" style={{ color: CLR.muted }}>Echo Return Time</p>
+              <p className="text-sm font-mono font-bold" style={{ color: isRigid && tEcho !== null ? CLR.text : CLR.muted }}>
+                {isRigid && tEcho !== null ? `${tEcho.toFixed(3)} s` : "No Echo"}
               </p>
             </div>
           </div>

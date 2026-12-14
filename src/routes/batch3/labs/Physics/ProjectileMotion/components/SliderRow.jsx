@@ -57,69 +57,85 @@ export default function SliderRow({ label, value, min, max, step = 0.1, unit, on
 
       {/* ── Label row ── */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium shrink-0" style={{ color: CLR.muted }}>
-          {label}
-        </span>
-
-        {/* ── Stepper widget ── */}
-        <div
-          className="flex items-center rounded-md overflow-hidden border shrink-0"
-          style={{ borderColor: focused ? CLR.accent : CLR.border, transition: "border-color 0.15s" }}
-        >
-          {/* Decrement */}
-          <StepBtn
-            onClick={() => nudge(-1)}
-            disabled={value <= min}
-            label="−"
-          />
-
-          {/* Text field — type="text" so no browser spinner ever appears */}
-          <input
-            ref={inputRef}
-            type="text"
-            inputMode="decimal"
-            value={raw}
-            onChange={handleChange}
-            onFocus={() => { setFocus(true); inputRef.current?.select(); }}
-            onBlur={(e) => { setFocus(false); commit(e.target.value); }}
-            onKeyDown={handleKeyDown}
-            className="w-14 text-xs text-center outline-none border-x py-0.5"
-            style={{
-              background:  CLR.bg,
-              borderColor: focused ? CLR.accent : CLR.border,
-              color:       CLR.text,
-              transition:  "border-color 0.15s",
-            }}
-          />
-
-          {/* Increment */}
-          <StepBtn
-            onClick={() => nudge(+1)}
-            disabled={value >= max}
-            label="+"
-          />
+        <div className="flex flex-col flex-1 min-w-0 pr-1">
+          <span className="text-xs font-semibold leading-tight break-words" style={{ color: CLR.text }}>
+            {label}
+          </span>
         </div>
 
-        {/* Unit label */}
-        {unit && (
-          <span className="text-xs shrink-0 w-5" style={{ color: CLR.muted }}>
-            {unit}
-          </span>
-        )}
+        {/* ── Stepper widget ── */}
+        <div className="flex items-center justify-end gap-1 shrink-0">
+          <div
+            className="flex items-center rounded-lg overflow-hidden border shadow-2xs shrink-0"
+            style={{ borderColor: focused ? CLR.accent : CLR.border, transition: "border-color 0.15s" }}
+          >
+            {/* Decrement */}
+            <StepBtn
+              onClick={() => nudge(-1)}
+              disabled={value <= min}
+              label="−"
+            />
+
+            {/* Text field — type="text" so no browser spinner ever appears */}
+            <input
+              ref={inputRef}
+              type="text"
+              inputMode="decimal"
+              value={raw}
+              onChange={handleChange}
+              onFocus={() => { setFocus(true); inputRef.current?.select(); }}
+              onBlur={(e) => { setFocus(false); commit(e.target.value); }}
+              onKeyDown={handleKeyDown}
+              className="w-12 text-xs font-mono font-bold text-center outline-none border-x py-1"
+              style={{
+                background:  CLR.bg,
+                borderColor: focused ? CLR.accent : CLR.border,
+                color:       CLR.text,
+                transition:  "border-color 0.15s",
+              }}
+            />
+
+            {/* Increment */}
+            <StepBtn
+              onClick={() => nudge(+1)}
+              disabled={value >= max}
+              label="+"
+            />
+          </div>
+
+          {/* Unit label */}
+          {unit ? (
+            <span className="text-[11px] font-mono shrink-0 pl-1 min-w-4 text-left" style={{ color: CLR.muted }}>
+              {unit}
+            </span>
+          ) : null}
+        </div>
       </div>
 
-      {/* ── Range slider ── */}
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={e => onChange(parseFloat(e.target.value))}
-        className="w-full h-0.5 bg-gray-800 my-2 rounded-full appearance-none cursor-pointer"
-        style={{ accentColor: CLR.accent }}
-      />
-
+      {/* ── Range slider horizontal bar ── */}
+      {(() => {
+        const pct = Math.max(0, Math.min(100, ((value - min) / (max - min || 1)) * 100));
+        const isLight = CLR.bg === "#ffffff" || CLR.bg === "#f8fafc";
+        const trackBg = isLight ? "rgba(0, 0, 0, 0.08)" : "rgba(255, 255, 255, 0.15)";
+        return (
+          <div className="relative flex items-center py-1">
+            <input
+              type="range"
+              min={min}
+              max={max}
+              step={step}
+              value={value}
+              onChange={e => onChange(parseFloat(e.target.value))}
+              className="w-full h-2 rounded-full appearance-none cursor-pointer"
+              style={{
+                accentColor: CLR.accent,
+                color: CLR.accent,
+                background: `linear-gradient(to right, ${CLR.accent} 0%, ${CLR.accent} ${pct}%, ${trackBg} ${pct}%, ${trackBg} 100%)`,
+              }}
+            />
+          </div>
+        );
+      })()}
     </div>
   );
 }

@@ -12,11 +12,14 @@ import { CLR, BLOCK_SIZE, RAMP_ORIGIN_PAD_X, RAMP_ORIGIN_PAD_Y, RAMP_LENGTH } fr
  *
  * @returns {{ origin, tip, base, rampLen, cosA, sinA }}
  */
-export function getRampGeometry(W, H, angleDeg, rampLenFraction = RAMP_LENGTH) {
+export function getRampGeometry(W, H, angleDeg, rampLenM = RAMP_LENGTH) {
   const rad     = (angleDeg * Math.PI) / 180;
   const cosA    = Math.cos(rad);
   const sinA    = Math.sin(rad);
-  const rampLen = Math.min(W, H) * rampLenFraction;
+  const pxPerM  = (Math.min(W, H) * 0.75) / 10;
+  const rampLen = typeof rampLenM === "number" && rampLenM >= 1.0
+    ? rampLenM * pxPerM
+    : Math.min(W, H) * (rampLenM || 0.75);
 
   const origin = { x: W * RAMP_ORIGIN_PAD_X, y: H * RAMP_ORIGIN_PAD_Y };
   const tip    = { x: origin.x + rampLen * cosA,  y: origin.y - rampLen * sinA };
@@ -71,6 +74,7 @@ export function drawDotGrid(ctx, W, H) {
 
 // ─── Ground line (scene-space version — coordinates passed in directly) ───────
 export function drawGroundLine(ctx, fromX, toX, y) {
+  const isLight = CLR.bg === "#ffffff" || CLR.bg === "#f8fafc";
   ctx.save();
   ctx.strokeStyle = CLR.rampEdge;
   ctx.lineWidth   = 2;
@@ -79,7 +83,7 @@ export function drawGroundLine(ctx, fromX, toX, y) {
   ctx.lineTo(toX,   y);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(48,54,61,0.45)";
+  ctx.strokeStyle = isLight ? "rgba(148,163,184,0.35)" : "rgba(48,54,61,0.45)";
   ctx.lineWidth   = 1;
   const hatchStep = 18;
   for (let x = fromX; x < toX; x += hatchStep) {
@@ -99,6 +103,7 @@ export function drawGround(ctx, W, H) {
 
 // ─── Ramp triangle ────────────────────────────────────────────────────────────
 export function drawRamp(ctx, origin, tip, base) {
+  const isLight = CLR.bg === "#ffffff" || CLR.bg === "#f8fafc";
   ctx.save();
 
   // 1. Filled triangle with smooth dark gradient
@@ -109,13 +114,18 @@ export function drawRamp(ctx, origin, tip, base) {
   ctx.closePath();
   
   const rampGrad = ctx.createLinearGradient(origin.x, tip.y, base.x, origin.y);
-  rampGrad.addColorStop(0, "rgba(30, 41, 59, 0.85)");
-  rampGrad.addColorStop(1, "rgba(15, 23, 42, 0.95)");
+  if (isLight) {
+    rampGrad.addColorStop(0, "rgba(226, 232, 240, 0.95)");
+    rampGrad.addColorStop(1, "rgba(203, 213, 225, 0.95)");
+  } else {
+    rampGrad.addColorStop(0, "rgba(30, 41, 59, 0.85)");
+    rampGrad.addColorStop(1, "rgba(15, 23, 42, 0.95)");
+  }
   ctx.fillStyle = rampGrad;
   ctx.fill();
 
   // Subtle interior grid lines on ramp body
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+  ctx.strokeStyle = isLight ? "rgba(148, 163, 184, 0.25)" : "rgba(148, 163, 184, 0.08)";
   ctx.lineWidth = 1;
   const numGridLines = 6;
   for (let i = 1; i < numGridLines; i++) {
@@ -175,7 +185,8 @@ export function drawRamp(ctx, origin, tip, base) {
 // ─── Angle arc label ─────────────────────────────────────────────────────────
 export function drawAngleArc(ctx, origin, rad, angleDeg, scale = 1) {
   if (angleDeg < 2) return;
-  const arcR = 38;
+  const isLight = CLR.bg === "#ffffff" || CLR.bg === "#f8fafc";
+  const arcR = 40;
   ctx.save();
   
   // Filled arc wedge
@@ -183,15 +194,33 @@ export function drawAngleArc(ctx, origin, rad, angleDeg, scale = 1) {
   ctx.moveTo(origin.x, origin.y);
   ctx.arc(origin.x, origin.y, arcR, -rad, 0, false);
   ctx.closePath();
-  ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
+  ctx.fillStyle = isLight ? "rgba(2, 132, 199, 0.18)" : "rgba(56, 189, 248, 0.12)";
   ctx.fill();
 
   // Arc stroke
-  ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth   = 1.5 / scale;
+  ctx.strokeStyle = isLight ? "#0284c7" : "#38bdf8";
+  ctx.lineWidth   = (isLight ? 2 : 1.5) / scale;
   ctx.beginPath();
   ctx.arc(origin.x, origin.y, arcR, -rad, 0, false);
   ctx.stroke();
+
+  // Protractor ticks along the arc for clear angle reading
+  const stepDeg = 5;
+  for (let d = stepDeg; d < angleDeg; d += stepDeg) {
+    const dRad = (d * Math.PI) / 180;
+    const isMajor = d % 10 === 0;
+    const tickLen = (isMajor ? 6 : 3.5) / scale;
+    const cosD = Math.cos(-dRad);
+    const sinD = Math.sin(-dRad);
+    ctx.strokeStyle = isLight
+      ? (isMajor ? "rgba(2, 132, 199, 0.85)" : "rgba(2, 132, 199, 0.5)")
+      : (isMajor ? "rgba(56, 189, 248, 0.85)" : "rgba(56, 189, 248, 0.45)");
+    ctx.lineWidth = (isMajor ? 1.2 : 0.8) / scale;
+    ctx.beginPath();
+    ctx.moveTo(origin.x + arcR * cosD, origin.y + arcR * sinD);
+    ctx.lineTo(origin.x + (arcR - tickLen) * cosD, origin.y + (arcR - tickLen) * sinD);
+    ctx.stroke();
+  }
 
   // Angle Badge Pill
   const midAngle = -rad / 2;
@@ -199,21 +228,21 @@ export function drawAngleArc(ctx, origin, rad, angleDeg, scale = 1) {
   const ly = origin.y + (arcR + 18) * Math.sin(midAngle);
 
   const fontSize = Math.round(11 / scale);
-  ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+  ctx.font = `bold ${fontSize}px 'Outfit', sans-serif`;
   const text = `${angleDeg}°`;
   const textW = ctx.measureText(text).width;
   const px = textW + 8 / scale;
   const py = fontSize + 6 / scale;
 
-  ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-  ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth = 1 / scale;
+  ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.96)" : "rgba(15, 23, 42, 0.85)";
+  ctx.strokeStyle = isLight ? "#0284c7" : "#38bdf8";
+  ctx.lineWidth = (isLight ? 1.5 : 1) / scale;
   ctx.beginPath();
   ctx.roundRect(lx - px / 2, ly - py / 2, px, py, 4 / scale);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "#38bdf8";
+  ctx.fillStyle = isLight ? "#0369a1" : "#38bdf8";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(text, lx, ly);
@@ -302,7 +331,7 @@ function drawArrow(ctx, fx, fy, tx, ty, color, lineWidth = 2.2, label = "", scal
   if (label) {
     ctx.shadowBlur = 0;
     const fontSize = Math.max(12, Math.round(11 / scale));
-    ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+    ctx.font = `bold ${fontSize}px 'Outfit', sans-serif`;
     const textW = ctx.measureText(label).width;
     const offset = 18 / scale;
     const lx = tx + offset * Math.cos(angle);
@@ -346,14 +375,14 @@ export function drawForceVectors(ctx, cx, cy, rad, cosA, sinA, forces, showVecto
 
   // 1. Gravity — straight down
   const gLen = fGravity * VEC_SCALE;
-  drawArrow(ctx, cx, cy, cx, cy + gLen, CLR.gravity, 2.2, `${fGravity.toFixed(1)}N`, scale);
+  drawArrow(ctx, cx, cy, cx, cy + gLen, CLR.gravity, 2.2, `${fGravity.toFixed(1)}n`, scale);
 
   // 2. Normal — perpendicular to slope surface (rotated 90° from slope direction)
   //    Normal (pointing away from surface = up-left): (-sinA, -cosA)
   const nLen = fNormal * VEC_SCALE;
   const nTx  = cx + nLen * (-sinA);
   const nTy  = cy + nLen * (-cosA);
-  drawArrow(ctx, cx, cy, nTx, nTy, CLR.normal, 2.2, `${fNormal.toFixed(1)}N`, scale);
+  drawArrow(ctx, cx, cy, nTx, nTy, CLR.normal, 2.2, `${fNormal.toFixed(1)}n`, scale);
 
   // 3. Friction — along slope, pointing uphill (opposing downhill slide)
   //    Slope goes from origin(bottom-left) to tip(top-right).
@@ -362,7 +391,7 @@ export function drawForceVectors(ctx, cx, cy, rad, cosA, sinA, forces, showVecto
     const fLen = fFriction * VEC_SCALE;
     const fTx = cx + fLen * cosA;
     const fTy = cy + fLen * (-sinA);
-    drawArrow(ctx, cx, cy, fTx, fTy, CLR.friction, 2.2, `${fFriction.toFixed(1)}N`, scale);
+    drawArrow(ctx, cx, cy, fTx, fTy, CLR.friction, 2.2, `${fFriction.toFixed(1)}n`, scale);
   }
 }
 
@@ -402,7 +431,7 @@ export function drawSlipAngleLine(ctx, origin, W, slipAngleDeg, currentAngleDeg,
   const perpX      = Math.sin(r) * (10 / scale);   // perpendicular offset above the line
   const perpY      = Math.cos(r) * (10 / scale);
   ctx.fillStyle    = labelColor;
-  ctx.font         = `bold ${fontSize}px Inter, sans-serif`;
+  ctx.font         = `bold ${fontSize}px 'Outfit', sans-serif`;
   ctx.textAlign    = "right";
   ctx.fillText(`θc = ${slipAngleDeg.toFixed(1)}°`, tx - perpX, ty - perpY);
   ctx.restore();
@@ -433,7 +462,7 @@ export function drawFrictionUtilBar(ctx, W, H, ratio) {
   }
   // Label
   ctx.fillStyle = CLR.muted;
-  ctx.font      = "9px monospace";
+  ctx.font      = "9px 'Outfit', sans-serif";
   ctx.textAlign = "right";
   ctx.fillText("static friction limit", bx - 6, by + barH - 1);
   ctx.restore();
@@ -469,11 +498,11 @@ export function drawForceReadout(ctx, W, H, forces, angleDeg, state) {
   const PAD   = 10;
   const ROW_H = 19;
   const rows  = [
-    { label: "Weight  (mg)",       value: fGravity,   color: CLR.gravity,  unit: "N" },
-    { label: "Normal  (N⊥)",       value: fNormal,    color: CLR.normal,   unit: "N" },
-    { label: "Gravity ∥ slope",    value: fParallel,  color: CLR.gravity,  unit: "N" },
-    { label: "Friction  (f)",      value: fFriction,  color: CLR.friction, unit: "N" },
-    { label: "Net Force",          value: fNet,       color: fNet > 0.5 ? CLR.gravity : CLR.muted, unit: "N" },
+    { label: "weight (mg)",        value: fGravity,   color: CLR.gravity,  unit: "n" },
+    { label: "normal (n⊥)",        value: fNormal,    color: CLR.normal,   unit: "n" },
+    { label: "gravity ∥ slope",    value: fParallel,  color: CLR.gravity,  unit: "n" },
+    { label: "friction (f)",       value: fFriction,  color: CLR.friction, unit: "n" },
+    { label: "net force",          value: fNet,       color: fNet > 0.5 ? CLR.gravity : CLR.muted, unit: "n" },
   ];
 
   const panelW = 210;
@@ -496,9 +525,9 @@ export function drawForceReadout(ctx, W, H, forces, angleDeg, state) {
   const headerLabel = isIdle ? "Applied Forces (preview)" : "Applied Forces (live)";
   const dotColor    = isIdle ? CLR.muted : CLR.neon;
   ctx.fillStyle = CLR.muted;
-  ctx.font      = "bold 9px monospace";
+  ctx.font      = "bold 9px 'Outfit', sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText("◆ " + headerLabel.toUpperCase(), px + PAD, py + PAD + 9);
+  ctx.fillText("◆ " + headerLabel, px + PAD, py + PAD + 9);
 
   // Dot indicator (green = running, grey = idle)
   ctx.fillStyle = dotColor;
@@ -520,13 +549,13 @@ export function drawForceReadout(ctx, W, H, forces, angleDeg, state) {
 
     // Label
     ctx.fillStyle = CLR.muted;
-    ctx.font      = "10px monospace";
+    ctx.font      = "10px 'Outfit', sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(row.label, px + PAD, ry + 9);
 
     // Value + unit
     ctx.fillStyle = row.color;
-    ctx.font      = "bold 10px monospace";
+    ctx.font      = "bold 10px 'Outfit', sans-serif";
     ctx.textAlign = "right";
     ctx.fillText(
       `${row.value.toFixed(2)} ${row.unit}`,
@@ -562,7 +591,7 @@ export function drawForceReadout(ctx, W, H, forces, angleDeg, state) {
   }
 
   ctx.fillStyle = CLR.muted;
-  ctx.font      = "8px monospace";
+  ctx.font      = "8px 'Outfit', sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
     `static grip: ${Math.round(frictionRatio * 100)}%`,

@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import {
-  DT, PARTICLE_COLS, MEDIUM_PRESETS, BOUNDARY, MISSION,
+  DT, PARTICLE_COLS, GRAPH_POINTS, MEDIUM_PRESETS, BOUNDARY, MISSION,
   DEFAULT_FREQ, DEFAULT_AMP, DEFAULT_PHASE_DEG, DEFAULT_TEMP_C,
   computeSpeedOfSound,
 } from "../constants/soundConstants";
@@ -28,19 +28,22 @@ function getLayout(W, H) {
 // ─── Core wave math ───────────────────────────────────────────────────────────
 /**
  * y(x_norm, t) = A * sin(2π * f * (t - x_norm / v_norm) + φ)
- * where x_norm is col/PARTICLE_COLS (0→1) and v_norm is a scaled speed so
+ * where x_norm is 0→1 across tank/graph and v_norm is a scaled speed so
  * the wave pattern is visible inside the tank regardless of actual m/s value.
  *
  * For Rigid boundary: add reflected wave with 180° phase shift travelling left.
  */
-function computeDisplacement(col, t, A, f, phaseRad, vNorm, isRigid) {
-  const x = col / PARTICLE_COLS;
+function computeDisplacementNorm(xNorm, t, A, f, phaseRad, vNorm, isRigid) {
   // Forward wave
-  const fwd = A * Math.sin(2 * Math.PI * f * (t - x / vNorm) + phaseRad);
+  const fwd = A * Math.sin(2 * Math.PI * f * (t - xNorm / vNorm) + phaseRad);
   if (!isRigid) return fwd;
   // Reflected wave: travels from wall (x=1) back leftward, inverted phase
-  const reflected = -A * Math.sin(2 * Math.PI * f * (t + x / vNorm) + phaseRad);
+  const reflected = -A * Math.sin(2 * Math.PI * f * (t + xNorm / vNorm) + phaseRad);
   return fwd + reflected;
+}
+
+function computeDisplacement(col, t, A, f, phaseRad, vNorm, isRigid) {
+  return computeDisplacementNorm(col / (PARTICLE_COLS - 1), t, A, f, phaseRad, vNorm, isRigid);
 }
 
 // ─── Resonance match score ────────────────────────────────────────────────────
@@ -55,7 +58,7 @@ function matchScore(userArr, targetArr) {
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
-export function useSoundSimulation({ tankCanvasRef, graphCanvasRef, canvasSize }) {
+export function useSoundSimulation({ tankCanvasRef, graphCanvasRef, canvasSize, isDark }) {
   // ── RAF refs ─────────────────────────────────────────────────────────────
   const rafRef      = useRef(null);
 
@@ -73,9 +76,13 @@ export function useSoundSimulation({ tankCanvasRef, graphCanvasRef, canvasSize }
   const runningRef  = useRef(false);
 
   // ── Per-frame arrays (Float32Array avoids GC pressure) ────────────────────
-  const dispArrRef    = useRef(new Float32Array(PARTICLE_COLS)); // user wave displacement
-  const noiseArrRef   = useRef(new Float32Array(PARTICLE_COLS)); // Mode 2 noise wave
-  const targetArrRef  = useRef(null);                           // Mode 1 target silhouette
+  const dispArrRef       = useRef(new Float32Array(PARTICLE_COLS)); // user wave displacement for particles
+  const noiseArrRef      = useRef(new Float32Array(PARTICLE_COLS)); // Mode 2 noise wave for particles
+  const targetArrRef     = useRef(null);                           // Mode 1 target silhouette for particles
+
+  const graphDispArrRef  = useRef(new Float32Array(GRAPH_POINTS));  // High-res smooth waveform for graph
+  const graphNoiseArrRef = useRef(new Float32Array(GRAPH_POINTS));  // High-res smooth noise for graph
+  const graphTargetArrRef= useRef(null);                           // High-res smooth target for graph
 
   // ── Resonance match tracking ──────────────────────────────────────────────
   const matchRef = useRef({ score: 0, lockTime: 0, won: false });
@@ -101,12 +108,21 @@ export function useSoundSimulation({ tankCanvasRef, graphCanvasRef, canvasSize }
 
   // ─── Build target silhouette for Mode 1 ──────────────────────────────────
   const buildTarget = useCallback(() => {
-    // Target: fixed f=4Hz, A=0.75, phase=0, absorbing boundary
+    // Target for particles
     const arr = new Float32Array(PARTICLE_COLS);
     for (let i = 0; i < PARTICLE_COLS; i++) {
-      arr[i] = 0.75 * Math.sin(2 * Math.PI * 4 * (-i / PARTICLE_COLS / 0.6));
+      const x = i / (PARTICLE_COLS - 1);
+      arr[i] = 0.75 * Math.sin(2 * Math.PI * 4 * (-x / 0.6));
     }
     targetArrRef.current = arr;
+
+    // High-res target for wave graph (buttery smooth)
+    const gArr = new Float32Array(GRAPH_POINTS);
+    for (let i = 0; i < GRAPH_POINTS; i++) {
+      const x = i / (GRAPH_POINTS - 1);
+      gArr[i] = 0.75 * Math.sin(2 * Math.PI * 4 * (-x / 0.6));
+    }
+    graphTargetArrRef.current = gArr;
   }, []);
 
   // ─── Build noise wave for Mode 2 ─────────────────────────────────────────
@@ -114,8 +130,14 @@ export function useSoundSimulation({ tankCanvasRef, graphCanvasRef, canvasSize }
     const arr = noiseArrRef.current;
     for (let i = 0; i < PARTICLE_COLS; i++) {
       // Noise travels right-to-left: x inverted
-      const x = (PARTICLE_COLS - 1 - i) / PARTICLE_COLS;
+      const x = (PARTICLE_COLS - 1 - i) / (PARTICLE_COLS - 1);
       arr[i] = 0.7 * Math.sin(2 * Math.PI * 2.5 * (t - x / 0.5));
+    }
+
+    const gArr = graphNoiseArrRef.current;
+    for (let i = 0; i < GRAPH_POINTS; i++) {
+      const x = (GRAPH_POINTS - 1 - i) / (GRAPH_POINTS - 1);
+      gArr[i] = 0.7 * Math.sin(2 * Math.PI * 2.5 * (t - x / 0.5));
     }
   }, []);
 
@@ -145,19 +167,28 @@ export function useSoundSimulation({ tankCanvasRef, graphCanvasRef, canvasSize }
     const vBase     = vNormBase[mediumRef.current] || 0.6;
     const vNorm     = vBase * (actualV / medium.vRef);
     const mission  = missionRef.current;
-    const isDark   = false;
 
-    // ── Compute displacement array ──────────────────────────────────────────
+    // ── Compute particle displacement array (discrete columns) ──────────────
     const disp = dispArrRef.current;
     for (let i = 0; i < PARTICLE_COLS; i++) {
       disp[i] = computeDisplacement(i, t, A, f, phRad, vNorm, isRigid);
     }
 
+    // ── Compute high-resolution graph displacement array (continuous curve) ──
+    const graphDisp = graphDispArrRef.current;
+    for (let i = 0; i < GRAPH_POINTS; i++) {
+      const xNorm = i / (GRAPH_POINTS - 1);
+      graphDisp[i] = computeDisplacementNorm(xNorm, t, A, f, phRad, vNorm, isRigid);
+    }
+
     // ── Mode 2: compute noise and combined displacement ─────────────────────
     let noiseArr = null;
+    let graphCombined = null;
     if (mission === MISSION.CANCEL) {
       buildNoise(t);
       noiseArr = noiseArrRef.current;
+      const gNoise = graphNoiseArrRef.current;
+
       // Combined = user + noise (destructive cancels → 0)
       const combined = new Float32Array(PARTICLE_COLS);
       for (let i = 0; i < PARTICLE_COLS; i++) combined[i] = disp[i] + noiseArr[i];
@@ -167,6 +198,12 @@ export function useSoundSimulation({ tankCanvasRef, graphCanvasRef, canvasSize }
       }
       // Render combined displacement as visible particle motion
       for (let i = 0; i < PARTICLE_COLS; i++) disp[i] = combined[i];
+
+      // Combined high-res for graph
+      graphCombined = new Float32Array(GRAPH_POINTS);
+      for (let i = 0; i < GRAPH_POINTS; i++) {
+        graphCombined[i] = graphDisp[i] + gNoise[i];
+      }
     }
 
     // ── Mode 1: resonance scoring ────────────────────────────────────────────
@@ -194,16 +231,16 @@ export function useSoundSimulation({ tankCanvasRef, graphCanvasRef, canvasSize }
 
     // ─── Graph canvas ─────────────────────────────────────────────────────────
     const gctx = gc.getContext("2d");
-    clearCanvas(gctx, gW, gH, false);
+    clearCanvas(gctx, gW, gH, isDark);
     const wavelength = actualV / f;
     drawWaveGraph(
       gctx, 0, 0, gW, gH,
-      disp,
-      mission === MISSION.RESONANCE ? targetArrRef.current : null,
-      mission === MISSION.CANCEL    ? noiseArrRef.current  : null,
+      mission === MISSION.CANCEL ? graphCombined : graphDisp,
+      mission === MISSION.RESONANCE ? graphTargetArrRef.current : null,
+      mission === MISSION.CANCEL    ? graphNoiseArrRef.current  : null,
     );
     drawGraphLabels(gctx, 0, 0, gW, gH, wavelength, actualV, f);
-  }, [tankCanvasRef, graphCanvasRef, buildNoise]);
+  }, [tankCanvasRef, graphCanvasRef, buildNoise, isDark]);
 
   // ─── RAF loop ─────────────────────────────────────────────────────────────
   const loop = useCallback(() => {

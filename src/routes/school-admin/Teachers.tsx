@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import {
   UploadCloud, Loader2, Download, Plus, AlertCircle, Printer, KeyRound,
   Search, X, GraduationCap, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Pencil,
@@ -15,6 +15,9 @@ interface TeacherRow {
   exited_at?: string | null;
   exit_reason?: string | null;
   has_logged_in_ever: boolean;
+  /** The school login ID, e.g. DEMO2024-T001. Null only for staff who
+   *  predate it (lab in-charges), who still sign in with their email. */
+  login_id: string | null;
   teacher_profiles: { employee_id: string | null; specialization: string | null; classes_taught: number[] } | null;
 }
 
@@ -30,12 +33,133 @@ interface ImportResult {
   credentials: TeacherCredential[];
 }
 
-type SortKey = 'name' | 'specialization' | 'employee';
+type SortKey = 'name' | 'loginId' | 'specialization' | 'employee';
+
+/** Every class the API will accept (schemas/schoolAdmin.schema.ts caps at 1-10). */
+const ALL_CLASSES = Array.from({ length: 10 }, (_, i) => i + 1);
 
 const PAGE_SIZE = 50;
 
 const inputCls =
   'w-full px-3 py-2 text-[13px] text-slate-800 bg-white border border-slate-300 rounded-lg outline-none transition-colors focus:border-slate-500 focus:ring-2 focus:ring-slate-100 placeholder:text-slate-400';
+
+/**
+ * "Classes taught" picker.
+ *
+ * Replaces a free-text box that asked for "6, 7, 8" and then silently dropped
+ * anything it could not parse to a number — "Class 6", "6th", a stray full
+ * stop, or the en dash in a pasted "6-8" all saved as *no* classes, with no
+ * error. The teacher was then created with an empty scope and saw an empty
+ * dashboard, which reads as a bug rather than a typo. Checkboxes cannot be
+ * mistyped, and the list is the school's own classes rather than a blanket
+ * 1-10, so it can't offer a class the school doesn't run.
+ */
+const ClassPicker: React.FC<{
+  value: number[];
+  onChange: (next: number[]) => void;
+  options: number[];
+}> = ({ value, onChange, options }) => {
+  const [open, setOpen] = useState(false);
+  /* "Classes taught" is the last field in both modals, so a menu that always
+     dropped downward hung outside the dialog and over the page behind it.
+     Measured at open time rather than fixed, because the two modals put the
+     field at different heights. */
+  const [dropUp, setDropUp] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  // Close on outside click / Escape. Both modals this renders in are dismissed
+  // the same way, so the dropdown must not swallow the gesture.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); }
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, [open]);
+
+  const openMenu = () => {
+    const rect = boxRef.current?.getBoundingClientRect();
+    // ~300px is the menu at its tallest (10 rows + header); flip if it won't fit.
+    setDropUp(!!rect && window.innerHeight - rect.bottom < 300 && rect.top > 300);
+    setOpen(true);
+  };
+
+  const toggle = (n: number) =>
+    onChange(value.includes(n) ? value.filter((v) => v !== n) : [...value, n].sort((a, b) => a - b));
+
+  const label =
+    value.length === 0 ? 'Select classes'
+      : value.length === options.length ? 'All classes'
+        : `Class ${value.join(', ')}`;
+
+  return (
+    <div className="relative" ref={boxRef}>
+      <button
+        type="button"
+        onClick={() => (open ? setOpen(false) : openMenu())}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`${inputCls} flex cursor-pointer items-center justify-between gap-2 text-left`}
+      >
+        <span className={value.length ? 'text-slate-800' : 'text-slate-400'}>{label}</span>
+        <ChevronDown
+          size={14}
+          className={`shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-multiselectable
+          className={`absolute z-30 w-full rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg ${
+            dropUp ? 'bottom-full mb-1' : 'mt-1'
+          }`}
+        >
+          <div className="flex items-center justify-between px-2 py-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Select all that apply
+            </span>
+            {value.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onChange([])}
+                className="cursor-pointer text-[11px] font-semibold text-slate-500 hover:text-slate-800"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <div className="max-h-56 overflow-y-auto">
+            {options.map((n) => (
+              <label
+                key={n}
+                className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-slate-50"
+              >
+                <input
+                  type="checkbox"
+                  checked={value.includes(n)}
+                  onChange={() => toggle(n)}
+                  className="h-3.5 w-3.5 cursor-pointer accent-slate-900"
+                />
+                <span className="text-[13px] text-slate-700">Class {n}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const labelCls = 'block text-[12px] font-medium text-slate-600 mb-1';
 const selectCls =
   'px-3 py-2 text-[13px] text-slate-700 bg-white border border-slate-300 rounded-lg outline-none cursor-pointer focus:border-slate-500';
@@ -86,7 +210,7 @@ export const SchoolAdminTeachers: React.FC = () => {
   const [newName, setNewName] = useState('');
   const [newEmployeeId, setNewEmployeeId] = useState('');
   const [newSpecialization, setNewSpecialization] = useState('');
-  const [newClasses, setNewClasses] = useState('');
+  const [newClasses, setNewClasses] = useState<number[]>([]);
   const [isAdding, setIsAdding] = useState(false);
 
   const [resetCredential, setResetCredential] = useState<TeacherCredential | null>(null);
@@ -98,7 +222,7 @@ export const SchoolAdminTeachers: React.FC = () => {
   const [editName, setEditName] = useState('');
   const [editEmployeeId, setEditEmployeeId] = useState('');
   const [editSpecialization, setEditSpecialization] = useState('');
-  const [editClasses, setEditClasses] = useState('');
+  const [editClasses, setEditClasses] = useState<number[]>([]);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -110,13 +234,33 @@ export const SchoolAdminTeachers: React.FC = () => {
   const [isBulkWorking, setIsBulkWorking] = useState(false);
 
   const openEdit = (t: TeacherRow) => {
+    setError('');
     const p = tp(t);
     setEditName(t.full_name);
     setEditEmployeeId(p?.employee_id ?? '');
     setEditSpecialization(p?.specialization ?? '');
-    setEditClasses((p?.classes_taught ?? []).join(', '));
+    setEditClasses([...(p?.classes_taught ?? [])].sort((a, b) => a - b));
     setEditing(t);
   };
+
+  /* Classes this school actually runs, so the picker can't offer a class it
+     has no sections for. Falls back to the full 1-10 range while a school is
+     still being set up, otherwise its first teachers could not be given any
+     classes at all. */
+  const [schoolClasses, setSchoolClasses] = useState<number[]>([]);
+
+  useEffect(() => {
+    void api
+      .get<{ class_num: number }[]>('/school-admin/class-sections')
+      .then((rows) => setSchoolClasses(
+        [...new Set(rows.map((r) => r.class_num))]
+          .filter((n) => Number.isInteger(n) && n >= 1 && n <= 10)
+          .sort((a, b) => a - b),
+      ))
+      .catch(() => setSchoolClasses([]));
+  }, []);
+
+  const classOptions = schoolClasses.length > 0 ? schoolClasses : ALL_CLASSES;
 
   const loadTeachers = useCallback(async () => {
     setIsLoading(true);
@@ -150,6 +294,7 @@ export const SchoolAdminTeachers: React.FC = () => {
       if (!q) return true;
       return (
         t.full_name.toLowerCase().includes(q) ||
+        (t.login_id ?? '').toLowerCase().includes(q) ||
         (p?.employee_id ?? '').toLowerCase().includes(q) ||
         (p?.specialization ?? '').toLowerCase().includes(q)
       );
@@ -162,6 +307,10 @@ export const SchoolAdminTeachers: React.FC = () => {
       switch (sortKey) {
         case 'name':
           return dir * a.full_name.localeCompare(b.full_name);
+        /* Numeric collation so T2 sorts before T10 if a school's roster
+           ever outgrows the padding; unissued IDs sort last either way. */
+        case 'loginId':
+          return dir * (a.login_id ?? '').localeCompare(b.login_id ?? '', undefined, { numeric: true });
         case 'specialization':
           return dir * (pa?.specialization ?? '').localeCompare(pb?.specialization ?? '') || a.full_name.localeCompare(b.full_name);
         case 'employee':
@@ -211,22 +360,17 @@ export const SchoolAdminTeachers: React.FC = () => {
     setError('');
     setIsAdding(true);
     try {
-      const classesTaught = newClasses
-        .split(/[,|]/)
-        .map((s) => Number(s.trim()))
-        .filter((n) => Number.isInteger(n) && n >= 1 && n <= 10);
-
       const credential = await api.post<TeacherCredential>('/school-admin/teachers', {
         fullName: newName,
         employeeId: newEmployeeId || undefined,
         specialization: newSpecialization || undefined,
-        classesTaught,
+        classesTaught: newClasses,
       });
       setImportResult({ created: 1, errors: [], credentials: [credential] });
       setNewName('');
       setNewEmployeeId('');
       setNewSpecialization('');
-      setNewClasses('');
+      setNewClasses([]);
       setShowAdd(false);
       await loadTeachers();
     } catch (err) {
@@ -259,10 +403,7 @@ export const SchoolAdminTeachers: React.FC = () => {
         // Sending '' would store an empty string and show as blank-but-set.
         employeeId: editEmployeeId.trim() || null,
         specialization: editSpecialization.trim() || null,
-        classesTaught: editClasses
-          .split(',')
-          .map((c) => Number(c.trim()))
-          .filter((c) => Number.isInteger(c) && c >= 1 && c <= 10),
+        classesTaught: editClasses,
       });
       setEditing(null);
       await loadTeachers();
@@ -362,11 +503,11 @@ export const SchoolAdminTeachers: React.FC = () => {
   // credentials of a just-created batch — so this is the "give me a copy of
   // this list" export the toolbar was missing (#57).
   const downloadRosterCsv = () => {
-    const header = 'Full Name,Employee ID,Specialization,Classes Taught,Status\n';
+    const header = 'Full Name,Login ID,Employee ID,Specialization,Classes Taught,Status\n';
     const rows = filtered.map((t) => {
       const p = tp(t);
       const status = t.exited_at ? 'Left the school' : !t.is_active ? 'Deactivated' : t.has_logged_in_ever ? 'Active' : 'Never logged in';
-      return `"${t.full_name}",${p?.employee_id ?? ''},"${p?.specialization ?? ''}","${(p?.classes_taught ?? []).join('|')}",${status}`;
+      return `"${t.full_name}",${t.login_id ?? ''},${p?.employee_id ?? ''},"${p?.specialization ?? ''}","${(p?.classes_taught ?? []).join('|')}",${status}`;
     }).join('\n');
     const blob = new Blob([header + rows], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
@@ -479,7 +620,7 @@ export const SchoolAdminTeachers: React.FC = () => {
             <button onClick={() => setShowImport(true)} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
               <UploadCloud size={15} /> Import faculty
             </button>
-            <button onClick={() => setShowAdd(true)} className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-slate-800">
+            <button onClick={() => { setError(''); setShowAdd(true); }} className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-slate-800">
               <Plus size={15} /> Add teacher
             </button>
           </>
@@ -492,7 +633,11 @@ export const SchoolAdminTeachers: React.FC = () => {
           <MetricCard label="Class coverage" value={mappedClasses} hint="classes mapped" icon={<BookOpenCheck size={18} />} tone="indigo" />
         </div>
       </PortalPageHeader>
-      {error && (
+      {/* Suppressed while a modal is open: both modals render this same error
+          inline instead. A rejected save (a duplicate employee ID, say) other-
+          wise painted the reason *behind* the overlay, so the form just looked
+          like it had silently refused to submit. */}
+      {error && !showAdd && !editing && (
         <div className="bg-rose-50 border border-rose-200 text-rose-700 text-[13px] rounded-lg px-4 py-3 flex items-center gap-2">
           <AlertCircle size={15} /> {error}
           <button onClick={() => setError('')} className="ml-auto cursor-pointer"><X size={14} /></button>
@@ -551,7 +696,7 @@ export const SchoolAdminTeachers: React.FC = () => {
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by name, employee ID, subject…"
+            placeholder="Search by name, login ID, employee ID, subject…"
             className={`${inputCls} pl-9`}
           />
         </div>
@@ -631,6 +776,7 @@ export const SchoolAdminTeachers: React.FC = () => {
                       />
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap"><SortHeader label="Teacher" k="name" sortKey={sortKey} sortAsc={sortAsc} onSort={toggleSort} /></th>
+                    <th className="px-4 py-3 whitespace-nowrap"><SortHeader label="Login ID" k="loginId" sortKey={sortKey} sortAsc={sortAsc} onSort={toggleSort} /></th>
                     <th className="px-4 py-3 whitespace-nowrap"><SortHeader label="Employee ID" k="employee" sortKey={sortKey} sortAsc={sortAsc} onSort={toggleSort} /></th>
                     <th className="px-4 py-3 whitespace-nowrap"><SortHeader label="Specialization" k="specialization" sortKey={sortKey} sortAsc={sortAsc} onSort={toggleSort} /></th>
                     <th className="px-4 py-3 uppercase tracking-wider font-semibold whitespace-nowrap">Classes taught</th>
@@ -654,6 +800,11 @@ export const SchoolAdminTeachers: React.FC = () => {
                           />
                         </td>
                         <td className="px-4 py-2.5 text-[13px] font-semibold text-slate-800">{t.full_name}</td>
+                        <td className="px-4 py-2.5 whitespace-nowrap">
+                          {t.login_id
+                            ? <span className="font-mono text-[12px] text-slate-600 select-all">{t.login_id}</span>
+                            : <span className="text-slate-300">—</span>}
+                        </td>
                         <td className="px-4 py-2.5 text-[13px] text-slate-600 font-mono tabular-nums">{p?.employee_id ?? '—'}</td>
                         <td className="px-4 py-2.5 text-[13px] text-slate-600">{p?.specialization ?? '—'}</td>
                         <td className="px-4 py-2.5">
@@ -793,6 +944,11 @@ export const SchoolAdminTeachers: React.FC = () => {
               onSubmit={(e) => { e.preventDefault(); void handleSaveEdit(); }}
               className="p-6 flex flex-col gap-4"
             >
+              {error && (
+                <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[12.5px] text-rose-700">
+                  <AlertCircle size={14} className="mt-0.5 shrink-0" /> {error}
+                </div>
+              )}
               <div>
                 <label className={labelCls}>Full name</label>
                 <input className={inputCls} value={editName} onChange={(e) => setEditName(e.target.value)} required minLength={2} />
@@ -809,9 +965,9 @@ export const SchoolAdminTeachers: React.FC = () => {
               </div>
               <div>
                 <label className={labelCls}>Classes taught</label>
-                <input className={inputCls} value={editClasses} onChange={(e) => setEditClasses(e.target.value)} placeholder="e.g. 6, 7, 8" />
+                <ClassPicker value={editClasses} onChange={setEditClasses} options={classOptions} />
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Comma-separated class numbers. Section and subject mapping lives on Classes &amp; Sections.
+                  Section and subject mapping lives on Classes &amp; Sections.
                 </p>
               </div>
               <div className="flex justify-end gap-2 pt-1">
@@ -868,6 +1024,11 @@ export const SchoolAdminTeachers: React.FC = () => {
               <button onClick={() => setShowAdd(false)} className="text-slate-400 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
             </div>
             <form onSubmit={handleAddSingle} className="p-6 flex flex-col gap-4">
+              {error && (
+                <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[12.5px] text-rose-700">
+                  <AlertCircle size={14} className="mt-0.5 shrink-0" /> {error}
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className={labelCls}>Full name <span className="text-rose-500">*</span></label>
@@ -883,7 +1044,7 @@ export const SchoolAdminTeachers: React.FC = () => {
                 </div>
                 <div>
                   <label className={labelCls}>Classes taught</label>
-                  <input value={newClasses} onChange={(e) => setNewClasses(e.target.value)} placeholder="6, 7, 8" className={inputCls} />
+                  <ClassPicker value={newClasses} onChange={setNewClasses} options={classOptions} />
                 </div>
               </div>
               <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">

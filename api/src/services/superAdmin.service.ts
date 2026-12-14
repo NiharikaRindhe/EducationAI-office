@@ -25,6 +25,23 @@ export async function createSchool(input: CreateSchoolInput, actorId: string) {
 
   if (existing) throw new ApiError('SCHOOL_INVALID', `School code "${input.code}" is already in use`);
 
+  /* Login IDs are prefixed with the code minus its separators, so "SPS-01" and
+     "SPS01" would issue colliding IDs (SPS01-S0001). schools.login_prefix is
+     unique in the database; checking here turns that into an error the super
+     admin can act on, instead of a failed insert. */
+  const loginPrefix = input.code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const { data: prefixClash } = await supabaseAdmin
+    .from('schools')
+    .select('code')
+    .eq('login_prefix', loginPrefix)
+    .maybeSingle();
+  if (prefixClash) {
+    throw new ApiError(
+      'SCHOOL_INVALID',
+      `School code "${input.code}" is too close to "${prefixClash.code}": both would give login IDs starting ${loginPrefix}-. Choose a different code.`,
+    );
+  }
+
   const { data: school, error } = await supabaseAdmin
     .from('schools')
     .insert({

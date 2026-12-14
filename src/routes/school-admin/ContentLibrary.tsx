@@ -26,6 +26,7 @@ export const SchoolAdminContentLibrary: React.FC = () => {
   const navigate = useNavigate();
   const lib = useBookLibrary({ basePath: '/school-admin' });
   const [subjects, setSubjects] = useState<SubjectRow[]>([]);
+  const [activeView, setActiveView] = useState<'library' | 'upload'>('library');
 
   useEffect(() => {
     void api.get<SubjectRow[]>('/school-admin/subjects').then(setSubjects).catch(() => { /* the form explains an empty list */ });
@@ -86,7 +87,28 @@ export const SchoolAdminContentLibrary: React.FC = () => {
         </div>
       )}
 
-      <BookUploader
+      <div className="inline-flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="tablist" aria-label="Content library sections">
+        {([
+          { id: 'library', label: `Uploaded content (${lib.counts.total})` },
+          { id: 'upload', label: 'Upload new content' },
+        ] as const).map((view) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeView === view.id}
+            key={view.id}
+            onClick={() => setActiveView(view.id)}
+            className={`whitespace-nowrap rounded-lg px-4 py-2 text-[12.5px] font-semibold transition-colors cursor-pointer ${
+              activeView === view.id ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+            }`}
+          >
+            {view.label}
+          </button>
+        ))}
+      </div>
+
+      {activeView === 'upload' ? (
+        <BookUploader
         uploadPath="/school-admin/ncert/upload"
         subjectsForClass={subjectsForClass}
         onUploaded={() => void lib.reload()}
@@ -108,11 +130,13 @@ export const SchoolAdminContentLibrary: React.FC = () => {
         }
       />
 
-      <BookLibraryTable
-        lib={lib}
-        heading="Your school's library"
-        description="Only your students retrieve from these books. Status refreshes automatically."
-      />
+      ) : (
+        <BookLibraryTable
+          lib={lib}
+          heading="Your school's uploaded content"
+          description="Search, filter and review your school's uploads. Only your students retrieve from these books."
+        />
+      )}
     </div>
   );
 };

@@ -23,7 +23,16 @@ import { ticketRouter } from './routes/ticket.routes.js';
 const app = express();
 
 app.use(helmet());
-app.use(cors({ origin: env.frontendUrl, credentials: true }));
+/* exposedHeaders: a cross-origin response only hands JS the CORS-safelisted
+   headers unless the server says otherwise, and the dev frontend (5173) and
+   API (4000) are different origins. Without this the credential-sheet download
+   could not read its own filename or the reissue counts, and silently fell
+   back to a generic name and an assumed success count. */
+app.use(cors({
+  origin: env.frontendUrl,
+  credentials: true,
+  exposedHeaders: ['Content-Disposition', 'X-Reset-Succeeded', 'X-Reset-Failed'],
+}));
 // 8mb: vision doubt-solving sends a base64 photo (~4MB image → ~5.4MB JSON)
 app.use(express.json({ limit: '8mb' }));
 app.use(pinoHttp({ logger }));

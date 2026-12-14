@@ -202,6 +202,30 @@ export const api = {
     if (!res.ok) throw new ApiClientError('DOWNLOAD_FAILED', res.statusText, res.status);
     return res.blob();
   },
+  /** A download whose input is too big or too structured for a query string —
+   *  a list of student ids, or a batch of just-issued credentials. Returns the
+   *  server's own filename so callers don't have to re-derive it, and surfaces
+   *  the JSON error body rather than a bare status when something fails. */
+  async downloadPost(
+    path: string,
+    body: unknown,
+  ): Promise<{ blob: Blob; filename: string | null; headers: Headers }> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+    const res = await fetch(buildUrl(path), { method: 'POST', headers, body: JSON.stringify(body) });
+    if (res.status === 401 && accessToken) handleSessionExpired();
+    if (!res.ok) {
+      let message = res.statusText;
+      try {
+        const payload = (await res.json()) as { error?: { message?: string } };
+        if (payload.error?.message) message = payload.error.message;
+      } catch { /* non-JSON error body — keep the status text */ }
+      throw new ApiClientError('DOWNLOAD_FAILED', message, res.status);
+    }
+    const disposition = res.headers.get('Content-Disposition') ?? '';
+    const match = /filename="?([^";]+)"?/i.exec(disposition);
+    return { blob: await res.blob(), filename: match?.[1] ?? null, headers: res.headers };
+  },
   /** Multipart upload. Goes through XMLHttpRequest rather than fetch because
    *  fetch cannot report upload progress — and a 150MB textbook uploading
    *  behind nothing but a spinner is indistinguishable from a hung page. */

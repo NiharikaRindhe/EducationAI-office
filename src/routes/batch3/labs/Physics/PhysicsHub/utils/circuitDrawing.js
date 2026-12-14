@@ -44,16 +44,16 @@ export function drawGridNodes(ctx, W, H, gridW, gridH, voltmeterProbes, hoveredN
 
       if (isRedProbe) {
         ctx.fillStyle = "#ff4444";
-        ctx.arc(x, y, 6, 0, Math.PI * 2);
+        ctx.arc(x, y, isHovered ? 7.5 : 6, 0, Math.PI * 2);
         ctx.shadowColor = "#ff4444";
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = isHovered ? 12 : 8;
       } else if (isBlackProbe) {
         ctx.fillStyle = "#111111";
         ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.5;
-        ctx.arc(x, y, 6, 0, Math.PI * 2);
+        ctx.lineWidth = isHovered ? 2.5 : 1.5;
+        ctx.arc(x, y, isHovered ? 7.5 : 6, 0, Math.PI * 2);
         ctx.shadowColor = "#ffffff";
-        ctx.shadowBlur = 4;
+        ctx.shadowBlur = isHovered ? 8 : 4;
       } else if (isHovered) {
         ctx.fillStyle = CLR.accent;
         ctx.arc(x, y, 5, 0, Math.PI * 2);
@@ -141,7 +141,7 @@ export function drawComponent(ctx, c, W, H, gridW, gridH, current = 0, power = 0
 
       // Label value
       ctx.fillStyle = CLR.text;
-      ctx.font = "bold 12px monospace";
+      ctx.font = "bold 12px 'Outfit', sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(`${c.value} Ω`, len / 2, -14);
       break;
@@ -174,14 +174,14 @@ export function drawComponent(ctx, c, W, H, gridW, gridH, current = 0, power = 0
 
       // + and - labels
       ctx.fillStyle = "#ff5555";
-      ctx.font = "bold 11px Inter, sans-serif";
+      ctx.font = "bold 11px 'Outfit', sans-serif";
       ctx.fillText("+", len / 2 - 14, -8);
       ctx.fillStyle = CLR.muted;
       ctx.fillText("-", len / 2 + 10, -8);
 
       // EMF value
       ctx.fillStyle = CLR.neon;
-      ctx.font = "bold 12px monospace";
+      ctx.font = "bold 12px 'Outfit', sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(`${c.value} V`, len / 2, -18);
       break;
@@ -242,9 +242,9 @@ export function drawComponent(ctx, c, W, H, gridW, gridH, current = 0, power = 0
 
       // Label value
       ctx.fillStyle = isBurnt ? "#555555" : CLR.text;
-      ctx.font = "bold 12px monospace";
+      ctx.font = "bold 12px 'Outfit', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(isBurnt ? "BURNT" : `${c.value} Ω`, len / 2, -18);
+      ctx.fillText(isBurnt ? "Burnt" : `${c.value} Ω`, len / 2, -18);
       break;
 
     case "switch":
@@ -280,9 +280,9 @@ export function drawComponent(ctx, c, W, H, gridW, gridH, current = 0, power = 0
 
       // State label
       ctx.fillStyle = CLR.muted;
-      ctx.font = "bold 11px Inter, sans-serif";
+      ctx.font = "bold 11px 'Outfit', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(c.state?.open ? "OPEN" : "CLOSED", len / 2, -12);
+      ctx.fillText(c.state?.open ? "Open" : "Closed", len / 2, -12);
       break;
 
     case "ammeter":
@@ -304,13 +304,13 @@ export function drawComponent(ctx, c, W, H, gridW, gridH, current = 0, power = 0
 
       // "A" inside
       ctx.fillStyle = hasCurrent ? CLR.accent : CLR.muted;
-      ctx.font = "bold 12px Inter, sans-serif";
+      ctx.font = "bold 12px 'Outfit', sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("A", len / 2, 4);
 
       // Value label
       ctx.fillStyle = hasCurrent ? CLR.accent : CLR.muted;
-      ctx.font = "bold 12px monospace";
+      ctx.font = "bold 12px 'Outfit', sans-serif";
       ctx.fillText(`${current.toFixed(3)} A`, len / 2, -18);
       break;
   }
@@ -359,8 +359,8 @@ export function drawComponent(ctx, c, W, H, gridW, gridH, current = 0, power = 0
 /**
  * Draws the voltmeter leads and voltmeter display panel.
  */
-export function drawVoltmeter(ctx, W, H, gridW, gridH, probes, voltageDiff) {
-  if (!probes.red && !probes.black) return;
+export function drawVoltmeter(ctx, W, H, gridW, gridH, probes, voltageDiff, draggedProbe = null, dragCurrentMouse = null) {
+  if (!probes.red && !probes.black && !draggedProbe) return;
 
   ctx.save();
 
@@ -368,12 +368,16 @@ export function drawVoltmeter(ctx, W, H, gridW, gridH, probes, voltageDiff) {
   let redPx = null;
   let blackPx = null;
 
-  if (probes.red) {
+  if (draggedProbe === "red" && dragCurrentMouse) {
+    redPx = dragCurrentMouse;
+  } else if (probes.red) {
     const node = parseNode(probes.red);
     redPx = gridToPixel(node.x, node.y, W, H, gridW, gridH);
   }
 
-  if (probes.black) {
+  if (draggedProbe === "black" && dragCurrentMouse) {
+    blackPx = dragCurrentMouse;
+  } else if (probes.black) {
     const node = parseNode(probes.black);
     blackPx = gridToPixel(node.x, node.y, W, H, gridW, gridH);
   }
@@ -418,22 +422,22 @@ export function drawVoltmeter(ctx, W, H, gridW, gridH, probes, voltageDiff) {
 
   // LCD Text
   ctx.fillStyle = "#39d353";
-  ctx.font = "12px monospace";
+  ctx.font = "12px 'Outfit', sans-serif";
   ctx.textAlign = "center";
   let vText = "L.E.A.D.S";
   if (probes.red && probes.black) {
     vText = `${voltageDiff.toFixed(2)} V`;
   } else if (probes.red) {
-    vText = "CONNECT -";
+    vText = "Connect -";
   } else if (probes.black) {
-    vText = "CONNECT +";
+    vText = "Connect +";
   }
   ctx.fillText(vText, bx + boxW / 2, by + 21);
 
   // Voltmeter Label
   ctx.fillStyle = CLR.muted;
-  ctx.font = "bold 7px Inter, sans-serif";
-  ctx.fillText("VOLTMETER", bx + boxW / 2, by + boxH - 12);
+  ctx.font = "bold 7px 'Outfit', sans-serif";
+  ctx.fillText("Voltmeter", bx + boxW / 2, by + boxH - 12);
 
   // 3. Draw curved lead wires from sockets to probes
   const drawLead = (socket, target, color) => {

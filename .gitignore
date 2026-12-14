@@ -44,7 +44,14 @@ supabase/logs
 # Contains real student data — must never be committed.
 backups/
 
-# Reference source the Chemistry Lab was ported from — not app code.
+# Reference source the Class 9-10 science labs were ported from — not app code,
+# and its public/ folder alone is ~118MB of diagram PNGs. Those live in the
+# 'lab-assets' Supabase Storage bucket instead; api/scripts/uploadLabAssets.ts
+# is the only copy path from here into the running app.
+Virtual-LAB-master/
+
+# Reference source the Chemistry Lab was originally ported from — superseded by
+# Virtual-LAB-master above, kept ignored in case a checkout still has it.
 EducationAI-Games-master/
 
 # Reference source the PDF Simulator was ported from — not app code.
@@ -57,3 +64,4 @@ NCERT chapter Wise/
 
 # Personal working-notes backup, not a build artifact — filename says it all.
 *.local-backup.xlsx
+api/greenfield-logins.csv

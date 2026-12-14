@@ -5,6 +5,9 @@ import type { ModelTier } from './ai.js';
 export interface AiUsageContext {
   schoolId?: string | null;
   userId?: string | null;
+  /** Product feature that initiated the model call. Unlike `tier`, this
+   * distinguishes Tutor calls from labs/simulations using the same model. */
+  feature?: 'ai_tutor';
 }
 
 /**
@@ -26,6 +29,7 @@ export function logAiUsage(
       school_id: ctx.schoolId ?? null,
       user_id: ctx.userId ?? null,
       tier,
+      feature: ctx.feature ?? null,
       provider,
       model,
       prompt_tokens: promptTokens,

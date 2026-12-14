@@ -1,10 +1,10 @@
 import { useRef, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Play, Pause, RotateCcw, ArrowLeft, Waves } from "lucide-react";
+import { Play, Pause, RotateCcw, ArrowLeft, Waves, Info, Square } from "lucide-react";
 import {
   DEFAULT_FREQ, DEFAULT_AMP, DEFAULT_PHASE_DEG, DEFAULT_TEMP_C,
-  MEDIUM_PRESETS, BOUNDARY, CLR,
+  MEDIUM_PRESETS, BOUNDARY, CLR, applySoundTheme, computeSpeedOfSound,
 } from "./constants/soundConstants";
 import { useSoundSimulation } from "./hooks/useSoundSimulation";
 import SoundCanvas       from "./components/SoundCanvas";
@@ -18,9 +18,12 @@ function LeftPanel({
   running, onPlay, onPause, onReset,
   onBack, embedded,
   medium, setMedium,
+  temp,
   boundary, setBoundary,
   showFormulas, setShowFormulas,
+  isDark: isDarkProp,
 }) {
+  const isDark = isDarkProp !== undefined ? isDarkProp : (CLR.bg !== "#ffffff" && CLR.bg !== "#f8fafc");
   const isRigid = boundary === BOUNDARY.RIGID;
   return (
     <div
@@ -55,81 +58,81 @@ function LeftPanel({
       <div className="flex flex-col gap-3 p-3 flex-1">
         {/* ── Actions ── */}
         <div className="flex flex-col gap-1.5">
-          <p className="text-[9px] uppercase tracking-widest font-semibold" style={{ color: CLR.muted }}>Actions</p>
+          <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>Actions</p>
           <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
             onClick={onPlay} disabled={running}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer shadow-xs"
             style={{
-              background: running ? "rgba(0,229,255,0.1)" : CLR.wave,
-              color: running ? CLR.wave : "#0d1117",
+              background: running ? (isDark ? "rgba(0,229,255,0.12)" : "rgba(8,145,178,0.12)") : CLR.wave,
+              color: running ? CLR.wave : (isDark ? "#0d1117" : "#ffffff"),
               border: running ? `1px solid ${CLR.wave}` : "none",
               opacity: running ? 0.65 : 1,
             }}>
-            <Play size={12} fill="currentColor" /> {running ? "On" : "Transmit"}
+            <Play size={12} fill="currentColor" /> Transmit
           </motion.button>
           <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
             onClick={onPause} disabled={!running}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border"
-            style={{ borderColor: CLR.border, color: CLR.text, background: "transparent", opacity: !running ? 0.38 : 1 }}>
-            <Pause size={12} /> Pause
-          </motion.button>
-          <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
-            onClick={onReset}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border"
-            style={{ borderColor: CLR.border, color: CLR.muted, background: "transparent" }}>
-            <RotateCcw size={12} /> Reset
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold border cursor-pointer transition-colors"
+            style={{
+              borderColor: running ? (isDark ? "rgba(248,113,113,0.4)" : "rgba(239,68,68,0.3)") : CLR.border,
+              color: running ? (isDark ? "#f87171" : "#dc2626") : CLR.muted,
+              background: running ? (isDark ? "rgba(239,68,68,0.1)" : "rgba(239,68,68,0.08)") : "transparent",
+              opacity: !running ? 0.38 : 1,
+            }}>
+            <Square size={11} fill="currentColor" /> Stop
           </motion.button>
         </div>
 
         {/* ── View ── */}
         <div className="flex flex-col gap-1.5">
-          <p className="text-[9px] uppercase tracking-widest font-semibold" style={{ color: CLR.muted }}>View</p>
+          <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>View</p>
           <button
             onClick={() => setShowFormulas(!showFormulas)}
-            className="w-full flex items-center justify-between px-3 py-1.5 rounded-md text-xs border transition-all"
+            className="w-full flex items-center justify-between px-3 py-1.5 rounded-md text-xs border transition-all cursor-pointer"
             style={{
               borderColor: showFormulas ? CLR.wave + "55" : CLR.border,
-              background: showFormulas ? "rgba(0,229,255,0.07)" : "transparent",
+              background: showFormulas ? (isDark ? "rgba(0,229,255,0.07)" : "rgba(8,145,178,0.08)") : "transparent",
               color: showFormulas ? CLR.wave : CLR.muted,
             }}>
-            <span>Formulas (∑)</span>
-            <span className="text-[9px] font-mono">{showFormulas ? "ON" : "OFF"}</span>
+
+            <div className="flex items-center gap-1.5">
+              <Info size={12} />
+              <span>Info Card</span>
+            </div>
+            <span className="text-[9px] font-mono">{showFormulas ? "On" : "Off"}</span>
           </button>
         </div>
 
-        {/* ── Medium selector ── */}
-        <div className="flex flex-col gap-1.5">
-          <p className="text-[9px] uppercase tracking-widest font-semibold" style={{ color: CLR.muted }}>Medium</p>
-          {Object.entries(MEDIUM_PRESETS).map(([key, p]) => (
-            <button key={key}
-              onClick={() => setMedium(key)}
-              className="w-full flex items-center justify-between px-3 py-1.5 rounded-md text-xs border transition-all"
-              style={{
-                borderColor: medium === key ? p.color : CLR.border,
-                background:  medium === key ? `${p.color}15` : "transparent",
-                color:       medium === key ? p.color : CLR.muted,
-              }}>
-              <span>{p.icon} {p.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* ── Boundary ── */}
-        {/* <div className="flex flex-col gap-1.5">
-          <p className="text-[9px] uppercase tracking-widest font-semibold" style={{ color: CLR.muted }}>Boundary</p>
-          <button
-            onClick={() => setBoundary(isRigid ? BOUNDARY.ABSORB : BOUNDARY.RIGID)}
-            className="w-full flex items-center justify-between px-3 py-1.5 rounded-md text-xs border transition-all"
-            style={{
-              borderColor: isRigid ? CLR.wave + "55" : CLR.border,
-              background: isRigid ? "rgba(0,229,255,0.07)" : "transparent",
-              color: isRigid ? CLR.wave : CLR.muted,
-            }}>
-            <span>{isRigid ? "Rigid Wall" : "Foam Absorb"}</span>
-            <span className="text-[9px] font-mono">{isRigid ? "ECHO" : "NO"}</span>
-          </button>
-        </div> */}
-
+        {/* ── Medium Speed Card ── */}
+        {(() => {
+          const medColor = isDark 
+            ? (MEDIUM_PRESETS[medium]?.color || CLR.wave) 
+            : (medium === "gas" ? "#475569" : medium === "liquid" ? "#0284c7" : "#b45309");
+          return (
+            <div className="flex flex-col gap-1.5 pt-2 border-t" style={{ borderColor: CLR.border }}>
+              <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>Medium Speed (v)</p>
+              <div
+                className="p-2.5 rounded-lg border flex flex-col gap-1"
+                style={{
+                  borderColor: medColor + "40",
+                  background: medColor + "12",
+                }}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold" style={{ color: CLR.text }}>
+                    {MEDIUM_PRESETS[medium]?.icon} {medium.charAt(0).toUpperCase() + medium.slice(1)}
+                  </span>
+                  <span className="text-xs font-mono font-bold" style={{ color: medColor }}>
+                    {computeSpeedOfSound(medium, temp)} m/s
+                  </span>
+                </div>
+                <p className="text-[10px]" style={{ color: CLR.muted }}>
+                  at {temp}°C
+                </p>
+              </div>
+            </div>
+          );
+        })()}
 
       </div>
 
@@ -137,7 +140,7 @@ function LeftPanel({
         <div className="px-3 py-3 border-t" style={{ borderColor: CLR.border }}>
           <motion.button whileHover={{ x: -2 }} whileTap={{ scale: 0.95 }}
             onClick={onBack}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer"
             style={{ color: CLR.muted, background: "rgba(139,148,158,0.06)" }}>
             <ArrowLeft size={13} /> Back
           </motion.button>
@@ -148,10 +151,18 @@ function LeftPanel({
 }
 
 // ─── Orchestrator ─────────────────────────────────────────────────────────────
-export default function SoundWaveTank({ embedded = false, workspaceFocus = false }) {
+/* `theme` is optional: PhysicsHub renders this inside its own tabs and passes
+   the hub's dark-mode flag down, while the standalone /batch3/labs/physics/*
+   route renders it with no parent to inherit from and it reads the shared
+   "physics-theme" key itself. Defaulted explicitly so the second case is a
+   supported signature rather than a missing required prop. */
+export default function SoundWaveTank({ embedded = false, theme = undefined }) {
   const navigate  = useNavigate();
   const tankRef   = useRef(null);
   const graphRef  = useRef(null);
+
+  const isDark = theme !== undefined ? theme : localStorage.getItem("physics-theme") !== "light";
+  applySoundTheme(isDark);
 
   const [canvasSize,  setCanvasSize]  = useState({ w: 800, h: 480 });
   const [freq,        setFreqState]   = useState(DEFAULT_FREQ);
@@ -165,7 +176,7 @@ export default function SoundWaveTank({ embedded = false, workspaceFocus = false
   const {
     telemetry, handlePlay, handlePause, handleReset,
     syncFreq, syncAmp, syncPhase, syncMedium, syncTemp, syncBoundary,
-  } = useSoundSimulation({ tankCanvasRef: tankRef, graphCanvasRef: graphRef, canvasSize });
+  } = useSoundSimulation({ tankCanvasRef: tankRef, graphCanvasRef: graphRef, canvasSize, isDark });
 
   const setFreq     = useCallback((v) => { setFreqState(v);       syncFreq(v);     }, [syncFreq]);
   const setAmp      = useCallback((v) => { setAmpState(v);        syncAmp(v);      }, [syncAmp]);
@@ -179,26 +190,28 @@ export default function SoundWaveTank({ embedded = false, workspaceFocus = false
   }, [handleReset]);
 
   return (
-    <div className="flex h-full overflow-hidden" style={{ background: "#0d1117", fontFamily: "Inter, sans-serif" }}>
+    <div className="physics-lab flex h-full w-full min-h-0 overflow-hidden" data-module="physics" style={{ background: CLR.bg, fontFamily: "var(--font-display)" }}>
 
       {/* LEFT */}
-      {!workspaceFocus && <LeftPanel
+      <LeftPanel
         running={telemetry.running}
         onPlay={handlePlay} onPause={handlePause} onReset={handleFullReset}
         onBack={() => navigate(-1)} embedded={embedded}
         medium={medium} setMedium={setMedium}
+        temp={temp}
         boundary={boundary} setBoundary={setBoundary}
         showFormulas={showFormulas} setShowFormulas={setShowFormulas}
-      />}
+        isDark={isDark}
+      />
 
       {/* CENTER */}
       <div className="flex flex-col flex-1 min-w-0 p-3 gap-2 relative">
         <FormulaOverlay
           type="sound"
-          position="dock"
           isOpen={showFormulas}
-          onClose={() => setShowFormulas(false)}
+          onClose={() => setShowFormulas(true)}
           data={{ freq, amp, phase, temp, medium, telemetry }}
+          theme={isDark ? "dark" : "light"}
         />
         <SoundCanvas
           tankRef={tankRef} graphRef={graphRef}
@@ -209,7 +222,7 @@ export default function SoundWaveTank({ embedded = false, workspaceFocus = false
       </div>
 
       {/* RIGHT */}
-      {!workspaceFocus && <SoundControlPanel
+      <SoundControlPanel
         freq={freq}       setFreq={setFreq}
         amp={amp}         setAmp={setAmp}
         phase={phase}     setPhase={setPhase}
@@ -218,7 +231,7 @@ export default function SoundWaveTank({ embedded = false, workspaceFocus = false
         boundary={boundary} setBoundary={setBoundary}
         running={telemetry.running}
         onPlay={handlePlay} onPause={handlePause} onReset={handleFullReset}
-      />}
+      />
     </div>
   );
 }

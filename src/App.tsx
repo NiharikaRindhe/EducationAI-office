@@ -11,6 +11,7 @@ import { Landing } from './routes/public/Landing';
 import { Features } from './routes/public/Features';
 import { Pricing } from './routes/public/Pricing';
 import { Login } from './routes/auth/Login';
+import { StaffLogin } from './routes/auth/StaffLogin';
 import { Register } from './routes/auth/Register';
 import { NotFound } from './routes/public/NotFound';
 
@@ -51,19 +52,22 @@ const ReaderBookPage = lazy(() => import('./routes/shared/reader/routes/ReaderBo
 // Import Batch 3 Pages
 import { Batch3Layout } from './routes/batch3/Layout';
 import { Batch3Home } from './routes/batch3/Home';
-import { Batch3ScienceLabs } from './routes/batch3/ScienceLabs';
-/* Class 9-10 science labs — ported from EducationAI-Games-master. They render
-   inside Batch3Layout so the dashboard sidebar/topbar stay in place; the
-   .lab-embed rules in index.css size their viewport-based roots to the content
-   area. Lazy-loaded so the simulation/diagram code stays out of the main
-   bundle for students who never open a lab. */
+/* Class 9-10 science labs — ported from Virtual-LAB-master (the Science AI
+   Suite). They render inside Batch3Layout so the dashboard sidebar/topbar stay
+   in place; the .lab-embed rules in index.css size their viewport-based roots
+   to the content area. Lazy-loaded so the simulation/diagram code stays out of
+   the main bundle for students who never open a lab. */
+const ScienceHub = lazy(() => import('./routes/batch3/labs/ScienceHub'));
 const BioHub = lazy(() => import('./routes/batch3/labs/Biology/BioHub'));
 const BiologyModule = lazy(() => import('./routes/batch3/labs/Biology/BiologyModule'));
 const ChemistryLab = lazy(() => import('./routes/batch3/labs/Chemistry/Lab/Lab'));
 const PeriodicTable = lazy(() => import('./routes/batch3/labs/Chemistry/PeriodicTable'));
-// TeacherQuestionBuilder intentionally not routed here — it was reachable by any
-// student via /batch3/labs/chemistry/teacher with no role check. A real teacher-side
-// lab customization feature should live under /teacher/*, not the student route tree.
+// The lab's Question Builder lives in the Teacher portal (/teacher/chemistry-questions),
+// never in the student route tree: its upstream "Question Studio" button is left out
+// of the student lab header. Questions are saved through the platform API
+// (labQuestionStore.js -> chemistryQuestions.service.ts) and reach students of the
+// classes each question is marked for.
+const TeacherQuestionBuilder = lazy(() => import('./routes/batch3/labs/Chemistry/Lab/TeacherQuestionBuilder'));
 const PhysicsHub = lazy(() => import('./routes/batch3/labs/Physics/PhysicsHub/PhysicsHub'));
 const PhysicsLab = lazy(() => import('./routes/batch3/labs/Physics/PhysicsLab'));
 const FrictionSimulator = lazy(() => import('./routes/batch3/labs/Physics/FrictionSimulator/FrictionSimulator'));
@@ -119,6 +123,7 @@ import { LabInchargeLayout } from './routes/lab-incharge/Layout';
 import { LabInchargeDashboard } from './routes/lab-incharge/Dashboard';
 import { LabInchargeStudents } from './routes/lab-incharge/Students';
 import { LabInchargeTeachers } from './routes/lab-incharge/Teachers';
+import { LabGate } from './components/shared/LabGate';
 
 function App() {
   return (
@@ -138,6 +143,7 @@ function App() {
 
             {/* Authentication Routes */}
             <Route path="/login" element={<Login />} />
+            <Route path="/staff-login" element={<StaffLogin />} />
             <Route path="/register" element={<Register />} />
 
             {/* Student Batch 1 (Class 1-4) Dashboard Routes */}
@@ -188,6 +194,13 @@ function App() {
               <Route path="reader" element={<ReaderLibrary />} />
               <Route path="reader/subject/:subject" element={<ReaderSubjectChapters />} />
               <Route path="reader/:bookId" element={<ReaderBookPage />} />
+              {/* Science labs for Classes 6-8: Biology only, each student's own
+                  class (the drop has no Chemistry or Physics below Class 9, and
+                  nothing at all for Class 5, which LabGate sends home). */}
+              <Route path="labs" element={<LabGate><ScienceHub /></LabGate>} />
+              <Route path="labs/biology" element={<LabGate subject="biology"><BioHub /></LabGate>} />
+              <Route path="labs/biology/diagram-hub" element={<LabGate subject="biology"><BiologyModule /></LabGate>} />
+              <Route path="labs/*" element={<Navigate to="/batch2/labs" replace />} />
             </Route>
 
             {/* Student Batch 3 (Class 9-10) Dashboard Routes */}
@@ -212,19 +225,23 @@ function App() {
 
               {/* Class 9-10 science labs. Rendered inside this layout so the
                   dashboard sidebar/topbar stay put; Batch3Layout gives lab
-                  routes a full-bleed, fixed-height content area. */}
-              <Route path="labs" element={<Batch3ScienceLabs />} />
+                  routes a full-bleed, fixed-height content area. Each route
+                  is gated to the student's own class (src/lib/labAccess.ts):
+                  Motion, Friction and Sound are Class 9, Circuits and Light
+                  Class 10, so a typed URL cannot open another class's lab. */}
+              <Route path="labs" element={<LabGate><ScienceHub /></LabGate>} />
               {/* Biology */}
-              <Route path="labs/biology" element={<BioHub />} />
-              <Route path="labs/biology/diagram-hub" element={<BiologyModule />} />
+              <Route path="labs/biology" element={<LabGate subject="biology"><BioHub /></LabGate>} />
+              <Route path="labs/biology/diagram-hub" element={<LabGate subject="biology"><BiologyModule /></LabGate>} />
               {/* Chemistry */}
-              <Route path="labs/chemistry" element={<ChemistryLab />} />
-              <Route path="labs/chemistry/periodic-table" element={<PeriodicTable />} />
+              <Route path="labs/chemistry" element={<LabGate subject="chemistry"><ChemistryLab /></LabGate>} />
+              <Route path="labs/chemistry/periodic-table" element={<LabGate subject="chemistry"><PeriodicTable /></LabGate>} />
               {/* Physics */}
-              <Route path="labs/physics" element={<PhysicsHub />} />
-              <Route path="labs/physics/motion" element={<PhysicsLab />} />
-              <Route path="labs/physics/friction" element={<FrictionSimulator />} />
-              <Route path="labs/physics/sound" element={<SoundWaveTank />} />
+              <Route path="labs/physics" element={<LabGate subject="physics"><PhysicsHub /></LabGate>} />
+              <Route path="labs/physics/motion" element={<LabGate physicsTab="motion"><PhysicsLab /></LabGate>} />
+              <Route path="labs/physics/friction" element={<LabGate physicsTab="friction"><FrictionSimulator /></LabGate>} />
+              <Route path="labs/physics/sound" element={<LabGate physicsTab="sound"><SoundWaveTank /></LabGate>} />
+              <Route path="labs/*" element={<Navigate to="/batch3/labs" replace />} />
             </Route>
 
             {/* Teacher Portal Routes */}
@@ -247,6 +264,25 @@ function App() {
               <Route path="reports" element={<Navigate to="/teacher/dashboard" replace />} />
               <Route path="question-bank" element={<Navigate to="/teacher/dashboard" replace />} />
               <Route path="tickets" element={<TeacherTickets />} />
+              {/* PDF Simulator — the same reader students get. Teachers teach
+                  from these books, so they read the classes they're assigned
+                  to; scope is resolved server-side in simAccess.service.ts. */}
+              <Route path="reader" element={<ReaderLibrary />} />
+              <Route path="reader/subject/:subject" element={<ReaderSubjectChapters />} />
+              <Route path="reader/:bookId" element={<ReaderBookPage />} />
+              <Route path="chemistry-questions" element={<TeacherQuestionBuilder />} />
+              {/* Science Labs: the same labs and class rules as students, for the
+                  class picked in TeacherLayout (every class 6-10). */}
+              <Route path="labs" element={<LabGate><ScienceHub /></LabGate>} />
+              <Route path="labs/biology" element={<LabGate subject="biology"><BioHub /></LabGate>} />
+              <Route path="labs/biology/diagram-hub" element={<LabGate subject="biology"><BiologyModule /></LabGate>} />
+              <Route path="labs/chemistry" element={<LabGate subject="chemistry"><ChemistryLab /></LabGate>} />
+              <Route path="labs/chemistry/periodic-table" element={<LabGate subject="chemistry"><PeriodicTable /></LabGate>} />
+              <Route path="labs/physics" element={<LabGate subject="physics"><PhysicsHub /></LabGate>} />
+              <Route path="labs/physics/motion" element={<LabGate physicsTab="motion"><PhysicsLab /></LabGate>} />
+              <Route path="labs/physics/friction" element={<LabGate physicsTab="friction"><FrictionSimulator /></LabGate>} />
+              <Route path="labs/physics/sound" element={<LabGate physicsTab="sound"><SoundWaveTank /></LabGate>} />
+              <Route path="labs/*" element={<Navigate to="/teacher/labs" replace />} />
             </Route>
 
             {/* School Admin Portal Routes */}

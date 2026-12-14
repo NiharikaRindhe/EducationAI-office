@@ -6,7 +6,6 @@ import { BookUploader } from '../../components/shared/BookUploader';
 import { BookLibraryTable } from '../../components/shared/BookLibraryTable';
 import { PyqPaperUploader } from '../../components/shared/PyqPaperUploader';
 import { QuestionBankUploader, type ImportResult } from '../../components/shared/QuestionBankUploader';
-import { ContentUploadUsageTable, type UploadUsageRow } from '../../components/shared/ContentUploadUsageTable';
 import { useBookLibrary } from '../../lib/bookLibrary';
 
 interface QuestionItem {
@@ -42,17 +41,9 @@ const inputCls =
 const GLOBAL_QUESTION_BANK_TAB_ENABLED = false;
 
 export const SuperAdminContentPortal: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'library' | 'questions' | 'subjects'>('library');
+  const [activeTab, setActiveTab] = useState<'library' | 'upload' | 'questions' | 'subjects'>('library');
   const [uploadMode, setUploadMode] = useState<'book' | 'pyq'>('book');
   const lib = useBookLibrary({ basePath: '/super-admin' });
-
-  // Every school's content-upload quota usage, across every class+subject —
-  // the "overall school info" table (item #7), separate from the AI
-  // Console's unrelated concurrency panel.
-  const [uploadUsage, setUploadUsage] = useState<UploadUsageRow[] | null>(null);
-  useEffect(() => {
-    api.get<UploadUsageRow[]>('/super-admin/content/upload-usage').then(setUploadUsage).catch(() => setUploadUsage([]));
-  }, []);
 
   // Class → Subject whitelist. Loaded on mount rather than only when the
   // Subjects tab opens, because the uploaders need it to offer the right
@@ -179,13 +170,17 @@ export const SuperAdminContentPortal: React.FC = () => {
           gap, which was taking up far more vertical space than two rows of
           small pill buttons need. */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+        <div className="inline-flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="tablist" aria-label="Content portal sections">
           {([
-            { id: 'library', label: 'Book Library' },
+            { id: 'library', label: `Uploaded content (${lib.counts.total})` },
+            { id: 'upload', label: 'Upload new content' },
             { id: 'questions', label: 'Global Question Bank' },
             { id: 'subjects', label: 'Class Subjects' },
           ] as const).filter((tab) => GLOBAL_QUESTION_BANK_TAB_ENABLED || tab.id !== 'questions').map((tab) => (
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition-colors cursor-pointer ${
@@ -197,13 +192,14 @@ export const SuperAdminContentPortal: React.FC = () => {
           ))}
         </div>
 
-        {activeTab === 'library' && (
+        {activeTab === 'upload' && (
           <div className="inline-flex w-fit gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
             {([
               { id: 'book', label: 'Upload textbook' },
               { id: 'pyq', label: 'Upload previous year paper' },
             ] as const).map((mode) => (
               <button
+                type="button"
                 key={mode.id}
                 onClick={() => setUploadMode(mode.id)}
                 className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition-colors cursor-pointer ${
@@ -217,7 +213,7 @@ export const SuperAdminContentPortal: React.FC = () => {
         )}
       </div>
 
-      {activeTab === 'library' ? (
+      {activeTab === 'library' || activeTab === 'upload' ? (
         <div className="flex flex-col gap-4">
           {lib.error && (
             <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] text-rose-700">
@@ -226,7 +222,7 @@ export const SuperAdminContentPortal: React.FC = () => {
             </div>
           )}
 
-          {uploadMode === 'book' ? (
+          {activeTab === 'upload' && (uploadMode === 'book' ? (
             <BookUploader
               uploadPath="/super-admin/ncert/upload"
               subjectsForClass={subjectsForClass}
@@ -238,8 +234,8 @@ export const SuperAdminContentPortal: React.FC = () => {
                 <span className="flex items-start gap-2">
                   <Info size={14} className="mt-px shrink-0 text-slate-400" />
                   <span>
-                    Books uploaded here are platform-wide. A school's own supplementary uploads appear in the
-                    table below tagged with that school's name, and stay scoped to its students.
+                    Books uploaded here are platform-wide. Open Uploaded content to review their indexing status.
+                    A school's own supplementary uploads remain scoped to its students.
                   </span>
                 </span>
               }
@@ -251,30 +247,17 @@ export const SuperAdminContentPortal: React.FC = () => {
               defaultClass={10}
               onUploaded={() => void lib.reload()}
             />
-          )}
+          ))}
 
-          <BookLibraryTable
+          {activeTab === 'library' && <BookLibraryTable
             lib={lib}
             showSource
             showKind
             showSimulations
-            heading="Platform library"
-            description="Every book and previous year paper on the platform. Status refreshes automatically."
-          />
+            heading="Uploaded content"
+            description="Search, filter and review every book and previous year paper on the platform. Status refreshes automatically."
+          />}
 
-          {/* Per-school upload quota usage — a real table, not a bar, since
-              the 3-per-(class,subject) quota is per school, not a shared
-              platform-wide pool (item #5/#7). The same-shaped table also
-              appears on each School Detail page, scoped to just that school. */}
-          <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100">
-              <h2 className="text-[14px] font-semibold text-slate-800">School content-upload usage</h2>
-              <p className="text-[12px] text-slate-400 mt-0.5">
-                Every school's own uploads against its {uploadUsage?.[0]?.limit ?? 3}-per-class-per-subject quota. Platform-wide books uploaded above don't count against any school's quota.
-              </p>
-            </div>
-            <ContentUploadUsageTable rows={uploadUsage} showSchool />
-          </div>
         </div>
       ) : activeTab === 'questions' && GLOBAL_QUESTION_BANK_TAB_ENABLED ? (
         <div className="flex flex-col gap-5">

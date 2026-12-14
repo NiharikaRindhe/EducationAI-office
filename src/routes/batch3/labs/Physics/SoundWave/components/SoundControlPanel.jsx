@@ -36,10 +36,10 @@ export default function SoundControlPanel({
 
   return (
     <div
-      className="w-72 xl:w-80 shrink-0 border-l flex flex-col overflow-y-auto"
+      className="w-80 xl:w-88 shrink-0 border-l flex flex-col overflow-y-auto"
       style={{ borderColor: CLR.border, background: CLR.panel }}
     >
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3 p-3.5">
 
         {/* ── 1. Wave Generator Setup ── */}
         <SoundSection
@@ -82,32 +82,39 @@ export default function SoundControlPanel({
           <div className="pt-3 flex flex-col gap-4">
 
             {/* Medium buttons */}
-            {/* <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2">
               <span className="flex items-center gap-1 text-xs font-medium" style={{ color: CLR.muted }}>
-                Speed of Sound
+                Select Medium
                 <InfoTooltip text={INFO.medium} />
               </span>
               <div className="flex flex-col gap-1.5">
-                {Object.entries(MEDIUM_PRESETS).map(([key, p]) => (
-                  <button
-                    key={key}
-                    onClick={() => setMedium(key)}
-                    className="flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium border transition-all text-left"
-                    style={{
-                      borderColor: medium === key ? p.color : CLR.border,
-                      color:       medium === key ? p.color : CLR.muted,
-                      background:  medium === key ? `${p.color}15` : "transparent",
-                    }}
-                  >
-                    <span>{p.icon} {p.label}</span>
-                    <span className="font-mono" style={{ color: p.color }}>{p.v} m/s</span>
-                  </button>
-                ))}
+                {Object.entries(MEDIUM_PRESETS).map(([key, p]) => {
+                  const isDark = CLR.bg !== "#ffffff" && CLR.bg !== "#f8fafc";
+                  const medColor = isDark 
+                    ? p.color 
+                    : (key === "gas" ? "#475569" : key === "liquid" ? "#0284c7" : "#b45309");
+                  const mediumSpeed = computeSpeedOfSound(key, temp);
+                  return (
+                    <button
+                      key={key}
+                      onClick={() => setMedium(key)}
+                      className="flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium border transition-all text-left cursor-pointer"
+                      style={{
+                        borderColor: medium === key ? medColor : CLR.border,
+                        color:       medium === key ? medColor : CLR.muted,
+                        background:  medium === key ? `${medColor}18` : "transparent",
+                      }}
+                    >
+                      <span className="font-semibold">{p.icon} {p.label}</span>
+                      <span className="font-mono text-[11px] font-bold" style={{ color: medColor }}>{mediumSpeed} m/s</span>
+                    </button>
+                  );
+                })}
               </div>
-            </div> */}
+            </div>
 
             {/* Divider */}
-            {/* <div className="h-px" style={{ background: CLR.border }} /> */}
+            <div className="h-px" style={{ background: CLR.border }} />
 
             {/* Temperature slider */}
             <div className="flex flex-col gap-2">
@@ -128,21 +135,34 @@ export default function SoundControlPanel({
                 hint={`Range: ${tempMin}°C – ${tempMax}°C`}
                 onChange={(v) => {
                   setTemp(v);
-                  // If medium changes range bounds, clamp
                 }}
                 accentColor={CLR.target}
               />
-              {/* Live speed preview */}
+
+              {/* Live speed of sound showcase card */}
               <div
-                className="flex items-center justify-between rounded-md px-3 py-1.5 border"
-                style={{ borderColor: `${preset?.color ?? CLR.border}55`, background: `${preset?.color ?? CLR.border}0d` }}
+                className="flex items-center justify-between rounded-lg p-2.5 border transition-all"
+                style={{
+                  borderColor: `${preset?.color ?? CLR.wave}50`,
+                  background: `${preset?.color ?? CLR.wave}14`,
+                }}
               >
-                <span className="text-[10px]" style={{ color: CLR.muted }}>
-                  Computed v at {temp}°C
-                </span>
-                <span className="text-xs font-mono font-bold tabular-nums" style={{ color: preset?.color ?? CLR.text }}>
-                  {liveV} m/s
-                </span>
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>
+                    Speed of Sound (v)
+                  </span>
+                  <span className="text-[11px] font-medium" style={{ color: CLR.text }}>
+                    in {preset?.label} at {temp}°C
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-sm font-mono font-bold tabular-nums" style={{ color: preset?.color ?? CLR.wave }}>
+                    {liveV} m/s
+                  </span>
+                  <p className="text-[9px] font-mono" style={{ color: CLR.muted }}>
+                    {(liveV * 3.6).toFixed(0)} km/h
+                  </p>
+                </div>
               </div>
             </div>
 

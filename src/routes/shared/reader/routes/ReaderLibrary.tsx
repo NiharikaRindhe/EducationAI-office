@@ -14,11 +14,13 @@ import { useNavigate } from 'react-router-dom'
 import { BookOpen, ChevronRight } from 'lucide-react'
 import { useApp } from '../../../../context/AppContext.js'
 import { simApiClient, type ReadableBook } from '../api.js'
+import { useReaderBase } from './useReaderBase.js'
 
 export const ReaderLibrary: React.FC = () => {
-  // batchId is app state (which student dashboard this is), not a URL
-  // param — routes are mounted at literal /batch2, /batch3, not /batch:id.
+  // batchId still drives the accent colour (which student dashboard this
+  // is), but NOT links — see useReaderBase: a teacher has no batch.
   const { batchId } = useApp()
+  const readerBase = useReaderBase()
   const navigate = useNavigate()
   const [books, setBooks] = useState<ReadableBook[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -47,7 +49,7 @@ export const ReaderLibrary: React.FC = () => {
   const subjects = [...bySubject.entries()]
 
   const openSubject = (subject: string) => {
-    navigate(`/batch${batchId}/reader/subject/${encodeURIComponent(subject)}`)
+    navigate(`${readerBase}/reader/subject/${encodeURIComponent(subject)}`)
   }
 
   const isSky = batchId === 3

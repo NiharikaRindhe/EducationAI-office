@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, X, Atom } from "lucide-react";
+import { ArrowLeft, X, Atom, Sun, Moon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import AtomData from "./AtomData";
 import AtomicModelSimulator from "./AtomicModelSimulator";
@@ -74,6 +74,27 @@ export default function PeriodicTable() {
   const [filterCat, setFilterCat] = useState(null);
   const [activeModel, setActiveModel] = useState("bohr");
 
+  // ── Theme State (Synchronized with Chemistry Lab) ───────────────────────
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("chem_theme") || "light";
+    } catch {
+      return "light";
+    }
+  });
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === "light" ? "dark" : "light";
+      try {
+        localStorage.setItem("chem_theme", next);
+        localStorage.setItem("ptable_theme", next);
+      } catch { /* ignore */ }
+      return next;
+    });
+  };
+
+  const isDark = theme === "dark";
   const rows = [1, 2, 3, 4, 5, 6, 7, "gap", 9, 10];
 
   const handleSelectElement = (el) => {
@@ -85,33 +106,68 @@ export default function PeriodicTable() {
   const c_peek = hovered ? (CAT[hovered.category] ?? { glow: "#fff", text: "text-white" }) : null;
 
   return (
-    <div className="select-none min-h-screen bg-gray-50 text-gray-900 flex flex-col overflow-hidden" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div className={`select-none min-h-screen flex flex-col overflow-hidden transition-colors ${
+      isDark ? "dark bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-900"
+    }`} style={{ fontFamily: 'var(--font-sans)' }}>
 
       {/* ── Header ── */}
-      <header className="sticky top-0 z-50 flex items-start justify-between gap-4 px-6 py-3 border-b border-gray-200 bg-white shadow-sm flex-wrap shrink-0">
+      <header className={`sticky top-0 z-50 flex items-center justify-between gap-4 px-6 py-3 border-b shadow-xs transition-colors shrink-0 ${
+        isDark ? "bg-slate-900/95 backdrop-blur-md border-slate-800 text-slate-100" : "bg-white border-slate-200 text-slate-900"
+      }`}>
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900 font-medium transition-colors"
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+              isDark
+                ? "border-slate-700 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700"
+                : "border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900"
+            }`}
           >
-            <ArrowLeft size={15} /> Back
+            <ArrowLeft size={13} /> Back
           </button>
-          <div className="h-5 w-px bg-gray-200" />
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
-              <Atom size={16} className="text-blue-600" />
-            </div>
+          <div className={`h-5 w-px ${isDark ? "bg-slate-800" : "bg-slate-200"}`} />
+          <div className="flex items-center gap-2.5">
             <div>
-              <h1 className="text-sm font-bold text-gray-900 leading-none">Periodic Table of Elements</h1>
-              <p className="text-[10px] text-gray-400 uppercase tracking-widest mt-0.5">118 Elements &middot; Interactive Simulator</p>
+              <h1 className={`font-display text-sm font-bold leading-tight ${isDark ? "text-slate-100" : "text-slate-900"}`}>
+                Periodic Table of Elements
+              </h1>
             </div>
           </div>
+        </div>
+
+        {/* Right Controls: Theme Toggle */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggleTheme}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer shadow-xs ${
+              isDark
+                ? "bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200"
+                : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"
+            }`}
+            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          >
+            {isDark ? (
+              <>
+                <Sun size={13} className="text-amber-400" />
+                <span>Light</span>
+              </>
+            ) : (
+              <>
+                <Moon size={13} className="text-violet-600" />
+                <span>Dark</span>
+              </>
+            )}
+          </button>
         </div>
       </header>
 
       {/* ── Peek Box — fixed top-right, shows on hover ── */}
       <div
-        className="fixed top-[68px] right-4 z-40 w-52 rounded-2xl border border-gray-200 bg-white p-4 shadow-[0_8px_32px_rgba(0,0,0,0.12)] pointer-events-none transition-all duration-200"
+        className={`fixed top-[68px] right-4 z-40 w-52 rounded-2xl border p-4 pointer-events-none transition-all duration-200 ${
+          isDark
+            ? "bg-slate-900/95 backdrop-blur-md border-slate-800 shadow-[0_8px_32px_rgba(0,0,0,0.5)] text-slate-100"
+            : "bg-white border-slate-200 shadow-[0_8px_32px_rgba(15,23,42,0.08)] text-slate-900"
+        }`}
         style={{
           opacity: hovered ? 1 : 0,
           transform: hovered ? "translateY(0) scale(1)" : "translateY(-6px) scale(0.97)",
@@ -125,18 +181,19 @@ export default function PeriodicTable() {
             {/* Symbol + atomic number */}
             <div className="flex items-start justify-between mb-1 mt-1">
               <span
-                className={`text-4xl font-black leading-none tracking-tighter ${c_peek.text}`}
+                className="text-4xl font-black leading-none tracking-tighter"
+                style={{ color: isDark ? c_peek.glow : undefined }}
               >
                 {hovered.symbol}
               </span>
-              <span className="text-[11px] font-semibold text-gray-400 mt-1">
+              <span className="text-[11px] font-semibold text-slate-400 mt-1">
                 #{hovered.atomic_number}
               </span>
             </div>
 
             {/* Name */}
-            <div className="text-[13px] font-bold text-gray-800 leading-tight">{hovered.element}</div>
-            <div className="text-[11px] text-gray-400 mb-2">{hovered.atomic_mass} u</div>
+            <div className={`text-[13px] font-bold leading-tight ${isDark ? "text-slate-100" : "text-gray-800"}`}>{hovered.element}</div>
+            <div className="text-[11px] text-slate-400 mb-2">{hovered.atomic_mass} u</div>
 
             {/* Category badge */}
             <div
@@ -148,7 +205,7 @@ export default function PeriodicTable() {
             </div>
 
             {/* Quick stats */}
-            <div className="flex flex-col gap-1.5 border-t border-gray-100 pt-2.5">
+            <div className={`flex flex-col gap-1.5 border-t pt-2.5 ${isDark ? "border-slate-800" : "border-gray-100"}`}>
               {[
                 ["State", hovered.state],
                 ["Group", hovered.group],
@@ -159,14 +216,14 @@ export default function PeriodicTable() {
                 ["Config", hovered.electron_configuration],
               ].map(([label, val]) => (
                 <div key={label} className="flex justify-between gap-2">
-                  <span className="text-[10px] text-gray-400 shrink-0">{label}</span>
-                  <span className="text-[10px] text-gray-700 text-right truncate max-w-[100px]">{val}</span>
+                  <span className="text-[10px] text-slate-400 shrink-0">{label}</span>
+                  <span className={`text-[10px] text-right truncate max-w-[100px] ${isDark ? "text-slate-300" : "text-gray-700"}`}>{val}</span>
                 </div>
               ))}
             </div>
 
             {/* Click hint */}
-            <p className="text-[9px] text-gray-400 text-center mt-3 italic">Click to open simulator</p>
+            <p className="text-[9px] text-slate-400 text-center mt-3 italic">Click to open simulator</p>
           </>
         )}
       </div>
@@ -218,30 +275,39 @@ export default function PeriodicTable() {
                         onMouseLeave={() => setHovered(null)}
                         className={`
                           relative flex flex-col items-center justify-center
-                          rounded-lg border-2 cursor-pointer bg-white
-                          transition-all duration-[180ms] hover:-translate-y-0.5
+                          rounded-lg border-2 cursor-pointer transition-all duration-[180ms] hover:-translate-y-0.5
                           ${isActive ? "scale-[1.18] -translate-y-0.5 z-10 shadow-md" : "z-0 hover:shadow-sm"}
                           ${dimmed ? "opacity-20" : "opacity-100"}
                         `}
                         style={{
                           width: 58,
                           height: 68,
-                          borderColor: isActive ? c.glow : c.glow + "50",
-                          background: isActive ? c.activeBg : "white",
+                          borderColor: isActive ? c.glow : (isDark ? c.glow + "55" : c.glow + "50"),
+                          background: isActive ? (isDark ? c.glow + "33" : c.activeBg) : (isDark ? "#0f172a" : "white"),
                         }}
                       >
                         {/* Coloured left accent bar */}
                         <div className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full" style={{ background: c.glow + "80" }} />
-                        <div className={`absolute top-1 left-1.5 text-[8.5px] font-semibold ${c.text}`}>
+                        <div
+                          className="absolute top-1 left-1.5 text-[8.5px] font-semibold"
+                          style={{ color: isDark ? c.glow : undefined }}
+                        >
                           {el.atomic_number}
                         </div>
-                        <div className={`text-[19px] font-black leading-none tracking-tight ${c.text}`}>
+                        <div
+                          className={`text-[19px] font-black leading-none tracking-tight ${isDark ? "" : c.text}`}
+                          style={{ color: isDark ? c.glow : undefined }}
+                        >
                           {el.symbol}
                         </div>
-                        <div className="text-[7px] text-gray-500 mt-0.5 max-w-[54px] truncate text-center leading-tight">
+                        <div className={`text-[7px] mt-0.5 max-w-[54px] truncate text-center leading-tight ${
+                          isDark ? "text-slate-300" : "text-gray-500"
+                        }`}>
                           {el.element}
                         </div>
-                        <div className="text-[6.5px] text-gray-400 leading-tight">
+                        <div className={`text-[6.5px] leading-tight ${
+                          isDark ? "text-slate-400" : "text-gray-400"
+                        }`}>
                           {typeof el.atomic_mass === "number"
                             ? el.atomic_mass % 1 === 0 ? el.atomic_mass.toFixed(0) : el.atomic_mass.toFixed(2)
                             : el.atomic_mass}
@@ -266,9 +332,18 @@ export default function PeriodicTable() {
                   flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-semibold
                   transition-all duration-200 cursor-pointer
                   ${c.text}
-                  ${active ? `${c.bg} scale-105 shadow-sm` : "bg-white border-gray-200 text-gray-500 hover:border-gray-300 hover:text-gray-700"}
+                  ${active
+                    ? `${c.bg} scale-105 shadow-sm`
+                    : isDark
+                      ? "bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                      : "bg-white border-gray-200 text-gray-500 hover:border-gray-300 hover:text-gray-700"
+                  }
                 `}
-                style={active ? { borderColor: c.activeBorder } : {}}
+                style={active ? {
+                  background: isDark ? c.glow + "25" : undefined,
+                  borderColor: c.activeBorder,
+                  color: isDark ? c.glow : undefined,
+                } : {}}
               >
                 <span className={`w-2 h-2 rounded-full shrink-0 ${c.dot}`} />
                 {cat}
@@ -295,9 +370,10 @@ export default function PeriodicTable() {
           onClick={() => setSelected(null)}
         >
           <div
-            className="relative flex flex-col lg:flex-row gap-0 rounded-2xl overflow-hidden border border-gray-200 shadow-[0_24px_64px_rgba(0,0,0,0.18)]"
+            className={`relative flex flex-col lg:flex-row gap-0 rounded-2xl overflow-hidden border shadow-2xl ${
+              isDark ? "bg-slate-900 border-slate-800 text-slate-100" : "bg-white border-gray-200 text-slate-900"
+            }`}
             style={{
-              background: "#ffffff",
               maxWidth: 900,
               width: "100%",
               maxHeight: "92vh",
@@ -313,15 +389,15 @@ export default function PeriodicTable() {
                     key={m.id}
                     onClick={() => setActiveModel(m.id)}
                     className={`
-                      flex-1 py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-200
+                      flex-1 py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-200 cursor-pointer
                       ${activeModel === m.id
-                        ? "text-white shadow-sm"
-                        : "text-slate-400 hover:text-slate-200"}
+                        ? "shadow-sm"
+                        : "hover:bg-white/5"}
                     `}
-                    style={activeModel === m.id ? { background: c_sel?.glow + "33", color: c_sel?.glow } : {}}
+                    style={activeModel === m.id ? { background: c_sel?.glow + "33" } : {}}
                   >
-                    <div>{m.label}</div>
-                    <div className="text-[9px] opacity-60 font-normal">{m.year}</div>
+                    <div className="text-white">{m.label}</div>
+                    <div className={`text-[9px] font-normal ${activeModel === m.id ? "text-white/70" : "text-slate-400"}`}>{m.year}</div>
                   </button>
                 ))}
               </div>
@@ -354,7 +430,11 @@ export default function PeriodicTable() {
               {/* Close button */}
               <button
                 onClick={() => setSelected(null)}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-800 transition-all"
+                className={`absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  isDark
+                    ? "bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white"
+                    : "bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800"
+                }`}
               >
                 <X size={16} />
               </button>
@@ -364,12 +444,15 @@ export default function PeriodicTable() {
 
               {/* Element header */}
               <div className="flex items-end gap-4 mb-6 mt-1">
-                <span className={`text-7xl font-black leading-none tracking-tighter ${c_sel?.text}`}>
+                <span
+                  className="text-7xl font-black leading-none tracking-tighter"
+                  style={{ color: isDark ? c_sel?.glow : undefined }}
+                >
                   {selected.symbol}
                 </span>
                 <div>
-                  <div className="text-xl font-bold text-gray-900">{selected.element}</div>
-                  <div className="text-sm text-gray-500">Atomic Number: {selected.atomic_number}</div>
+                  <div className={`text-xl font-bold font-display ${isDark ? "text-slate-100" : "text-slate-900"}`}>{selected.element}</div>
+                  <div className="text-sm text-slate-400">Atomic Number: {selected.atomic_number}</div>
                   <div
                     className="text-xs mt-1.5 px-2.5 py-0.5 rounded-full inline-block font-semibold"
                     style={{ background: c_sel?.glow + "15", color: c_sel?.glow, border: `1px solid ${c_sel?.glow}40` }}
@@ -391,24 +474,30 @@ export default function PeriodicTable() {
                   ["Bonding Type", selected.bonding_type],
                   ["Electronegativity", selected.electronegativity || "—"],
                 ].map(([label, val]) => (
-                  <div key={label} className="rounded-lg bg-gray-50 border border-gray-200 p-3">
-                    <div className="text-[10px] text-gray-400 uppercase tracking-wider mb-0.5">{label}</div>
-                    <div className="text-sm font-semibold text-gray-800">{val}</div>
+                  <div key={label} className={`rounded-xl p-3 border ${
+                    isDark ? "bg-slate-950/70 border-slate-800 text-slate-200" : "bg-slate-50 border-slate-200 text-slate-800"
+                  }`}>
+                    <div className="text-[10px] text-slate-400 uppercase tracking-wider mb-0.5 font-bold">{label}</div>
+                    <div className={`text-sm font-semibold ${isDark ? "text-slate-100" : "text-slate-800"}`}>{val}</div>
                   </div>
                 ))}
               </div>
 
               {/* Electron config */}
-              <div className="mt-3 rounded-lg bg-gray-50 border border-gray-200 p-3">
-                <div className="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Electron Configuration</div>
-                <div className="text-sm font-mono text-gray-700 break-all">{selected.electron_configuration}</div>
+              <div className={`mt-3 rounded-xl p-3 border ${
+                isDark ? "bg-slate-950/70 border-slate-800" : "bg-slate-50 border-slate-200"
+              }`}>
+                <div className="text-[10px] text-slate-400 uppercase tracking-wider mb-1 font-bold">Electron Configuration</div>
+                <div className={`text-sm font-mono break-all ${isDark ? "text-slate-200" : "text-slate-700"}`}>{selected.electron_configuration}</div>
               </div>
 
               {/* Bohr shell visual summary */}
-              <div className="mt-3 rounded-lg bg-gray-50 border border-gray-200 p-3">
+              <div className={`mt-3 rounded-xl p-3 border ${
+                isDark ? "bg-slate-950/70 border-slate-800" : "bg-slate-50 border-slate-200"
+              }`}>
                 <div className="flex items-center gap-2 mb-2">
-                  <Atom size={13} className="text-gray-400" />
-                  <span className="text-[10px] text-gray-400 uppercase tracking-wider">Bohr Shells</span>
+                  <Atom size={13} className="text-slate-400" />
+                  <span className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Bohr Shells</span>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   {(() => {
@@ -422,7 +511,7 @@ export default function PeriodicTable() {
                     }
                     return shells.map((count, si) => (
                       <div key={si} className="flex flex-col items-center gap-1">
-                        <div className="text-[9px] text-gray-400">n={si + 1}</div>
+                        <div className="text-[9px] text-slate-400">n={si + 1}</div>
                         <div
                           className="rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold border-2"
                           style={{ borderColor: c_sel?.glow + "60", color: c_sel?.glow, background: c_sel?.glow + "12" }}

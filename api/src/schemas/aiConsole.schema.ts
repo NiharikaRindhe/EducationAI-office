@@ -15,5 +15,7 @@ export type UpdateAiSettingsInput = z.infer<typeof updateAiSettingsSchema>;
 export const usageQuerySchema = z.object({
   groupBy: z.enum(['day', 'month', 'school', 'tier']).default('day'),
   days: z.coerce.number().int().min(1).max(365).default(30),
+  tier: aiTierSchema.optional(),
+  feature: z.enum(['ai_tutor']).optional(),
 });
 export type UsageQuery = z.infer<typeof usageQuerySchema>;

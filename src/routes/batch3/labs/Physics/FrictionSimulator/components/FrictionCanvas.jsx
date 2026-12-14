@@ -5,7 +5,7 @@ import { CLR } from "../constants/frictionConstants";
  * Responsive canvas container. Observes its own size via ResizeObserver
  * and reports { w, h } upward via onResize.
  */
-export default function FrictionCanvas({ canvasRef, canvasSize, onResize }) {
+export default function FrictionCanvas({ canvasRef, canvasSize, onResize, showVectors = true }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -22,6 +22,8 @@ export default function FrictionCanvas({ canvasRef, canvasSize, onResize }) {
     return () => ro.disconnect();
   }, [onResize]);
 
+  const isLight = CLR.bg === "#ffffff" || CLR.bg === "#f8fafc";
+
   return (
     <div
       ref={containerRef}
@@ -34,6 +36,7 @@ export default function FrictionCanvas({ canvasRef, canvasSize, onResize }) {
         height={canvasSize.h}
         style={{ display: "block", width: "100%", height: "100%" }}
       />
+
     </div>
   );
 }

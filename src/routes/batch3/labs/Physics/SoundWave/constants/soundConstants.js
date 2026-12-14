@@ -7,10 +7,11 @@ export const DEFAULT_AMP       = 0.6;  // 0-1 normalised
 export const DEFAULT_PHASE_DEG = 0;    // degrees
 export const DEFAULT_TEMP_C    = 20;   // °C
 
-// ─── Particle grid ────────────────────────────────────────────────────────────
+// ─── Particle grid & Wave Resolution ──────────────────────────────────────────
 export const PARTICLE_COLS = 80;  // columns across tank width
 export const PARTICLE_ROWS = 12;  // rows of molecules
 export const MAX_DISP_PX   = 18;  // max pixel displacement of a particle
+export const GRAPH_POINTS  = 600; // High-resolution sampling for buttery-smooth wave curve
 
 // ─── Medium speed-of-sound presets ───────────────────────────────────────────
 // Base values at reference temperature. Actual v is computed via computeSpeedOfSound().
@@ -56,31 +57,51 @@ export const MISSION = {
   SONAR:      "sonar",      // echo rangefinder
 };
 
-// ─── Obsidian colour palette ──────────────────────────────────────────────────
+// ─── Slate colour palette (§3.2 of DESIGN.md) ──────────────────────────────────
 export const CLR = {
-  bg:       "#0d1117",
-  panel:    "#161b22",
-  border:   "#30363d",
-  text:     "#f0f6fc",
-  muted:    "#8b949e",
-  accent:   "#58a6ff",
+  bg:       "#020617", // slate-950
+  panel:    "#0f172a", // slate-900
+  border:   "#1e293b", // slate-800
+  text:     "#f8fafc", // slate-50
+  muted:    "#94a3b8", // slate-400
+  accent:   "#38bdf8", // sky-400
 
   // Wave / graph colours
-  wave:     "#00e5ff",   // neon cyan  — user wave trace
-  waveGlow: "rgba(0,229,255,0.18)",
-  noise:    "#ff5252",   // hostile noise wave (Mode 2)
-  target:   "#ffb300",   // neon amber — target silhouette (Mode 1)
-  sonar:    "#69ff47",   // sonar pulse / echo
+  wave:     "#22d3ee",   // cyan-400  — user wave trace
+  waveGlow: "rgba(34,211,238,0.18)",
+  noise:    "#f87171",   // red-400 hostile noise wave
+  target:   "#fbbf24",   // amber-400 target silhouette
+  sonar:    "#34d399",   // emerald-400 sonar pulse / echo
 
   // Particle medium
-  particle: "rgba(240,246,252,0.22)",
-  particleHi: "rgba(0,229,255,0.55)",  // compressed region highlight
+  particle: "rgba(248,250,252,0.22)",
+  particleHi: "rgba(34,211,238,0.55)",  // compressed region highlight
 
   // Speaker / piston
-  speaker:  "#21262d",
-  speakerEdge: "#30363d",
+  speaker:  "#1e293b",   // slate-800
+  speakerEdge: "#334155", // slate-700
 
   // Misc
-  grid:     "rgba(48,54,61,0.55)",
-  submarine: "#e3b341",
+  grid:     "rgba(51,65,85,0.45)",
+  submarine: "#fbbf24",
 };
+
+export function applySoundTheme(isDark) {
+  CLR.bg = isDark ? "#020617" : "#f8fafc";
+  CLR.panel = isDark ? "#0f172a" : "#f1f5f9";
+  CLR.border = isDark ? "#1e293b" : "#cbd5e1";
+  CLR.text = isDark ? "#f8fafc" : "#0f172a";
+  CLR.muted = isDark ? "#94a3b8" : "#475569";
+  CLR.accent = isDark ? "#38bdf8" : "#0284c7";
+  CLR.wave = isDark ? "#22d3ee" : "#0891b2";
+  CLR.waveGlow = isDark ? "rgba(34,211,238,0.18)" : "rgba(8,145,178,0.18)";
+  CLR.noise = isDark ? "#f87171" : "#dc2626";
+  CLR.target = isDark ? "#fbbf24" : "#d97706";
+  CLR.sonar = isDark ? "#34d399" : "#059669";
+  CLR.grid = isDark ? "rgba(51,65,85,0.45)" : "rgba(148,163,184,0.3)";
+  CLR.speaker = isDark ? "#1e293b" : "#e2e8f0";
+  CLR.speakerEdge = isDark ? "#334155" : "#64748b";
+  CLR.particle = isDark ? "rgba(248,250,252,0.22)" : "rgba(15,23,42,0.35)";
+  CLR.particleHi = isDark ? "rgba(34,211,238,0.55)" : "rgba(8,145,178,0.55)";
+  CLR.submarine = isDark ? "#fbbf24" : "#d97706";
+}

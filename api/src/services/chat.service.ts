@@ -2,6 +2,7 @@ import { supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
 import { chatCompletion, chatCompletionStream, StreamInterruptedError, embedText, aiConfigured } from '../lib/ai.js';
 import { withAiSlot } from '../lib/aiSlots.js';
+import type { AiUsageContext } from '../lib/aiUsage.js';
 import { requireWhitelistedSubject } from '../lib/classSubjects.js';
 import type { CreateChatSessionInput, RenameChatSessionInput } from '../schemas/chat.schema.js';
 
@@ -171,7 +172,11 @@ export async function sendMessage(
     .select('school_id')
     .eq('id', studentId)
     .maybeSingle();
-  const usageContext = { schoolId: studentProfile?.school_id ?? null, userId: studentId };
+  const usageContext: AiUsageContext = {
+    schoolId: studentProfile?.school_id ?? null,
+    userId: studentId,
+    feature: 'ai_tutor',
+  };
 
   return withAiSlot(
     {

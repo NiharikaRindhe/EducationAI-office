@@ -4,28 +4,26 @@ import { ChevronDown, ChevronUp, BarChart2, Activity, Zap, Flame, Info } from "l
 import { CLR } from "../constants/frictionConstants";
 
 // ─── Single metric card component ─────────────────────────────────────────────
-function MetricItem({ label, value, unit, accent, highlight, subtitle }) {
+function MetricItem({ label, value, unit, accent, subtitle }) {
   return (
     <div
-      className={`flex flex-col gap-0.5 rounded-lg p-2.5 border transition-all ${
-        highlight ? "ring-1 ring-cyan-500/40 bg-cyan-950/20" : ""
-      }`}
-      style={{ background: CLR.bg, borderColor: highlight ? "rgba(56,189,248,0.4)" : CLR.border }}
+      className="flex flex-col gap-0.5 rounded-lg p-2.5 border transition-all"
+      style={{ background: CLR.bg, borderColor: CLR.border }}
     >
       <div className="flex items-center justify-between">
         <span
-          className="text-[9px] uppercase tracking-widest font-bold leading-none"
+          className="text-xs font-medium leading-none"
           style={{ color: CLR.muted }}
         >
           {label}
         </span>
         {subtitle && (
-          <span className="text-[8px] font-mono text-cyan-400 font-semibold">{subtitle}</span>
+          <span className="text-[10px] font-mono font-semibold" style={{ color: CLR.muted }}>{subtitle}</span>
         )}
       </div>
       <span
         className="text-base font-mono font-bold tabular-nums leading-tight mt-1"
-        style={{ color: accent || CLR.text }}
+        style={{ color: CLR.text }}
       >
         {value}
         {unit && (
@@ -39,20 +37,20 @@ function MetricItem({ label, value, unit, accent, highlight, subtitle }) {
 }
 
 // ─── Compact metric item for collapsed view ──────────────────────────────────
-function CompactMetric({ label, value, unit, accent }) {
+function CompactMetric({ label, value, unit }) {
   return (
     <div
-      className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px]"
+      className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs"
       style={{ background: CLR.bg, borderColor: CLR.border }}
     >
-      <span className="text-[9px] uppercase tracking-wider font-semibold" style={{ color: CLR.muted }}>
+      <span className="text-xs font-medium" style={{ color: CLR.muted }}>
         {label}:
       </span>
-      <span className="font-mono font-bold tabular-nums" style={{ color: accent || CLR.text }}>
+      <span className="font-mono font-bold tabular-nums" style={{ color: CLR.text }}>
         {value}
       </span>
       {unit && (
-        <span className="text-[9px] ml-0.5" style={{ color: CLR.muted }}>
+        <span className="text-[11px] ml-0.5" style={{ color: CLR.muted }}>
           {unit}
         </span>
       )}
@@ -79,20 +77,25 @@ export default function TelemetryPanel({ telemetry, slipAngle, STATES }) {
     efficiency: telEfficiency, vTheory, vActual,
   } = telemetry;
 
+  const isDark = CLR.bg !== "#ffffff" && CLR.bg !== "#f8fafc";
+
   const isDone = state === STATES.DONE || state === "Finished";
   const isSliding = state === STATES.KINETIC;
   const isStatic = state === STATES.STATIC;
+  const isPaused = state === STATES.PAUSED;
 
   // ── State label + color ───────────────────────────────────────────────────
   const stateLabel =
     isSliding ? "Kinetic — Sliding"
     : isStatic ? "Static — At Rest"
+    : isPaused ? "Paused"
     : isDone   ? "Reached Bottom ✓"
     : "Idle";
 
   const stateColor =
     isSliding ? CLR.accent
     : isStatic ? CLR.friction
+    : isPaused ? CLR.friction
     : isDone   ? CLR.neon
     : CLR.muted;
 
@@ -101,47 +104,59 @@ export default function TelemetryPanel({ telemetry, slipAngle, STATES }) {
     ? telEfficiency
     : (workByGravity > 0 ? Math.min(100, Math.max(0, (kineticEnergy / workByGravity) * 100)) : 0);
 
-  const actualMaxSpeed = vActual !== undefined ? Math.max(maxSpeed, vActual) : maxSpeed;
-  const vIdeal = vTheory !== undefined ? vTheory : null;
+  const actualMaxSpeed = maxSpeed || speed || 0;
 
   return (
     <div
-      className="rounded-xl border p-3 transition-all flex flex-col gap-2.5 shadow-lg"
-      style={{ background: CLR.panel, borderColor: CLR.border }}
+      className="rounded-xl border p-3 shadow-xs transition-all flex flex-col gap-2 shrink-0"
+      style={{
+        background: CLR.panel,
+        borderColor: CLR.border,
+      }}
     >
-      {/* ── Header / Compact Bar ────────────────────────────────────────────── */}
+      {/* ── Top Bar: State summary + quick metrics ── */}
       <div className="flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap">
-        <div className="flex items-center gap-3 overflow-hidden flex-1 flex-wrap">
-          <div className="flex items-center gap-1.5 shrink-0 select-none">
-            <Activity size={15} style={{ color: CLR.accent }} />
-            <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: CLR.text }}>
-              Telemetry &amp; Dynamics
+        <div className="flex items-center gap-3 overflow-hidden flex-1">
+          {/* Status pill */}
+          <div className="flex items-center gap-2 shrink-0">
+            <span
+              className="w-2 h-2 rounded-full inline-block shrink-0"
+              style={{ background: stateColor }}
+            />
+            <span
+              className="font-display text-sm font-bold tracking-tight whitespace-nowrap"
+              style={{ color: CLR.text }}
+            >
+              {stateLabel}
             </span>
           </div>
 
-          {/* Collapsed state metrics */}
+          {/* Slip-angle indicator badge */}
+          <span
+            className="text-xs font-mono px-2 py-0.5 rounded-full border shrink-0 hidden sm:inline-block"
+            style={{
+              borderColor: CLR.border,
+              color: CLR.muted,
+              background: CLR.bg,
+            }}
+          >
+            θc = {slipAngle.toFixed(1)}°
+          </span>
+
+          {/* Compact metrics strip — visible when collapsed */}
           <AnimatePresence>
             {!isExpanded && (
               <motion.div
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -10 }}
-                className="flex flex-wrap items-center gap-1.5"
+                transition={{ duration: 0.15 }}
+                className="flex items-center gap-2 overflow-x-auto no-scrollbar"
               >
-                <CompactMetric
-                  label="Status"
-                  value={stateLabel}
-                  accent={stateColor}
-                />
-                <CompactMetric
-                  label={isDone ? "Final Speed" : "Speed"}
-                  value={(isDone ? actualMaxSpeed : speed).toFixed(2)}
-                  unit="m/s"
-                  accent={CLR.accent}
-                />
+                <CompactMetric label="Speed" value={speed.toFixed(2)} unit="m/s" accent={CLR.accent} />
                 <CompactMetric label="Accel" value={acceleration.toFixed(2)} unit="m/s²" accent={CLR.accent} />
-                <CompactMetric label="Net Force" value={fNet.toFixed(1)} unit="N" accent={fNet > 0.1 ? "#f47067" : CLR.muted} />
-                <CompactMetric label="Efficiency" value={`${efficiency.toFixed(0)}%`} accent={CLR.neon} />
+                <CompactMetric label="Net Force" value={fNet.toFixed(1)} unit="N" accent={fNet > 0.1 ? (isDark ? "#f47067" : "#dc2626") : CLR.muted} />
+                <CompactMetric label="Kinetic Energy" value={`${kineticEnergy.toFixed(1)}`} unit="J" accent={CLR.neon} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -150,7 +165,7 @@ export default function TelemetryPanel({ telemetry, slipAngle, STATES }) {
         {/* Toggle Button */}
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wide border transition-all shrink-0"
+          className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all shrink-0 cursor-pointer"
           style={{
             borderColor: CLR.border,
             color: CLR.text,
@@ -183,12 +198,12 @@ export default function TelemetryPanel({ telemetry, slipAngle, STATES }) {
             <div className="pt-3 border-t grid grid-cols-1 md:grid-cols-3 gap-3 mt-1" style={{ borderColor: CLR.border }}>
               
               {/* ── CARD 1: Motion & Kinematics ── */}
-              <div className="flex flex-col gap-2 rounded-xl p-3 border" style={{ background: "rgba(13,17,23,0.5)", borderColor: CLR.border }}>
+              <div className="flex flex-col gap-2 rounded-xl p-3 border" style={{ background: CLR.bg, borderColor: CLR.border }}>
                 <div className="flex items-center justify-between border-b pb-1.5" style={{ borderColor: CLR.border }}>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
-                    <Activity size={13} /> Motion &amp; Kinematics
+                  <span className={`text-sm font-bold flex items-center gap-1.5 ${isDark ? "text-cyan-400" : "text-cyan-700"}`}>
+                    <Activity size={14} /> Motion &amp; Kinematics
                   </span>
-                  <span className="text-[9px] font-semibold px-2 py-0.5 rounded-full border" style={{ color: stateColor, borderColor: stateColor + "44", background: stateColor + "14" }}>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full border" style={{ color: stateColor, borderColor: stateColor + "44", background: stateColor + "14" }}>
                     {stateLabel}
                   </span>
                 </div>
@@ -204,11 +219,10 @@ export default function TelemetryPanel({ telemetry, slipAngle, STATES }) {
                   {/* Dynamic Speed Field: Highlights Final Speed when finished */}
                   {isDone ? (
                     <MetricItem
-                      label="FINAL SPEED (v_max)"
+                      label="Final Speed (v_max)"
                       value={actualMaxSpeed.toFixed(2)}
                       unit="m/s"
                       accent={CLR.neon}
-                      highlight
                       subtitle="Terminal"
                     />
                   ) : (
@@ -238,40 +252,36 @@ export default function TelemetryPanel({ telemetry, slipAngle, STATES }) {
               </div>
 
               {/* ── CARD 2: Force Dynamics ── */}
-              <div className="flex flex-col gap-2 rounded-xl p-3 border" style={{ background: "rgba(13,17,23,0.5)", borderColor: CLR.border }}>
+              <div className="flex flex-col gap-2 rounded-xl p-3 border" style={{ background: CLR.bg, borderColor: CLR.border }}>
                 <div className="flex items-center justify-between border-b pb-1.5" style={{ borderColor: CLR.border }}>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                    <Zap size={13} /> Force Dynamics
+                  <span className={`text-sm font-bold flex items-center gap-1.5 ${isDark ? "text-amber-400" : "text-amber-700"}`}>
+                    <Zap size={14} /> Force Dynamics
                   </span>
-                  <button
+                  {/* <button
                     onClick={() => setShowStaticForces(!showStaticForces)}
-                    className="text-[9px] font-medium text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1"
+                    className={`text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer ${isDark ? "text-slate-400 hover:text-slate-200" : "text-slate-600 hover:text-slate-900"}`}
                   >
-                    <Info size={10} /> {showStaticForces ? "Hide mg & N" : "Show mg & N"}
-                  </button>
+                    <Info size={11} /> {showStaticForces ? "Hide mg & N" : "Show mg & N"}
+                  </button> */}
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 mt-1">
                   <MetricItem
-                    label="NET FORCE (F_net)"
+                    label="Net Force (F_net)"
                     value={fNet.toFixed(1)}
                     unit="N"
-                    accent={fNet > 0.1 ? "#f47067" : CLR.muted}
-                    highlight={fNet > 0.1}
+                    accent={fNet > 0.1 ? (isDark ? "#f47067" : "#dc2626") : CLR.muted}
                     subtitle="Driver"
                   />
 
                   <MetricItem
-                    label="FRICTION (f_k)"
+                    label="Friction (f_k)"
                     value={fFriction.toFixed(1)}
                     unit="N"
-                    accent="#e3b341"
+                    accent={CLR.friction}
                     subtitle={isSliding ? "Kinetic" : "Static Bal."}
                   />
-
-                  {/* Optional static intermediate forces (mg & N) */}
-                  {showStaticForces && (
-                    <>
+                    
                       <MetricItem
                         label="Weight (mg)"
                         value={fGravity.toFixed(1)}
@@ -284,24 +294,17 @@ export default function TelemetryPanel({ telemetry, slipAngle, STATES }) {
                         unit="N"
                         accent={CLR.muted}
                       />
-                    </>
-                  )}
                 </div>
-                {!showStaticForces && (
-                  <p className="text-[9px] text-slate-400 mt-1 italic">
-                    💡 Gravity (mg) and Normal (N) vectors live-rendered on canvas.
-                  </p>
-                )}
               </div>
 
-              {/* ── CARD 3: Energy & Analysis ── */}
-              <div className="flex flex-col gap-2 rounded-xl p-3 border" style={{ background: "rgba(13,17,23,0.5)", borderColor: CLR.border }}>
+              {/* ── CARD 3: Work & Energy (Class 9 NCERT) ── */}
+              <div className="flex flex-col gap-2 rounded-xl p-3 border" style={{ background: CLR.bg, borderColor: CLR.border }}>
                 <div className="flex items-center justify-between border-b pb-1.5" style={{ borderColor: CLR.border }}>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                    <Flame size={13} /> Energy &amp; Efficiency
+                  <span className={`text-sm font-bold flex items-center gap-1.5 ${isDark ? "text-emerald-400" : "text-emerald-700"}`}>
+                    <Flame size={14} /> Work &amp; Energy
                   </span>
-                  <span className="text-[9px] font-mono font-bold text-emerald-400">
-                    {efficiency.toFixed(1)}% Eff
+                  <span className={`text-[11px] font-mono font-bold ${isDark ? "text-emerald-400" : "text-emerald-700"}`}>
+                    W = F × d
                   </span>
                 </div>
 
@@ -311,28 +314,31 @@ export default function TelemetryPanel({ telemetry, slipAngle, STATES }) {
                     value={kineticEnergy.toFixed(2)}
                     unit="J"
                     accent={CLR.accent}
+                    subtitle="½ mv²"
                   />
 
                   <MetricItem
-                    label="Friction Heat (Q_f)"
+                    label="Work by Gravity (W_g)"
+                    value={workByGravity.toFixed(2)}
+                    unit="J"
+                    accent={CLR.accent}
+                    subtitle="mgh"
+                  />
+
+                  <MetricItem
+                    label="Work vs Friction (W_f)"
                     value={workByFriction.toFixed(2)}
                     unit="J"
-                    accent="#e3b341"
+                    accent={CLR.friction}
+                    subtitle="Heat loss"
                   />
 
                   <MetricItem
-                    label="Ideal Speed (Frictionless)"
-                    value={vIdeal !== null && vIdeal !== undefined ? vIdeal.toFixed(2) : "—"}
-                    unit="m/s"
-                    accent={CLR.muted}
-                    subtitle="Theory"
-                  />
-
-                  <MetricItem
-                    label="EFFICIENCY (%)"
-                    value={`${efficiency.toFixed(1)}%`}
-                    accent={efficiency > 75 ? CLR.neon : efficiency > 40 ? "#e3b341" : "#f47067"}
-                    highlight
+                    label="Net Work Done (W_net)"
+                    value={(workByGravity - workByFriction).toFixed(2)}
+                    unit="J"
+                    accent={CLR.neon}
+                    subtitle="ΔE_k"
                   />
                 </div>
               </div>

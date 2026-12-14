@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
 import { currentAcademicYearForSchool } from '../lib/schoolAcademicYear.js';
+import { resetStudentCredential, type StudentCredential } from './schoolAdmin.service.js';
 
 // ─────────────────────────────────────────────────────────────
 //  TEACHING SCOPE
@@ -322,4 +323,150 @@ export async function getMySections(teacherId: string, schoolId: string) {
   }
 
   return { sections: scope.sections, legacyFallback: scope.legacyFallback, subjectsByClass };
+}
+
+
+// ─────────────────────────────────────────────────────────────
+//  CLASS-TEACHER CREDENTIAL RESET
+//
+//  A forgotten password is a classroom event, not an administrative one: the
+//  child is standing in front of their class teacher, and sending them to the
+//  school office is the friction this removes. Deliberately narrower than the
+//  school admin's equivalent:
+//
+//    - only the section's DESIGNATED class teacher (class_sections
+//      .class_teacher_id), not everyone who teaches there. A maths teacher
+//      across five sections should not hold credentials for all of them.
+//    - one student per call. Bulk reset stays with the school admin: mis-firing
+//      it locks out a whole section and leaves 40 new passwords to hand out.
+//    - no read path. Passwords and PINs are stored only as bcrypt hashes, so
+//      "show me their password" is impossible by construction, and would be
+//      wrong anyway — a teacher who can read a pupil's password can sign in as
+//      them, and nothing afterwards could tell the two apart.
+// ─────────────────────────────────────────────────────────────
+
+/** The student's section, proven to be one this teacher is class teacher OF. */
+async function assertClassTeacherOfStudent(
+  teacherId: string,
+  schoolId: string,
+  studentId: string,
+): Promise<{ classNum: number; section: string; fullName: string }> {
+  const { data: student, error } = await supabaseAdmin
+    .from('user_profiles')
+    .select('id, full_name, student_profiles!inner(class_num, section)')
+    .eq('id', studentId)
+    .eq('school_id', schoolId) // never trust a section label alone: "7A" repeats across schools
+    .eq('role', 'student')
+    .maybeSingle();
+  if (error || !student) throw new ApiError('NOT_FOUND', 'Student not found in your school');
+
+  const sp = Array.isArray(student.student_profiles) ? student.student_profiles[0] : student.student_profiles;
+  if (!sp) throw new ApiError('NOT_FOUND', 'Student profile missing');
+
+  const year = await currentAcademicYearForSchool(schoolId);
+  const { data: section } = await supabaseAdmin
+    .from('class_sections')
+    .select('id')
+    .eq('school_id', schoolId)
+    .eq('class_num', sp.class_num)
+    .eq('section_label', sp.section)
+    .eq('academic_year', year)
+    .eq('class_teacher_id', teacherId)
+    .limit(1);
+
+  if (!section || section.length === 0) {
+    throw new ApiError(
+      'FORBIDDEN',
+      `You are not the class teacher for Class ${sp.class_num}-${sp.section}. Ask the school admin to reset this login.`,
+    );
+  }
+
+  return { classNum: sp.class_num, section: sp.section, fullName: student.full_name as string };
+}
+
+/**
+ * Issue a new password (Classes 5-10) or PIN (Classes 1-4) for one student.
+ *
+ * Delegates to the school admin's resetStudentCredential so the reset, the
+ * session revocation and the audit entry are literally the same code — with
+ * the teacher as actorId, so the log answers "who reset this child's login".
+ * The new secret is returned once and never stored in readable form.
+ */
+export async function resetStudentCredentialAsClassTeacher(
+  teacherId: string,
+  schoolId: string,
+  studentId: string,
+): Promise<StudentCredential> {
+  await assertClassTeacherOfStudent(teacherId, schoolId, studentId);
+  return resetStudentCredential(schoolId, studentId, teacherId);
+}
+
+/**
+ * Login and reset history for one of the class teacher's students.
+ *
+ * Answers the three questions a teacher actually asks: has this child ever
+ * signed in, when were they last here, and how often has their login been
+ * reset (a child needing it weekly is a different problem from a one-off).
+ * Counts only — never the credentials themselves.
+ */
+export async function getStudentAccessLog(teacherId: string, schoolId: string, studentId: string) {
+  const who = await assertClassTeacherOfStudent(teacherId, schoolId, studentId);
+
+  const { data: profile } = await supabaseAdmin
+    .from('user_profiles')
+    .select('is_active, has_logged_in_ever, first_login_at, last_seen_at, using_issued_password')
+    .eq('id', studentId)
+    .maybeSingle();
+
+  const { count: loginCount } = await supabaseAdmin
+    .from('login_events')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', studentId);
+
+  const { data: recentLogins } = await supabaseAdmin
+    .from('login_events')
+    .select('created_at, method')
+    .eq('user_id', studentId)
+    .order('created_at', { ascending: false })
+    .limit(5);
+
+  // Reset history is read from the audit log rather than a counter column, so
+  // it cannot drift from what actually happened.
+  const { data: resets } = await supabaseAdmin
+    .from('audit_logs')
+    .select('created_at, actor_id, metadata')
+    .eq('entity', 'student')
+    .eq('entity_id', studentId)
+    .eq('action', 'credential.reset')
+    .order('created_at', { ascending: false });
+
+  const actorIds = [...new Set((resets ?? []).map((r) => r.actor_id as string).filter(Boolean))];
+  const names = new Map<string, string>();
+  if (actorIds.length > 0) {
+    const { data: actors } = await supabaseAdmin
+      .from('user_profiles')
+      .select('id, full_name')
+      .in('id', actorIds);
+    for (const a of actors ?? []) names.set(a.id as string, a.full_name as string);
+  }
+
+  return {
+    student: { id: studentId, fullName: who.fullName, classNum: who.classNum, section: who.section },
+    isActive: profile?.is_active ?? false,
+    hasLoggedInEver: profile?.has_logged_in_ever ?? false,
+    /* Still signing in with the password from the class sheet. Nothing forces
+       a change, so this is how a class teacher spots the accounts a glimpsed
+       sheet still opens. */
+    usingIssuedPassword: profile?.using_issued_password ?? false,
+    firstLoginAt: profile?.first_login_at ?? null,
+    lastSeenAt: profile?.last_seen_at ?? null,
+    loginCount: loginCount ?? 0,
+    recentLogins: (recentLogins ?? []).map((l) => ({ at: l.created_at, method: l.method })),
+    resetCount: (resets ?? []).length,
+    resets: (resets ?? []).slice(0, 10).map((r) => ({
+      at: r.created_at,
+      by: names.get(r.actor_id as string) ?? 'Unknown',
+      method: (r.metadata as { method?: string } | null)?.method ?? null,
+    })),
+  };
 }

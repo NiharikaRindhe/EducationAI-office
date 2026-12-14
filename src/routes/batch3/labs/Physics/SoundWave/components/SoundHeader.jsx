@@ -8,31 +8,31 @@ export default function SoundHeader({ onBack, running }) {
       initial={{ opacity: 0, y: -14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className="shrink-0 flex items-center justify-between px-5 py-3 border-b"
+      className="shrink-0 flex items-center justify-between px-4 py-2.5 border-b shadow-2xs"
       style={{ background: CLR.panel, borderColor: CLR.border }}
     >
       <div className="flex items-center gap-3">
         <motion.button
-          whileHover={{ x: -2 }} whileTap={{ scale: 0.92 }}
+          whileHover={{ x: -2 }} whileTap={{ scale: 0.95 }}
           onClick={onBack}
-          className="flex items-center gap-1.5 text-sm font-medium"
-          style={{ color: CLR.muted }}
+          className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold border cursor-pointer transition-colors"
+          style={{ color: CLR.muted, background: "rgba(148,163,184,0.08)", borderColor: CLR.border }}
         >
-          <ArrowLeft size={15} /> Back
+          <ArrowLeft size={14} /> Back
         </motion.button>
         <div className="w-px h-5" style={{ background: CLR.border }} />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center"
-            style={{ background: "rgba(0,229,255,0.1)" }}
+            className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border"
+            style={{ background: "rgba(34,211,238,0.12)", borderColor: "rgba(34,211,238,0.3)" }}
           >
             <Waves size={16} style={{ color: CLR.wave }} />
           </div>
           <div>
-            <p className="text-sm font-bold leading-none" style={{ color: CLR.text }}>
+            <p className="font-display text-sm font-bold tracking-tight leading-none" style={{ color: CLR.text }}>
               Sound Wave Tank
             </p>
-            <p className="text-[10px] mt-0.5" style={{ color: CLR.muted }}>
+            <p className="text-[11px] font-semibold mt-0.5" style={{ color: CLR.muted }}>
               Interactive Wave Mechanics
             </p>
           </div>

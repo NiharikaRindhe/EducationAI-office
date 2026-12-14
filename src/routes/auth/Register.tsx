@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Building2, KeyRound, Users } from 'lucide-react';
+import { ArrowLeft, Building2, KeyRound, Users } from 'lucide-react';
 
 /**
  * EduAI is a B2B school platform — there is no self-serve signup.
@@ -63,7 +63,7 @@ export const Register: React.FC = () => {
             href="mailto:contact@getmysolution.com"
             className="shrink-0 bg-white text-indigo-600 font-bold text-xs px-5 py-3 rounded-xl flex items-center gap-2 hover:bg-indigo-50 transition-colors"
           >
-            Contact us <ArrowRight size={14} />
+            Contact us
           </a>
         </div>
 

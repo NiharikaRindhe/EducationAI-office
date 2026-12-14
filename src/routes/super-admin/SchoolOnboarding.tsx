@@ -2,9 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Loader2, AlertCircle, ArrowLeft, ArrowRight, Building2, MapPin, Phone,
-  UserPlus, Copy, Check, ShieldCheck, Mail, Printer,
+  UserPlus, Copy, Check, ShieldCheck, Mail, Printer, Plus,
 } from 'lucide-react';
 import { api, ApiClientError } from '../../lib/api';
+import { SUPPORTED_BOARDS, DEFAULT_BOARD } from './boards';
 
 /**
  * Full-page school onboarding.
@@ -36,7 +37,7 @@ const STEPS: { id: StepId; label: string }[] = [
  */
 
 const EMPTY_FORM = {
-  name: '', code: '', board: 'CBSE',
+  name: '', code: '', board: DEFAULT_BOARD as string,
   address: '', city: '', state: '', pincode: '',
   contactName: '', contactEmail: '', contactPhone: '',
   createAdmin: true, adminFullName: '', adminEmail: '',
@@ -168,7 +169,24 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
   if (created) {
     const cred = created.adminCredential;
     return (
-      <div className="flex flex-col gap-6 max-w-[760px]">
+      <div className="flex flex-col gap-5 w-full max-w-[760px] mx-auto">
+        {/* Where to go next sits above the card, so the card itself stays one
+            uninterrupted handoff: read the password, copy it, open the school. */}
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            to="/super-admin/schools"
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            <ArrowLeft size={13} /> All schools
+          </Link>
+          <button
+            onClick={() => { setCreated(null); setForm(EMPTY_FORM); setStepIdx(0); }}
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-600 bg-white border border-slate-200 px-3.5 py-2 rounded-lg hover:border-slate-400 transition-colors cursor-pointer"
+          >
+            <Plus size={13} /> Onboard another school
+          </button>
+        </div>
+
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
           <div className="bg-emerald-50 border-b border-emerald-100 px-6 py-5 flex items-start gap-3">
             <div className="w-9 h-9 shrink-0 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
@@ -231,27 +249,18 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
               No administrator account was created. Add one from the school&apos;s page when ready.
             </div>
           )}
-        </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate(`/super-admin/schools/${created.id}`)}
-            className="inline-flex items-center gap-2 text-[13px] font-semibold text-white bg-indigo-600 px-4 py-2.5 rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer"
-          >
-            Open school <ArrowRight size={14} />
-          </button>
-          <button
-            onClick={() => { setCreated(null); setForm(EMPTY_FORM); setStepIdx(0); }}
-            className="text-[13px] font-semibold text-slate-600 border border-slate-200 px-4 py-2.5 rounded-lg hover:border-slate-400 transition-colors cursor-pointer"
-          >
-            Onboard another school
-          </button>
-          <Link
-            to="/super-admin/schools"
-            className="text-[13px] font-semibold text-slate-500 px-4 py-2.5 rounded-lg hover:bg-slate-50 transition-colors"
-          >
-            All schools
-          </Link>
+          <div className="border-t border-slate-100 bg-slate-50/60 px-6 py-4 flex items-center justify-between gap-4">
+            <p className="text-[12px] text-slate-500">
+              Classes, staff and features are set up from the school&apos;s own page.
+            </p>
+            <button
+              onClick={() => navigate(`/super-admin/schools/${created.id}`)}
+              className="inline-flex items-center gap-2 text-[13px] font-semibold text-white bg-emerald-600 px-4 py-2.5 rounded-lg hover:bg-emerald-700 transition-colors cursor-pointer shrink-0"
+            >
+              Open school <ArrowRight size={14} />
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -259,7 +268,7 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
 
   // ─── Wizard ────────────────────────────────────────────────
   return (
-    <div className="flex flex-col gap-6 max-w-[860px]">
+    <div className="flex flex-col gap-6 w-full max-w-[860px] mx-auto">
       <div>
         <Link
           to="/super-admin/schools"
@@ -336,8 +345,11 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
                 <div>
                   <label className={labelCls}>Board</label>
                   <select value={form.board} onChange={set('board')} className={inputCls}>
-                    {['CBSE', 'ICSE', 'State', 'IB'].map((b) => <option key={b} value={b}>{b}</option>)}
+                    {SUPPORTED_BOARDS.map((b) => <option key={b} value={b}>{b}</option>)}
                   </select>
+                  <p className="text-[11px] text-slate-400 mt-1.5">
+                    EduAI ships CBSE content today, so CBSE is the only board on offer.
+                  </p>
                 </div>
               </div>
             </fieldset>

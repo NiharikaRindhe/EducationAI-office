@@ -28,6 +28,9 @@ export interface StudentDirectoryRow {
   streak: number;
   longest_streak: number;
   graduated: boolean;
+  /** School login ID (DEMO2024-S0001) — what the student types at sign-in.
+   *  Null only for a pre-191 account the backfill never reached. */
+  login_id: string | null;
 }
 
 export interface DirectoryPage {

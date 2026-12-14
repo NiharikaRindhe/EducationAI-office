@@ -7,10 +7,18 @@ import { z } from 'zod';
 // from a genuinely wrong password. Trimming is safe here: emails never contain
 // surrounding whitespace, and every password this system issues comes from
 // `generatePassword()`, which emits alphanumerics only.
-export const loginSchema = z.object({
-  email: z.string().trim().email(),
-  password: z.string().trim().min(1),
-});
+/* What people type to sign in: a school login ID (DEMO2024-S0007) or, for
+   school admins and accounts still on their old ID, an email.
+   auth.service.ts resolveAuthEmail turns either into the Supabase Auth
+   identity. `email` is the original field name and is still accepted, so
+   existing callers (api/tests/helpers.ts) keep working unchanged. */
+export const loginSchema = z
+  .object({
+    loginId: z.string().trim().min(1).max(320).optional(),
+    email: z.string().trim().min(1).max(320).optional(),
+    password: z.string().trim().min(1),
+  })
+  .refine((v) => Boolean(v.loginId || v.email), { message: 'Enter your login ID', path: ['loginId'] });
 
 export const pinRosterQuerySchema = z.object({
   schoolCode: z.string().min(3),

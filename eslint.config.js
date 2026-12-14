@@ -8,13 +8,14 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   globalIgnores([
     'dist',
-    // Upstream source repo the Class 9-10 labs were ported from. Kept in the
-    // tree as the reference copy; it is third-party code held to its own
-    // conventions, so linting it here is noise.
+    // Upstream source repos the Class 9-10 labs were ported from. Kept in the
+    // tree as the reference copy; third-party code held to its own conventions,
+    // so linting it here is noise.
+    'Virtual-LAB-master',
     'EducationAI-Games-master',
-    // The ported labs themselves are vendored verbatim (84/88 files are
-    // byte-identical to upstream) so they stay diffable against the source.
-    // They are excluded for the same reason, not because they are exempt.
+    // The ported labs themselves are vendored near-verbatim (only the host
+    // adaptations listed in App.tsx differ) so they stay diffable against the
+    // source. Excluded for the same reason, not because they are exempt.
     'src/routes/batch3/labs/**/*.jsx',
     'src/routes/batch3/labs/**/*.js',
   ]),

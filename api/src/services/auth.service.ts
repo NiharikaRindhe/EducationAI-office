@@ -7,6 +7,7 @@ import { revokeUserSessions, revokeOtherUserSessions } from '../lib/sessions.js'
 import { writeAuditLog } from './auditLog.service.js';
 import type { LoginInput, PinLoginInput, PinRosterQuery } from '../schemas/auth.schema.js';
 import type { AuthUser, Role } from '../types/index.js';
+import { internalAuthEmail, normaliseLoginId } from '../lib/loginIds.js';
 
 /** Fire-and-forget — powers the School/Super Admin "active logins" panels.
  *  Never allowed to fail a login just because the log write hiccuped. */
@@ -36,6 +37,11 @@ export interface LoginResult {
   schoolId: string | null;
   fullName: string;
   redirectPath: string;
+  /** True while the account still uses a password issued by an admin or class
+   *  teacher, rather than one the user chose. Reported so the UI *may* offer a
+   *  gentle "set your own password" nudge; nothing blocks on it. PIN login
+   *  (Classes 1-4) never sets it. */
+  usingIssuedPassword?: boolean;
 }
 
 /** Where each role lands after a successful login. Students route by batch, derived from class_num. */
@@ -85,7 +91,8 @@ function isCredentialRejection(error: { status?: number; code?: string; message?
   return false;
 }
 
-export async function login({ email, password }: LoginInput): Promise<LoginResult> {
+export async function login({ loginId, email: rawEmail, password }: LoginInput): Promise<LoginResult> {
+  const email = await resolveAuthEmail(loginId ?? rawEmail ?? '');
   const { data: authData, error: authError } = await supabaseAnon.auth.signInWithPassword({ email, password });
   if (authError || !authData.session || !authData.user) {
     // Only a genuine credential rejection may be reported as one.
@@ -97,7 +104,7 @@ export async function login({ email, password }: LoginInput): Promise<LoginResul
     // real fault goes unreported. Observed exactly that during a local
     // Postgres outage.
     if (isCredentialRejection(authError)) {
-      throw new ApiError('UNAUTHORIZED', 'Invalid email or password');
+      throw new ApiError('UNAUTHORIZED', 'Invalid login ID or password');
     }
     throw new ApiError(
       'SERVICE_UNAVAILABLE',
@@ -108,7 +115,7 @@ export async function login({ email, password }: LoginInput): Promise<LoginResul
 
   const { data: profile, error: profileError } = await supabaseAdmin
     .from('user_profiles')
-    .select('role, school_id, full_name, is_active, has_logged_in_ever, student_profiles(batch_id), schools(is_active)')
+    .select('role, school_id, full_name, is_active, has_logged_in_ever, using_issued_password, student_profiles(batch_id), schools(is_active)')
     .eq('id', authData.user.id)
     .single();
 
@@ -154,6 +161,10 @@ export async function login({ email, password }: LoginInput): Promise<LoginResul
     schoolId: profile.school_id as string | null,
     fullName: profile.full_name as string,
     redirectPath: redirectPathFor(profile.role as Role, batchId),
+    /* Purely informational — students are never forced to change. The client
+       may show a dismissible "set your own password" prompt; it must not gate
+       navigation on this. */
+    usingIssuedPassword: profile.using_issued_password === true,
   };
 }
 
@@ -316,6 +327,14 @@ export async function changeOwnPassword(
   const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(user.id, { password: newPassword });
   if (updateError) throw new ApiError('INTERNAL_ERROR', 'Failed to update password', updateError.message);
 
+  /* The password is now one only this user knows, so the "still using an
+     issued password" flag no longer applies. Cleared here rather than in the
+     controller so every path that changes a password clears it. */
+  await supabaseAdmin
+    .from('user_profiles')
+    .update({ using_issued_password: false })
+    .eq('id', user.id);
+
   await revokeUserSessions(user.id, 'password_self_changed', { actorId: user.id, schoolId: user.schoolId });
   await writeAuditLog({
     schoolId: user.schoolId,
@@ -324,4 +343,32 @@ export async function changeOwnPassword(
     entity: 'user_profile',
     entityId: user.id,
   });
+}
+
+/**
+ * Turn what someone typed at sign-in into the Supabase Auth email.
+ *
+ * Anything containing "@" is an email and passes through untouched: school
+ * admins, and anyone still using the email-style ID they were issued before
+ * school login IDs existed. Anything else is looked up as a login ID.
+ *
+ * An unknown login ID resolves to an address that matches no account, so
+ * sign-in fails with the same "invalid login ID or password" as a wrong
+ * password. From outside the two cannot be told apart, which keeps this
+ * endpoint from confirming which login IDs exist.
+ */
+async function resolveAuthEmail(identifier: string): Promise<string> {
+  const value = identifier.trim();
+  if (value.includes('@')) return value;
+
+  const loginId = normaliseLoginId(value);
+  const { data: profile } = await supabaseAdmin
+    .from('user_profiles')
+    .select('id')
+    .eq('login_id', loginId)
+    .maybeSingle();
+  if (!profile) return internalAuthEmail(loginId);
+
+  const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(profile.id as string);
+  return authUser?.user?.email ?? internalAuthEmail(loginId);
 }

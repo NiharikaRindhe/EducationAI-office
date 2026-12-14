@@ -30,8 +30,10 @@ function usageContextOf(req: Request) {
   return { schoolId: req.user!.schoolId, userId: req.user!.id };
 }
 
+/** The reader behind this request. Carries role because simAccess resolves
+ *  a student to their own class and a teacher to the classes they teach. */
 function studentOf(req: Request) {
-  return { id: req.user!.id, schoolId: req.user!.schoolId };
+  return { id: req.user!.id, schoolId: req.user!.schoolId, role: req.user!.role };
 }
 
 /** 400s on a present-but-malformed image; a genuinely absent image is fine. */

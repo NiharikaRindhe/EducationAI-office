@@ -9,13 +9,31 @@ import {
 
 function toRad(deg) { return (deg * Math.PI) / 180; }
 
+function calcVacuumRange(v0, angleDeg, h0, g) {
+  if (g <= 0) return 0;
+  const rad = (angleDeg * Math.PI) / 180;
+  const vx0 = v0 * Math.cos(rad);
+  const vy0 = v0 * Math.sin(rad);
+  const disc = vy0 * vy0 + 2 * g * h0;
+  if (disc < 0) return 0;
+  const tVac = (vy0 + Math.sqrt(disc)) / g;
+  return Math.max(0, vx0 * tVac);
+}
+
+function calcVacuumFlightTime(v0, angleDeg, h0, g) {
+  if (g <= 0) return 0;
+  const rad = (angleDeg * Math.PI) / 180;
+  const vy0 = v0 * Math.sin(rad);
+  const disc = vy0 * vy0 + 2 * g * h0;
+  if (disc < 0) return 0;
+  return Math.max(0, (vy0 + Math.sqrt(disc)) / g);
+}
+
 /**
  * useSimulation
  *
- * Owns all simulation refs, the RAF loop, and the telemetry polling interval.
- * Returns refs needed by CanvasViewport and handlers needed by ActionBar/parent.
- *
- * @param {object} params - live control values from parent state
+ * Owns all simulation refs, the RAF loop, and high-precision telemetry state updates.
+ * Computes live kinematics, vector dynamics, energy dissipation, and vacuum efficiency.
  */
 export function useSimulation({
   canvasRef,
@@ -32,7 +50,7 @@ export function useSimulation({
   showGrid,
   showVectors,
 }) {
-  // ── Simulation refs (mutated inside RAF — never trigger re-renders) ─────────
+  // ── Simulation refs ──
   const rafRef         = useRef(null);
   const idleRafRef     = useRef(null);
   const idleLoopRef    = useRef(null);
@@ -45,14 +63,10 @@ export function useSimulation({
   const windParticles  = useRef([]);
   const timeRef        = useRef(0);
 
-  // World-bounds: the furthest extents the trajectory has reached this flight.
-  // Used to compute the dynamic scale each frame.
   const worldBoundsRef = useRef({ maxX: 0, maxY: 0 });
-
-  // Current display scale (pixels/metre). Smoothly lerped toward target.
   const displayScaleRef = useRef(DEFAULT_SCALE);
 
-  // ── Mirror mutable control values into refs so RAF reads latest without stale closure ──
+  // ── Control refs ──
   const gravRef   = useRef(gravity);
   const airRef    = useRef(airResist);
   const dragRef   = useRef(dragCoeff);
@@ -69,18 +83,125 @@ export function useSimulation({
   useEffect(() => { vecRef.current   = showVectors;}, [showVectors]);
   useEffect(() => { sizeRef.current  = canvasSize; }, [canvasSize]);
 
-  // ── React UI state (updated ~10 fps via interval, not inside RAF) ───────────
+  // ── React UI state ──
   const [isRunning,  setIsRunning]  = useState(false);
   const [isPaused,   setIsPaused]   = useState(false);
   const [trailCount, setTrailCount] = useState(0);
-  const [telemetry,  setTelemetry]  = useState({
-    x: 0, y: 0, speed: 0, maxHeight: 0, range: null, time: 0, status: "idle",
-  });
 
-  // ── Canvas origin helper ────────────────────────────────────────────────────
-  // Origin is always bottom-left: x=40, y=canvasH-40 — computed inline in drawFrame.
+  // ── Helper to compute a high-precision telemetry snapshot ──
+  const computeTelemetry = useCallback(() => {
+    const s = simRef.current;
+    const g = gravRef.current;
+    const isAir = airRef.current;
+    const v0 = velocity;
+    const angleDeg = angle;
+    const h0 = height;
+    const m = mass;
 
-  // ── Full-frame draw (called from RAF and on idle redraws) ───────────────────
+    const rad = toRad(angleDeg);
+    const vx0 = v0 * Math.cos(rad);
+    const vy0 = v0 * Math.sin(rad);
+
+    const rVac = calcVacuumRange(v0, angleDeg, h0, g);
+    const tFlightVac = calcVacuumFlightTime(v0, angleDeg, h0, g);
+    const tApexTheo = g > 0 ? Math.max(0, vy0 / g) : 0;
+    const hMaxTheo = h0 + (vy0 * vy0) / (2 * (g || 9.81));
+
+    const eInitial = 0.5 * m * v0 * v0 + m * g * h0;
+
+    const isIdle = !s.running && !s.paused && !impactRef.current;
+    const isLanded = impactRef.current !== null || (!s.running && !s.paused && timeRef.current > 0);
+
+    let curX = s.x;
+    let curY = s.y;
+    let curVx = s.vx;
+    let curVy = s.vy;
+    let curTime = timeRef.current;
+
+    if (isIdle) {
+      curX = 0;
+      curY = h0;
+      curVx = vx0;
+      curVy = vy0;
+      curTime = 0;
+    }
+
+    const speed = Math.sqrt(curVx * curVx + curVy * curVy);
+
+    // High precision potential & kinetic energy calculations from raw state vectors
+    let ep = m * g * Math.max(0, curY);
+    let ek = 0.5 * m * (curVx * curVx + curVy * curVy);
+
+    if (!isAir) {
+      // In ideal vacuum, mechanical energy is conserved: E_k + E_p = E_initial
+      ek = Math.max(0, eInitial - ep);
+    }
+
+    const eTotal = ek + ep;
+    const qDrag = isAir ? Math.max(0, eInitial - eTotal) : 0;
+
+    const maxHeight = apexRef.current ? apexRef.current.y : (isIdle ? hMaxTheo : Math.max(h0, curY));
+    const tApex = apexRef.current ? apexRef.current.time : tApexTheo;
+
+    const totalTime = isIdle ? tFlightVac : curTime;
+    const range = isIdle ? rVac : (impactRef.current ? impactRef.current.x : curX);
+
+    let efficiency = 100;
+    if (rVac > 0) {
+      const achievedRange = impactRef.current ? impactRef.current.x : (isIdle ? rVac : curX);
+      efficiency = Math.min(100, Math.max(0, (achievedRange / rVac) * 100));
+      if (!isAir) efficiency = 100;
+    }
+
+    // High precision impact speed & ground contact angle
+    let impactSpeed = 0;
+    let impactAngle = 0;
+
+    if (impactRef.current) {
+      const ivx = impactRef.current.vx;
+      const ivy = impactRef.current.vy;
+      impactSpeed = Math.sqrt(ivx * ivx + ivy * ivy);
+      const rawImpactAngleRad = Math.atan2(Math.abs(ivy), Math.abs(ivx));
+      impactAngle = (rawImpactAngleRad * 180) / Math.PI;
+    } else {
+      const disc = vy0 * vy0 + 2 * g * h0;
+      const vyImp = Math.sqrt(Math.max(0, disc));
+      impactSpeed = Math.sqrt(vx0 * vx0 + vyImp * vyImp);
+      const rawImpactAngleRad = Math.atan2(vyImp, Math.abs(vx0));
+      impactAngle = Math.abs(vx0) > 1e-5 ? (rawImpactAngleRad * 180) / Math.PI : 90;
+    }
+
+    return {
+      x: curX,
+      y: curY,
+      vx: curVx,
+      vy: curVy,
+      speed,
+      maxHeight,
+      time: curTime,
+      tFlightTotal: totalTime,
+      tApex,
+      tApexTheo,
+      range,
+      impactSpeed,
+      impactAngle,
+      ek,
+      ep,
+      eInitial,
+      qDrag,
+      rVac,
+      efficiency,
+      status: s.paused ? "paused" : s.running ? "flying" : isLanded ? "landed" : "idle",
+    };
+  }, [velocity, angle, height, mass]);
+
+  const [telemetry, setTelemetry] = useState(computeTelemetry);
+
+  useEffect(() => {
+    setTelemetry(computeTelemetry());
+  }, [computeTelemetry, angle, velocity, height, mass, gravity, airResist, dragCoeff, windSpeed]);
+
+  // ── Full-frame draw ──
   const drawFrame = useCallback((dt = DT) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -88,8 +209,6 @@ export function useSimulation({
     const W   = canvas.width || 800;
     const H   = canvas.height || 480;
 
-    // ── Compute dynamic scale ─────────────────────────────────────────────────
-    // Available drawing area (leave left/bottom margin for axes)
     const drawW = Math.max(10, W - 50);
     const drawH = Math.max(10, H - 50);
 
@@ -116,11 +235,9 @@ export function useSimulation({
     const scale = isNaN(nextScale) || !isFinite(nextScale) || nextScale <= 0 ? DEFAULT_SCALE : nextScale;
     displayScaleRef.current = scale;
 
-    // Origin is always bottom-left margin
     const originX = 40;
     const originY = H - 40;
 
-    // ── Paint ─────────────────────────────────────────────────────────────────
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = CLR.bg;
     ctx.fillRect(0, 0, W, H);
@@ -162,19 +279,25 @@ export function useSimulation({
     drawScaleBadge(ctx, W, scale, DEFAULT_SCALE);
   }, [canvasRef]);
 
-  // ── RAF physics loop ────────────────────────────────────────────────────────
+  // ── RAF physics loop ──
   const loop = useCallback(() => {
     const s = simRef.current;
     if (!s.running || s.paused) return;
 
     const g     = gravRef.current;
-    const k     = airRef.current ? dragRef.current : 0;
+    const isAir = airRef.current;
+    const k     = isAir ? dragRef.current : 0;
     const vW    = windRef.current;
     const vRelX = s.vx - vW;
     const speed = Math.sqrt(vRelX * vRelX + s.vy * s.vy);
 
     const ax = (-k * vRelX * speed) / s.mass;
     const ay = -g + (-k * s.vy * speed) / s.mass;
+
+    const prevX = s.x;
+    const prevY = s.y;
+    const prevVx = s.vx;
+    const prevVy = s.vy;
 
     s.vx += ax * DT;
     s.vy += ay * DT;
@@ -184,32 +307,69 @@ export function useSimulation({
 
     pathRef.current.push({ x: s.x, y: s.y });
 
-    // Expand world bounds so the dynamic scale can zoom out to fit
     const b = worldBoundsRef.current;
     if (s.x > b.maxX) b.maxX = s.x;
     if (s.y > b.maxY) b.maxY = s.y;
 
     if (!apexRef.current || s.y > apexRef.current.y) {
-      apexRef.current = { x: s.x, y: s.y };
+      apexRef.current = { x: s.x, y: s.y, time: timeRef.current };
     }
 
     if (s.y <= 0) {
-      s.y       = 0;
       s.running = false;
-      impactRef.current = { x: s.x, y: 0 };
       setIsRunning(false);
-      setTelemetry(prev => ({ ...prev, range: s.x, time: timeRef.current, status: "landed" }));
+
+      // Interpolate exact ground crossing (y = 0)
+      const dy = prevY - s.y;
+      const alpha = dy > 1e-9 ? Math.min(1, Math.max(0, prevY / dy)) : 1;
+
+      const xImp = prevX + alpha * (s.x - prevX);
+      const tImp = (timeRef.current - DT) + alpha * DT;
+
+      const rad = toRad(angle);
+      const vx0 = velocity * Math.cos(rad);
+      const vy0 = velocity * Math.sin(rad);
+
+      let vxImp, vyImp;
+      if (!isAir) {
+        vxImp = vx0;
+        vyImp = -Math.sqrt(Math.max(0, vy0 * vy0 + 2 * g * height));
+      } else {
+        vxImp = prevVx + alpha * (s.vx - prevVx);
+        vyImp = prevVy + alpha * (s.vy - prevVy);
+      }
+
+      const vImp = Math.sqrt(vxImp * vxImp + vyImp * vyImp);
+      const rawAngleRad = Math.atan2(Math.abs(vyImp), Math.abs(vxImp));
+      const thetaImp = Math.abs(vxImp) > 1e-5 ? (rawAngleRad * 180) / Math.PI : 90;
+
+      impactRef.current = {
+        x: xImp,
+        y: 0,
+        vx: vxImp,
+        vy: vyImp,
+        vImpact: vImp,
+        thetaImpact: thetaImp,
+        time: tImp,
+      };
+
+      s.x = xImp;
+      s.y = 0;
+      s.vx = vxImp;
+      s.vy = vyImp;
+      timeRef.current = tImp;
+
+      setTelemetry(computeTelemetry());
       drawFrame(DT);
-      // Restart idle loop so wind keeps animating after landing
       idleRafRef.current = requestAnimationFrame(idleLoopRef.current);
       return;
     }
 
     drawFrame(DT);
+    setTelemetry(computeTelemetry());
     rafRef.current = requestAnimationFrame(loop);
-  }, [drawFrame]);
+  }, [drawFrame, computeTelemetry, angle, velocity, height]);
 
-  // ── Seed wind particles whenever canvas size changes ───────────────────────
   useEffect(() => {
     const { w, h } = canvasSize;
     if (w > 0 && h > 0) {
@@ -217,19 +377,15 @@ export function useSimulation({
     }
   }, [canvasSize]);
 
-  // ── Continuous idle RAF — keeps wind animating when no projectile is flying ─
   const idleLoop = useCallback(() => {
     const s = simRef.current;
-    // Hand off to the physics loop if actively running
     if (s.running) return;
     drawFrame(DT);
     idleRafRef.current = requestAnimationFrame(idleLoop);
   }, [drawFrame]);
 
-  // Keep a stable ref so the physics loop can schedule it without circular dep
   useEffect(() => { idleLoopRef.current = idleLoop; }, [idleLoop]);
 
-  // Start idle loop on mount; physics loop will take over on launch
   useEffect(() => {
     idleRafRef.current = requestAnimationFrame(idleLoop);
     return () => {
@@ -237,33 +393,22 @@ export function useSimulation({
     };
   }, [idleLoop]);
 
-  // ── Telemetry poll at ~10 fps ───────────────────────────────────────────────
   useEffect(() => {
     const id = setInterval(() => {
       const s = simRef.current;
-      if (!s.running && !s.paused) return;
-      setTelemetry(prev => ({
-        ...prev,
-        x:         s.x,
-        y:         s.y,
-        speed:     Math.sqrt(s.vx * s.vx + s.vy * s.vy),
-        maxHeight: apexRef.current ? apexRef.current.y : 0,
-        time:      timeRef.current,
-        status:    s.paused ? "paused" : "flying",
-      }));
+      if (s.running || s.paused) {
+        setTelemetry(computeTelemetry());
+      }
     }, 100);
     return () => clearInterval(id);
-  }, []);
+  }, [computeTelemetry]);
 
-  // ── Cleanup RAF on unmount ──────────────────────────────────────────────────
   useEffect(() => () => {
     if (rafRef.current)     cancelAnimationFrame(rafRef.current);
     if (idleRafRef.current) cancelAnimationFrame(idleRafRef.current);
   }, []);
 
-  // ── Public handlers ─────────────────────────────────────────────────────────
   const handleLaunch = useCallback(() => {
-    // Stop idle wind loop — physics loop will draw every frame instead
     if (idleRafRef.current) cancelAnimationFrame(idleRafRef.current);
     if (rafRef.current)     cancelAnimationFrame(rafRef.current);
 
@@ -283,17 +428,16 @@ export function useSimulation({
     impactRef.current = null;
     launchPtRef.current = { x: 0, y: height };
 
-    // Reset world bounds and scale for the new flight
     worldBoundsRef.current  = { maxX: WORLD_PADDING, maxY: Math.max(height, WORLD_PADDING) };
     displayScaleRef.current = DEFAULT_SCALE;
 
     setIsRunning(true);
     setIsPaused(false);
     timeRef.current   = 0;
-    setTelemetry({ x: 0, y: height, speed: velocity, maxHeight: height, range: null, time: 0, status: "flying" });
+    setTelemetry(computeTelemetry());
 
     rafRef.current = requestAnimationFrame(loop);
-  }, [angle, velocity, height, mass, retainTrails, loop]);
+  }, [angle, velocity, height, mass, retainTrails, loop, computeTelemetry]);
 
   const handlePauseResume = useCallback(() => {
     const s = simRef.current;
@@ -301,17 +445,16 @@ export function useSimulation({
     if (s.paused) {
       s.paused = false;
       setIsPaused(false);
-      // Stop idle loop, hand back to physics loop
       if (idleRafRef.current) cancelAnimationFrame(idleRafRef.current);
       rafRef.current = requestAnimationFrame(loop);
     } else {
       s.paused = true;
       setIsPaused(true);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      // Restart idle loop while paused so wind still moves
       idleRafRef.current = requestAnimationFrame(idleLoopRef.current);
     }
-  }, [loop]);
+    setTelemetry(computeTelemetry());
+  }, [loop, computeTelemetry]);
 
   const handleReset = useCallback(() => {
     if (rafRef.current)     cancelAnimationFrame(rafRef.current);
@@ -326,12 +469,11 @@ export function useSimulation({
     setIsPaused(false);
     setTrailCount(0);
     timeRef.current   = 0;
-    setTelemetry({ x: 0, y: 0, speed: 0, maxHeight: 0, range: null, time: 0, status: "idle" });
     worldBoundsRef.current  = { maxX: WORLD_PADDING, maxY: WORLD_PADDING };
     displayScaleRef.current = DEFAULT_SCALE;
-    // Restart idle loop for continuous wind
+    setTelemetry(computeTelemetry());
     idleRafRef.current = requestAnimationFrame(idleLoopRef.current);
-  }, []);
+  }, [computeTelemetry]);
 
   return {
     isRunning,

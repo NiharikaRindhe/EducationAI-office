@@ -90,6 +90,16 @@ async function main() {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
+  /* Issue a school login ID with the same database function the app uses
+     (migration 191, next_login_id), so seeded accounts join the school's
+     sequence instead of using a format of their own. A closure rather than a
+     top-level helper so it takes this client's real type. */
+  const nextLoginId = async (school: string, role: 'student' | 'teacher'): Promise<string> => {
+    const { data, error } = await supabase.rpc('next_login_id', { p_school_id: school, p_role: role });
+    if (error || typeof data !== 'string') throw new Error(`Failed to issue a login ID: ${error?.message ?? 'no data'}`);
+    return data;
+  };
+
   const { data: school, error: schoolError } = await supabase
     .from('schools')
     .select('id, name')
@@ -142,7 +152,10 @@ async function main() {
 
     const { error: profileError } = await supabase
       .from('user_profiles')
-      .insert({ id: teacherId, school_id: schoolId, role: 'teacher', full_name: TEACHER.fullName });
+      .insert({
+        id: teacherId, school_id: schoolId, role: 'teacher', full_name: TEACHER.fullName,
+        login_id: await nextLoginId(schoolId, 'teacher'),
+      });
     if (profileError) throw new Error(`Failed to create teacher profile: ${profileError.message}`);
 
     const { error: teacherProfileError } = await supabase
@@ -184,7 +197,10 @@ async function main() {
 
     const { error: profileError } = await supabase
       .from('user_profiles')
-      .insert({ id: authUser.user.id, school_id: schoolId, role: 'student', full_name: s.fullName });
+      .insert({
+        id: authUser.user.id, school_id: schoolId, role: 'student', full_name: s.fullName,
+        login_id: await nextLoginId(schoolId, 'student'),
+      });
     if (profileError) throw new Error(`Failed to create student profile (${s.email}): ${profileError.message}`);
 
     const pinHash = isBatch1 ? await bcrypt.hash((s as { pin: string }).pin, 10) : null;

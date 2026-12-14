@@ -1,6 +1,7 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { TablePagination } from './DataTable';
 
 export interface UploadUsageRow {
   schoolId: string;
@@ -30,6 +31,17 @@ interface Props {
  * (School Detail's Content Uploads tab).
  */
 export const ContentUploadUsageTable: React.FC<Props> = ({ rows, showSchool = false, emptyHint }) => {
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(10);
+
+  const total = rows?.length ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const visibleRows = React.useMemo(
+    () => rows?.slice((safePage - 1) * pageSize, safePage * pageSize) ?? [],
+    [rows, safePage, pageSize],
+  );
+
   if (rows === null) {
     return <div className="flex justify-center py-10"><Loader2 size={18} className="animate-spin text-slate-300" /></div>;
   }
@@ -42,9 +54,13 @@ export const ContentUploadUsageTable: React.FC<Props> = ({ rows, showSchool = fa
     );
   }
 
+  const firstRow = (safePage - 1) * pageSize + 1;
+  const lastRow = Math.min(safePage * pageSize, total);
+
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full">
+    <div>
+      <div className="overflow-x-auto">
+        <table className="w-full">
         <thead>
           <tr className="bg-slate-50 text-left">
             {[...(showSchool ? ['School'] : []), 'Class', 'Subject', 'Used', ''].map((h) => (
@@ -53,7 +69,7 @@ export const ContentUploadUsageTable: React.FC<Props> = ({ rows, showSchool = fa
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => {
+          {visibleRows.map((r) => {
             const atLimit = r.used >= r.limit;
             return (
               <tr key={`${r.schoolId}-${r.classNum}-${r.subject}`} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors">
@@ -81,7 +97,27 @@ export const ContentUploadUsageTable: React.FC<Props> = ({ rows, showSchool = fa
             );
           })}
         </tbody>
-      </table>
+        </table>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/50 px-4 py-3">
+        <div className="flex items-center gap-3">
+          <span className="text-[12px] text-slate-500">
+            Showing <span className="font-semibold tabular-nums text-slate-700">{firstRow.toLocaleString('en-IN')}–{lastRow.toLocaleString('en-IN')}</span> of{' '}
+            <span className="font-semibold tabular-nums text-slate-700">{total.toLocaleString('en-IN')}</span>
+          </span>
+          <select
+            value={pageSize}
+            onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}
+            aria-label="Usage rows per page"
+            className="cursor-pointer rounded-lg border border-slate-300 bg-white px-2 py-1 text-[12px] text-slate-600 outline-none focus:border-slate-500"
+          >
+            {[10, 25, 50, 100].map((size) => <option key={size} value={size}>{size} / page</option>)}
+          </select>
+        </div>
+
+        <TablePagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
+      </div>
     </div>
   );
 };

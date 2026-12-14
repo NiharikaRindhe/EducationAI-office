@@ -80,11 +80,14 @@ interface UsageRow {
 export async function getAiUsage(query: UsageQuery) {
   const since = new Date(Date.now() - query.days * 24 * 60 * 60_000).toISOString();
 
-  const { data, error } = await supabaseAdmin
+  const request = supabaseAdmin
     .from('ai_usage_log')
-    .select('school_id, tier, model, prompt_tokens, completion_tokens, created_at, schools(name, code)')
-    .gte('created_at', since)
-    .order('created_at', { ascending: true });
+    .select('school_id, tier, model, feature, prompt_tokens, completion_tokens, created_at, schools(name, code)')
+    .gte('created_at', since);
+
+  let filteredRequest = query.tier ? request.eq('tier', query.tier) : request;
+  if (query.feature) filteredRequest = filteredRequest.eq('feature', query.feature);
+  const { data, error } = await filteredRequest.order('created_at', { ascending: true });
 
   if (error) throw new ApiError('INTERNAL_ERROR', 'Failed to load AI usage', error.message);
   const rows = (data ?? []) as unknown as (UsageRow & { schools: { name: string; code: string } | null })[];

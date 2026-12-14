@@ -43,8 +43,9 @@ export default function BioHub() {
 
   return (
     <div
-      className="flex h-screen overflow-hidden flex-col"
-      style={{ background: CLR.bg, fontFamily: "Inter, sans-serif" }}>
+      className="lab-embed relative flex-1 min-h-0 w-full h-full overflow-hidden flex flex-col"
+      data-batch="3"
+      style={{ background: CLR.bg, fontFamily: "var(--font-sans)" }}>
 
 
 

@@ -7,6 +7,7 @@ import { writeAuditLog } from '../services/auditLog.service.js';
 import {
   directoryQuerySchema,
   bulkIdsSchema,
+  credentialSheetFormatSchema,
   bulkMoveSchema,
   bulkActiveSchema,
   bulkExitSchema,
@@ -82,6 +83,49 @@ export async function bulkResetCredentialsController(req: Request, res: Response
     const schoolId = requireSchoolId(req);
     const { studentIds } = bulkIdsSchema.parse(req.body);
     res.json(await bulk.bulkResetStudentCredentials(schoolId, studentIds, req.user!.id));
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * Reset the selected students' logins and return them as one .xlsx handout.
+ *
+ * A download that mutates, which is unusual enough to be worth stating: the
+ * plaintext credential only exists at the moment it is generated, so a
+ * "download the class's passwords" sheet is only possible as part of a reset.
+ * The UI must say so before calling this.
+ */
+export async function credentialSheetController(req: Request, res: Response, next: NextFunction) {
+  try {
+    const schoolId = requireSchoolId(req);
+    const { studentIds } = bulkIdsSchema.parse(req.body);
+    const { buffer, filename, outcome } = await bulk.buildCredentialSheet(schoolId, studentIds, req.user!.id);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    // Lets the browser surface partial failures without parsing the workbook.
+    res.setHeader('X-Reset-Succeeded', String(outcome.succeeded));
+    res.setHeader('X-Reset-Failed', String(outcome.failed.length));
+    res.send(buffer);
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * Write credentials the caller already holds into an .xlsx. Read-only: no
+ * reset, no database write — this is what the "download the sheet for the
+ * students I just created" button calls, where resetting would invalidate the
+ * passwords still on screen.
+ */
+export async function formatCredentialSheetController(req: Request, res: Response, next: NextFunction) {
+  try {
+    const schoolId = requireSchoolId(req);
+    const { credentials } = credentialSheetFormatSchema.parse(req.body);
+    const { buffer, filename } = await bulk.formatCredentialSheet(schoolId, credentials);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(buffer);
   } catch (err) {
     next(err);
   }

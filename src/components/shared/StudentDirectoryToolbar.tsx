@@ -57,7 +57,7 @@ export const StudentDirectoryToolbar: React.FC<Props> = ({
         <input
           value={filters.search}
           onChange={(e) => onChange({ search: e.target.value })}
-          placeholder="Search name or roll number…"
+          placeholder="Search name, roll number or login ID…"
           className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-[13px] text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-100"
         />
       </div>

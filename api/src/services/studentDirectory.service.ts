@@ -89,6 +89,9 @@ export interface DirectoryRow {
   streak: number;
   longest_streak: number;
   graduated: boolean;
+  /** School login ID (DEMO2024-S0001). Null only for a pre-191 account the
+   *  backfill never reached; callers render a dash for it. */
+  login_id: string | null;
 }
 
 /** Minimal structural view of a PostgREST builder. Selecting '*' vs 'id'
@@ -126,7 +129,10 @@ function applyFilters<Q extends FilterableQuery<Q>>(query: Q, filters: Directory
     // Escape PostgREST's or() delimiters so a name with a comma or paren
     // can't break out of the filter expression.
     const safe = filters.search.replace(/[,()]/g, ' ').trim();
-    if (safe) q = q.or(`full_name.ilike.%${safe}%,roll_number.ilike.%${safe}%`);
+    // login_id included so an admin holding only a child's ID — the one
+    // identifier a family is given — can find them without knowing the
+    // spelling of their name.
+    if (safe) q = q.or(`full_name.ilike.%${safe}%,roll_number.ilike.%${safe}%,login_id.ilike.%${safe}%`);
   }
 
   return q;
@@ -286,7 +292,7 @@ export async function exportStudentDirectoryCsv(
   const rows = (data ?? []) as DirectoryRow[];
   const headers = [
     ...(options.includeSchool ? ['School', 'School Code'] : []),
-    'Full Name', 'Class', 'Section', 'Roll Number',
+    'Full Name', 'Login ID', 'Class', 'Section', 'Roll Number',
     'XP', 'Level', 'Streak', 'Longest Streak',
     'Account Status', 'Ever Logged In', 'Last Seen',
   ];
@@ -302,7 +308,7 @@ export async function exportStudentDirectoryCsv(
   const lines = rows.map((r) =>
     [
       ...(options.includeSchool ? [r.school_name, r.school_code] : []),
-      r.full_name, r.class_num, r.section, r.roll_number ?? '',
+      r.full_name, r.login_id ?? '', r.class_num, r.section, r.roll_number ?? '',
       r.xp, r.level, r.streak, r.longest_streak,
       r.is_active ? 'Active' : 'Deactivated',
       r.has_logged_in_ever ? 'Yes' : 'No',

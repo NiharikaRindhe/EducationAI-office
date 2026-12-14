@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import { BASIC_ELEMENTS, COMPOUND_RECIPES } from "../ElementDb";
 import REACTIONS from "../Reactions";
 import InventoryCard from "./InventoryCard";
+import LazyElementGrid from "./LazyElementGrid";
 
 // ── Tab order for slide-direction calculation ────────────────────────────────
 const TAB_ORDER = ["builder", "crafter", "free"];
@@ -34,7 +35,7 @@ function SectionHeader({ icon: Icon, label, accent, count }) {
         <Icon size={11} style={{ color: accent }} />
       </motion.div>
 
-      <span className="text-[10px] font-extrabold uppercase tracking-widest" style={{ color: accent }}>
+      <span className="text-xs font-bold" style={{ color: accent }}>
         {label}
       </span>
 
@@ -60,10 +61,12 @@ function SectionHeader({ icon: Icon, label, accent, count }) {
 }
 
 // ── Search bar ───────────────────────────────────────────────────────────────
-function SearchBar({ value, onChange, onClear, placeholder, focusColor = "violet" }) {
+function SearchBar({ value, onChange, onClear, placeholder, focusColor = "sky", theme = "light" }) {
+  const isDark = theme === "dark";
   const ringMap = {
-    violet: "focus:border-violet-400 focus:ring-violet-200",
-    sky:    "focus:border-sky-400 focus:ring-sky-200",
+    sky:     "focus:border-sky-400 focus:ring-sky-200",
+    emerald: "focus:border-emerald-400 focus:ring-emerald-200",
+    slate:   "focus:border-slate-400 focus:ring-slate-200",
   };
   return (
     <motion.div
@@ -72,13 +75,17 @@ function SearchBar({ value, onChange, onClear, placeholder, focusColor = "violet
       transition={{ duration: 0.2 }}
       className="relative"
     >
-      <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+      <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
       <input
         type="text"
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`w-full pl-8 pr-7 py-1.5 text-xs rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-1 transition-all ${ringMap[focusColor] ?? ringMap.violet}`}
+        className={`w-full pl-8 pr-7 py-1.5 text-xs rounded-md border focus:outline-none focus:ring-1 ${
+          isDark
+            ? "border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500"
+            : "border-slate-200 bg-white text-slate-800 placeholder:text-slate-400"
+        } ${ringMap[focusColor] ?? ringMap.sky}`}
       />
       <AnimatePresence>
         {value && (
@@ -88,7 +95,7 @@ function SearchBar({ value, onChange, onClear, placeholder, focusColor = "violet
             exit={{ opacity: 0, scale: 0.7 }}
             transition={{ duration: 0.12 }}
             onClick={onClear}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-600 transition-colors"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
           >
             <X size={11} />
           </motion.button>
@@ -99,14 +106,18 @@ function SearchBar({ value, onChange, onClear, placeholder, focusColor = "violet
 }
 
 // ── Empty-state card (no compounds crafted yet) ─────────────────────────────
-function EmptyCompounds({ accent, onOpenCrafter, bg, border }) {
+function EmptyCompounds({ accent, onOpenCrafter, bg, border, theme = "light" }) {
+  const isDark = theme === "dark";
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
-      className="flex flex-col items-center gap-2 py-4 px-3 rounded-2xl border-2 border-dashed text-center"
-      style={{ borderColor: border, background: bg }}
+      className="flex flex-col items-center gap-2 py-4 px-3 rounded-md border-2 border-dashed text-center"
+      style={{
+        borderColor: isDark ? accent + "50" : border,
+        background: isDark ? "#0f172a" : bg,
+      }}
     >
       <motion.span
         animate={{ rotate: [0, -10, 10, -6, 0] }}
@@ -115,17 +126,17 @@ function EmptyCompounds({ accent, onOpenCrafter, bg, border }) {
       >
         ⚗️
       </motion.span>
-      <p className="text-[11px] font-semibold" style={{ color: accent === "#4a7c59" ? "#2d5a3d" : "#5b21b6" }}>
+      <p className="text-[11px] font-semibold" style={{ color: isDark ? "#a78bfa" : accent === "#4a7c59" ? "#2d5a3d" : "#5b21b6" }}>
         No compounds crafted yet
       </p>
-      <p className="text-[10px] leading-snug" style={{ color: accent }}>
+      <p className="text-[10px] leading-snug" style={{ color: isDark ? "#cbd5e1" : accent }}>
         Switch to <strong>Compound Crafter</strong> to synthesize compounds — they'll appear here once crafted.
       </p>
       <motion.button
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={onOpenCrafter}
-        className="mt-1 px-3 py-1 rounded-xl text-[10px] font-bold text-white transition-colors"
+        className="mt-1 px-3 py-1 rounded-md text-[10px] font-bold text-white cursor-pointer"
         style={{ background: accent }}
       >
         Open Crafter →
@@ -145,7 +156,9 @@ export default function InventoryPanel({
   setCraftingStatus,
   freeBeaker = [],
   addToFreeBeaker,
+  theme = "light",
 }) {
+  const isDark = theme === "dark";
   const [craftingSearch, setCraftingSearch] = useState("");
   const [elementSearch,  setElementSearch]  = useState("");
   const [freeSearch,     setFreeSearch]     = useState("");
@@ -170,15 +183,16 @@ export default function InventoryPanel({
   };
 
   const getCompoundItem = (id) => {
-    let item = reactionInventory.find(inv => inv.id === id);
+    let item = reactionInventory.find(inv => inv.id === id || inv.symbol === id || inv.label === id);
     if (item) return item;
     for (const r of REACTIONS) {
-      const found = r.inventory.find(inv => inv.id === id);
+      const found = r.inventory.find(inv => inv.id === id || inv.symbol === id || inv.label === id);
       if (found) return found;
     }
     const recipe = COMPOUND_RECIPES[id];
-    if (recipe) return { id, label: recipe.label, name: recipe.name, color: "#8b5cf6", dark: "#6d28d9" };
-    return { id, label: id, name: id, color: "#64748b", dark: "#334155" };
+    if (recipe) return { id, label: recipe.label, name: recipe.name, color: "#0284c7", dark: "#0369a1" };
+    const formattedLabel = String(id).replace(/\d+/g, m => m.split("").map(d => String.fromCharCode(0x2080 + parseInt(d))).join(""));
+    return { id, label: formattedLabel, name: id, color: "#10b981", dark: "#059669" };
   };
 
   const craftingElements = BASIC_ELEMENTS.filter(el => {
@@ -200,18 +214,19 @@ export default function InventoryPanel({
     <aside className="h-full flex flex-col gap-2 overflow-hidden">
 
       {/* ── Panel heading ────────────────────────────────────────────────── */}
-      <motion.h2
-        layout
-        className="text-xs font-bold text-gray-500 tracking-widest uppercase"
-      >
+      <h2 className="text-xs font-bold text-slate-500 dark:text-slate-400">
         {activeTab === "crafter" ? "Crafting Elements" : "Inventory"}
-      </motion.h2>
+      </h2>
 
       {/* ── Tab switcher with sliding pill indicator ─────────────────────── */}
-      <div className="relative flex bg-gray-200/60 p-1 rounded-xl border border-gray-300/40 shrink-0 gap-0.5">
+      <div className={`relative flex p-1 rounded-md border shrink-0 gap-0.5 shadow-xs ${
+        isDark ? "bg-slate-900 border-slate-800" : "bg-slate-100 border-slate-200"
+      }`}>
         {/* Sliding background pill */}
         <motion.div
-          className="absolute top-1 bottom-1 rounded-lg bg-white shadow-sm pointer-events-none"
+          className={`absolute top-1 bottom-1 rounded shadow-xs pointer-events-none ${
+            isDark ? "bg-slate-800" : "bg-white"
+          }`}
           style={{ width: "calc(33.33% - 2px)" }}
           animate={{ x: `calc(${TAB_ORDER.indexOf(activeTab)} * 100% + ${TAB_ORDER.indexOf(activeTab)} * 2px)` }}
           transition={{ type: "spring", stiffness: 400, damping: 30 }}
@@ -224,11 +239,11 @@ export default function InventoryPanel({
           <button
             key={tab.id}
             onClick={() => handleTabChange(tab.id)}
-            className="relative flex-1 py-1.5 text-[10px] font-bold rounded-lg transition-colors duration-150 cursor-pointer focus:outline-none z-10"
+            className="relative flex-1 py-1.5 text-[10px] font-bold rounded cursor-pointer focus:outline-none z-10"
             style={{
               color: activeTab === tab.id
-                ? tab.id === "free" ? "#2d5a3d" : "#6d28d9"
-                : "#6b7280",
+                ? tab.id === "free" ? (isDark ? "#34d399" : "#2d5a3d") : (isDark ? "#38bdf8" : "#0284c7")
+                : isDark ? "#94a3b8" : "#64748b",
             }}
           >
             {tab.label}
@@ -255,34 +270,17 @@ export default function InventoryPanel({
                 onChange={setCraftingSearch}
                 onClear={() => setCraftingSearch("")}
                 placeholder="Search elements..."
-                focusColor="violet"
+                focusColor="sky"
+                theme={theme}
               />
-              <motion.div
-                variants={gridVariants}
-                initial="hidden"
-                animate="show"
-                className="grid grid-cols-2 gap-2"
-              >
-                {craftingElements.map((item, i) => (
-                  <InventoryCard
-                    key={item.id}
-                    index={i}
-                    item={item}
-                    onAdd={addToCraftingBeaker}
-                    disabled={craftingBeaker.some(b => b.id === item.id)}
-                    showAtomicNum
-                  />
-                ))}
-              </motion.div>
-              {craftingElements.length === 0 && (
-                <motion.div
-                  initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                  className="col-span-2 py-8 flex flex-col items-center gap-2 text-gray-400"
-                >
-                  <Search size={20} className="opacity-30" />
-                  <p className="text-xs font-medium">No elements match "{craftingSearch}"</p>
-                </motion.div>
-              )}
+              <LazyElementGrid
+                items={craftingElements}
+                onAdd={addToCraftingBeaker}
+                isItemDisabled={(item) => craftingBeaker.some(b => b.id === item.id)}
+                showAtomicNum
+                theme={theme}
+                searchQuery={craftingSearch}
+              />
             </motion.div>
           )}
 
@@ -299,13 +297,14 @@ export default function InventoryPanel({
               {/* Components section */}
               {(hasCompoundsInInventory || craftedCompounds.length > 0) && (
                 <div className="flex flex-col gap-2">
-                  <SectionHeader icon={FlaskConical} label="Components" accent="#7c3aed" count={craftedCompounds.length} />
+                  <SectionHeader icon={FlaskConical} label="Components" accent="#0284c7" count={craftedCompounds.length} />
                   {craftedCompounds.length === 0 ? (
                     <EmptyCompounds
-                      accent="#7c3aed"
-                      bg="#f5f3ff"
-                      border="#c4b5fd"
+                      accent="#0284c7"
+                      bg="#f0f9ff"
+                      border="#bae6fd"
                       onOpenCrafter={() => handleTabChange("crafter")}
+                      theme={theme}
                     />
                   ) : (
                     <motion.div
@@ -319,7 +318,8 @@ export default function InventoryPanel({
                           <InventoryCard
                             key={item.id} index={i} item={item}
                             onAdd={addToBeaker}
-                            disabled={beaker.some(b => b.id === item.id)}
+                            disabled={beaker.some(b => b.id === item.id || (b.symbol && item.symbol && b.symbol === item.symbol))}
+                            theme={theme}
                           />
                         );
                       })}
@@ -337,29 +337,16 @@ export default function InventoryPanel({
                   onClear={() => setElementSearch("")}
                   placeholder="Search all 118 elements…"
                   focusColor="sky"
+                  theme={theme}
                 />
-                <motion.div
-                  variants={gridVariants} initial="hidden" animate="show"
-                  className="grid grid-cols-2 gap-2"
-                >
-                  {builderElements.map((item, i) => (
-                    <InventoryCard
-                      key={item.id} index={i} item={item}
-                      onAdd={addToBeaker}
-                      disabled={beaker.some(b => b.id === item.id)}
-                      showAtomicNum
-                    />
-                  ))}
-                </motion.div>
-                {builderElements.length === 0 && (
-                  <motion.div
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                    className="py-8 flex flex-col items-center gap-2 text-gray-400"
-                  >
-                    <Search size={20} className="opacity-30" />
-                    <p className="text-xs font-medium">No elements match "{elementSearch}"</p>
-                  </motion.div>
-                )}
+                <LazyElementGrid
+                  items={builderElements}
+                  onAdd={addToBeaker}
+                  isItemDisabled={(item) => beaker.some(b => b.id === item.id || (b.symbol && item.symbol && b.symbol === item.symbol))}
+                  showAtomicNum
+                  theme={theme}
+                  searchQuery={elementSearch}
+                />
               </div>
             </motion.div>
           )}
@@ -379,8 +366,11 @@ export default function InventoryPanel({
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.05, duration: 0.22 }}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl border"
-                style={{ background: "#f0f7f2", borderColor: "#a8d4b5" }}
+                className="flex items-center gap-2 px-3 py-2 rounded-md border"
+                style={{
+                  background: isDark ? "#064e3b30" : "#f0f7f2",
+                  borderColor: isDark ? "#064e3b80" : "#a8d4b5",
+                }}
               >
                 <motion.span
                   animate={{ rotate: [0, -12, 12, -6, 0] }}
@@ -389,7 +379,7 @@ export default function InventoryPanel({
                 >
                   🧪
                 </motion.span>
-                <p className="text-[10px] leading-snug font-medium" style={{ color: "#2d5a3d" }}>
+                <p className="text-[10px] leading-snug font-medium" style={{ color: isDark ? "#34d399" : "#2d5a3d" }}>
                   Mix anything freely — the AI will tell you what happens!
                 </p>
               </motion.div>
@@ -405,6 +395,7 @@ export default function InventoryPanel({
                       bg="#f0f7f2"
                       border="#a8d4b5"
                       onOpenCrafter={() => handleTabChange("crafter")}
+                      theme={theme}
                     />
                   ) : (
                     <motion.div
@@ -419,7 +410,8 @@ export default function InventoryPanel({
                           <InventoryCard
                             key={item.id} index={i} item={item}
                             onAdd={addToFreeBeaker}
-                            disabled={freeBeaker.some(b => b.id === item.id)}
+                            disabled={freeBeaker.some(b => b.id === item.id || (b.symbol && item.symbol && b.symbol === item.symbol))}
+                            theme={theme}
                           />
                         );
                       })}
@@ -437,29 +429,16 @@ export default function InventoryPanel({
                   onClear={() => setFreeSearch("")}
                   placeholder="Search all 118 elements…"
                   focusColor="sky"
+                  theme={theme}
                 />
-                <motion.div
-                  variants={gridVariants} initial="hidden" animate="show"
-                  className="grid grid-cols-2 gap-2"
-                >
-                  {freeElements.map((item, i) => (
-                    <InventoryCard
-                      key={item.id} index={i} item={item}
-                      onAdd={addToFreeBeaker}
-                      disabled={freeBeaker.some(b => b.id === item.id)}
-                      showAtomicNum
-                    />
-                  ))}
-                </motion.div>
-                {freeElements.length === 0 && (
-                  <motion.div
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                    className="py-8 flex flex-col items-center gap-2 text-gray-400"
-                  >
-                    <Search size={20} className="opacity-30" />
-                    <p className="text-xs font-medium">No elements match "{freeSearch}"</p>
-                  </motion.div>
-                )}
+                <LazyElementGrid
+                  items={freeElements}
+                  onAdd={addToFreeBeaker}
+                  isItemDisabled={(item) => freeBeaker.some(b => b.id === item.id || (b.symbol && item.symbol && b.symbol === item.symbol))}
+                  showAtomicNum
+                  theme={theme}
+                  searchQuery={freeSearch}
+                />
               </div>
             </motion.div>
           )}
@@ -475,11 +454,11 @@ export default function InventoryPanel({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.18 }}
-            className="bg-white border border-gray-200 rounded-2xl shadow-lg text-xs text-gray-600 overflow-hidden"
+            className="bg-white border border-slate-200 rounded-md shadow-md text-xs text-slate-600 overflow-hidden"
           >
-            <div className="flex items-start gap-2 p-3 border-b border-gray-100">
-              <FlaskConical size={13} className="mt-0.5 shrink-0 text-violet-500" />
-              <p><strong className="text-violet-600">Components</strong> — substances specific to this reaction. 🔒 items must be crafted first in the Compound Crafter.</p>
+            <div className="flex items-start gap-2 p-3 border-b border-slate-100">
+              <FlaskConical size={13} className="mt-0.5 shrink-0 text-sky-500" />
+              <p><strong className="text-sky-600">Components</strong> — substances specific to this reaction. 🔒 items must be crafted first in the Compound Crafter.</p>
             </div>
             <div className="flex items-start gap-2 p-3">
               <Atom size={13} className="mt-0.5 shrink-0 text-sky-500" />
@@ -488,26 +467,6 @@ export default function InventoryPanel({
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* ── Help button ──────────────────────────────────────────────────── */}
-      <motion.button
-        whileHover={{ x: 2 }}
-        whileTap={{ scale: 0.95 }}
-        onClick={() => setHelpOpen(h => !h)}
-        className={`flex items-center gap-1.5 text-[11px] font-semibold transition-colors self-start ${
-          helpOpen ? "text-violet-600" : "text-gray-400 hover:text-gray-600"
-        }`}
-      >
-        <motion.span
-          animate={{ rotate: helpOpen ? 180 : 0 }}
-          transition={{ duration: 0.25 }}
-          className="inline-flex"
-        >
-          <HelpCircle size={18} />
-        </motion.span>
-        {helpOpen ? "Hide help" : "How does this work?"}
-      </motion.button>
-
     </aside>
   );
 }

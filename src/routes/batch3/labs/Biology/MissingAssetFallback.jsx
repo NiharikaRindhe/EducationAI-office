@@ -54,7 +54,7 @@ export default function MissingAssetFallback({
             Topic: <span className="font-semibold text-emerald-400">{topicTitle}</span>
           </p>
           <div className="mt-2 inline-block px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 font-mono text-xs text-amber-300">
-            Missing: src/assets/biology/{missingFilename}
+            Missing from lab-assets bucket: {missingFilename}
           </div>
         </div>
 

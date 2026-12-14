@@ -1,5 +1,5 @@
 /**
- * Curriculum-Aligned Biology Registry Data (NCERT Class 9 & Class 10)
+ * Curriculum-Aligned Biology Registry Data (NCERT Class 6 to Class 10)
  *
  * Coordinate format — ALL values are percentages (0–100) of the image width/height.
  *   coords:   [x, y]   — where the anatomy dot sits on the diagram image
@@ -8,21 +8,1271 @@
  * To reposition a label just change these two arrays. Nothing else needs to change.
  *
  * `imagePath` values below are bucket-relative keys. They are rewritten into
- * absolute public URLs at the bottom of this file (see resolveImagePaths), so
- * the diagram components can keep using `topic.imagePath` unchanged. The
- * diagram PNGs live in the public 'lab-assets' Supabase Storage bucket rather
- * than in git — upload them with `npm run assets:upload-lab` from api/.
+ * absolute public URLs at the bottom of this file (see the BIOLOGY_UNITS
+ * export), so the diagram components can keep reading `topic.imagePath`
+ * unchanged. The diagram PNGs live in the public 'lab-assets' Supabase Storage
+ * bucket rather than in git — upload them with `npm run assets:upload-lab`
+ * from api/. `fallbackImage` is left alone: it is only ever printed as a
+ * filename in the missing-asset panel, never fetched.
  */
 
 import { labAssetUrl } from '../lib/assets';
 
 const BIOLOGY_UNITS_RAW = [
   // ─────────────────────────────────────────────────────────────────────────────
-  // UNIT 1 — The Fundamental Unit of Life  (Class 9)
+  // UNIT 1 — Food & Components of Food  (Class 6)
+  // ─────────────────────────────────────────────────────────────────────────────
+  {
+    id: "unit_c6_1",
+    title: "Class 6",
+    grade: "Class 6",
+    ncertChapter: "Chapter 1 & 2: Food & Components of Food",
+    description: "Sources of vitamins, seed types, germination stages, and fruit diversity",
+    topics: [
+      {
+        id: "vitamin_sources",
+        title: "Sources of Essential Vitamins",
+        imagePath: "/class 6/Vitamin.png",
+        fallbackImage: "Vitamin.png",
+        summary: "Nutritional classification of dietary sources for Vitamins A, B, C, D, E, and K essential for metabolic health.",
+        components: [
+          // ── VITAMIN A SOURCES (Top-Left) ──
+          {
+            id: "vit_a_carrots",
+            label: "Carrots",
+            coords: [11, 15],
+            labelPos: [2, 5],
+            ncertDefinition: "Rich in beta-carotene, an antioxidant precursor converted into Vitamin A in the liver.",
+            detailedExplanation: "Carrots contain beta-carotene which the body turns into Vitamin A. Eating carrots helps keep your eyes healthy, prevents night blindness, and supports smooth skin.",
+            examTip: "Deficiency causes Night Blindness (Nyctalopia)."
+          },
+          {
+            id: "vit_a_papaya",
+            label: "Papaya",
+            coords: [21, 16],
+            labelPos: [22, 5],
+            ncertDefinition: "Fleshy orange fruit packed with carotenoids and Vitamin A precursors.",
+            detailedExplanation: "Papayas are rich in Vitamin A precursors that protect your skin and eyesight, while helping your immune system fight off common infections.",
+            examTip: "Yellow and orange fruits are rich sources of beta-carotene."
+          },
+          {
+            id: "vit_a_mango",
+            label: "Mango",
+            coords: [13, 29],
+            labelPos: [2, 38],
+            ncertDefinition: "Sweet tropical fruit containing high concentration of pro-vitamin A carotenoids.",
+            detailedExplanation: "Mangoes are packed with natural fruit sugars and Vitamin A, which helps your body grow properly and maintains clear vision.",
+            examTip: "Fat-soluble vitamin stored in the liver."
+          },
+          {
+            id: "vit_a_spinach",
+            label: "Spinach",
+            coords: [23, 27],
+            labelPos: [25, 38],
+            ncertDefinition: "Dark green leafy vegetable rich in beta-carotene, lutein, and iron.",
+            detailedExplanation: "Spinach provides Vitamin A alongside iron, helping your eyes adjust in dim light and keeping your protective outer skin layer healthy.",
+            examTip: "Green leafy vegetables provide both Vitamin A and Vitamin K."
+          },
+
+          // ── VITAMIN B COMPLEX SOURCES (Top-Middle) ──
+          {
+            id: "vit_b_milk",
+            label: "Milk",
+            coords: [44, 17],
+            labelPos: [36, 5],
+            ncertDefinition: "Dairy product rich in Vitamin B2 (Riboflavin) and B12 (Cobalamin).",
+            detailedExplanation: "Milk provides Vitamin B2 and B12, which help convert the food you eat into daily energy while keeping your nerve cells healthy.",
+            examTip: "Vitamin B12 is found primarily in animal products and dairy."
+          },
+          {
+            id: "vit_b_pulses",
+            label: "Pulses & Lentils",
+            coords: [53, 17],
+            labelPos: [51, 5],
+            ncertDefinition: "Legumes providing Vitamin B1 (Thiamine), B3 (Niacin), and folate.",
+            detailedExplanation: "Pulses and lentils give your body Vitamin B1 (Thiamine), which helps your brain and muscles get energy from carbohydrates.",
+            examTip: "Deficiency of Vitamin B1 leads to Beriberi."
+          },
+          {
+            id: "vit_b_bread",
+            label: "Whole Grain Bread",
+            coords: [54, 27],
+            labelPos: [59, 38],
+            ncertDefinition: "Unrefined cereal grains rich in B-complex vitamins (B1, B2, B3, B6).",
+            detailedExplanation: "Whole grain bread contains B-complex vitamins that break down starches into glucose, giving your body steady energy throughout the day.",
+            examTip: "Polishing rice removes the outer B1-rich bran layer."
+          },
+          {
+            id: "vit_b_eggs",
+            label: "Eggs",
+            coords: [49, 31],
+            labelPos: [40, 39],
+            ncertDefinition: "Complete protein source rich in Vitamin B12, B5, and biotin.",
+            detailedExplanation: "Eggs are packed with Vitamin B12 and biotin, which help build red blood cells and maintain healthy hair, skin, and brain function.",
+            examTip: "Egg yolk contains B-complex vitamins and essential lipids."
+          },
+
+          // ── VITAMIN C SOURCES (Top-Right) ──
+          {
+            id: "vit_c_guava",
+            label: "Guava",
+            coords: [75, 14],
+            labelPos: [72, 5],
+            ncertDefinition: "Fruit containing exceptionally high Vitamin C concentration per gram.",
+            detailedExplanation: "Guavas contain an extraordinarily high amount of Vitamin C, helping your body heal cuts quickly and protecting you against seasonal colds.",
+            examTip: "Guava contains more Vitamin C per gram than oranges."
+          },
+          {
+            id: "vit_c_orange",
+            label: "Orange",
+            coords: [80, 25],
+            labelPos: [87, 10],
+            ncertDefinition: "Citrus fruit packed with ascorbic acid (Vitamin C).",
+            detailedExplanation: "Oranges are loaded with ascorbic acid (Vitamin C), which strengthens your immune system and helps your body absorb iron from plant foods.",
+            examTip: "Deficiency of Vitamin C causes Scurvy (bleeding gums)."
+          },
+          {
+            id: "vit_c_pepper",
+            label: "Red Bell Pepper",
+            coords: [89, 27],
+            labelPos: [100, 15],
+            ncertDefinition: "Crisp red vegetable containing double the Vitamin C of citrus fruits.",
+            detailedExplanation: "Red bell peppers have even more Vitamin C than citrus fruits! They protect your cells from damage and keep your blood vessels strong.",
+            examTip: "Vitamin C is water-soluble and easily destroyed by excessive cooking heat."
+          },
+          {
+            id: "vit_c_amla",
+            label: "Amla / Gooseberry",
+            coords: [74, 30],
+            labelPos: [100, 30],
+            ncertDefinition: "Indian Gooseberry (Amla) — richest natural plant source of Vitamin C.",
+            detailedExplanation: "Amla is the richest natural source of Vitamin C in India. It keeps your gums healthy, prevents scurvy, and fights off infections.",
+            examTip: "Amla retains its Vitamin C even when processed due to natural tannic acid protection."
+          },
+
+          // ── VITAMIN D SOURCES (Bottom-Left) ──
+          {
+            id: "vit_d_fish",
+            label: "Oily Fish",
+            coords: [13, 59],
+            labelPos: [-3, 55],
+            ncertDefinition: "Fish rich in natural cholecalciferol (Vitamin D3).",
+            detailedExplanation: "Oily fish provide natural Vitamin D3, which works like a key to unlock calcium absorption from milk and food into your bones.",
+            examTip: "Vitamin D is essential for calcium deposition in bones and teeth."
+          },
+          {
+            id: "vit_d_salmon",
+            label: "Salmon",
+            coords: [11, 69],
+            labelPos: [-3, 76],
+            ncertDefinition: "Fatty fish tissue containing high levels of fat-soluble Vitamin D and omega-3.",
+            detailedExplanation: "Salmon is rich in Vitamin D and healthy fats, ensuring your skeleton grows strong and preventing bone-weakening conditions like rickets.",
+            examTip: "Deficiency of Vitamin D causes Rickets (bowed legs in children)."
+          },
+          {
+            id: "vit_d_milk",
+            label: "Milk",
+            coords: [22, 66],
+            labelPos: [24, 82],
+            ncertDefinition: "Dairy milk supplying bioavailable calcium alongside Vitamin D.",
+            detailedExplanation: "Drinking milk gives your body both calcium and Vitamin D together, making your bones and teeth hard, strong, and durable.",
+            examTip: "Sunlight exposure helps skin synthesize Vitamin D naturally."
+          },
+          {
+            id: "vit_d_mushrooms",
+            label: "Mushrooms",
+            coords: [18, 77],
+            labelPos: [1, 86],
+            ncertDefinition: "Fungal source capable of synthesizing ergocalciferol (Vitamin D2) under UV light.",
+            detailedExplanation: "Mushrooms absorb sunlight or UV light to produce Vitamin D, offering a plant-friendly way to support your immune system and bone health.",
+            examTip: "One of the few non-animal natural dietary sources of Vitamin D."
+          },
+
+          // ── VITAMIN E SOURCES (Bottom-Middle) ──
+          {
+            id: "vit_e_oil",
+            label: "Vegetable Oil",
+            coords: [43, 63],
+            labelPos: [34, 55],
+            ncertDefinition: "Plant oils (sunflower, olive, wheat germ) rich in alpha-tocopherol (Vitamin E).",
+            detailedExplanation: "Vegetable oils contain Vitamin E, a natural shield that protects cell membranes throughout your body from damage.",
+            examTip: "Vitamin E neutralizes free radicals in cell membranes."
+          },
+          {
+            id: "vit_e_almonds",
+            label: "Almonds & Nuts",
+            coords: [52, 62],
+            labelPos: [56, 52],
+            ncertDefinition: "Tree nuts supplying concentrated Vitamin E and healthy monounsaturated fats.",
+            detailedExplanation: "Almonds provide Vitamin E and healthy fats that nourish your skin cells and protect red blood cells from breaking down.",
+            examTip: "Fat-soluble vitamin protecting cellular lipids."
+          },
+          {
+            id: "vit_e_seeds",
+            label: "Sunflower Seeds",
+            coords: [46, 74],
+            labelPos: [39, 83],
+            ncertDefinition: "Oil-dense seeds packed with Vitamin E, selenium, and essential fatty acids.",
+            detailedExplanation: "Sunflower seeds are packed with Vitamin E, keeping your blood vessels flexible and boosting your body's immune defense.",
+            examTip: "Seeds are exceptionally rich in alpha-tocopherol."
+          },
+
+          // ── VITAMIN K SOURCES (Bottom-Right) ──
+          {
+            id: "vit_k_spinach",
+            label: "Spinach",
+            coords: [76, 58],
+            labelPos: [80, 50],
+            ncertDefinition: "Dark green leafy vegetable rich in Phylloquinone (Vitamin K1).",
+            detailedExplanation: "Spinach is rich in Vitamin K1, which tells your liver to make blood-clotting proteins so small cuts stop bleeding quickly.",
+            examTip: "Deficiency of Vitamin K leads to excessive bleeding from minor cuts."
+          },
+          {
+            id: "vit_k_broccoli",
+            label: "Broccoli",
+            coords: [87, 63],
+            labelPos: [96, 56],
+            ncertDefinition: "Cruciferous vegetable supplying high Vitamin K and glucosinolates.",
+            detailedExplanation: "Broccoli supplies Vitamin K, which guides calcium into your bones and helps your blood clot safely when you get a scrape.",
+            examTip: "Green vegetables are the main dietary source of Vitamin K."
+          },
+          {
+            id: "vit_k_cabbage",
+            label: "Cabbage",
+            coords: [78, 72],
+            labelPos: [70, 84],
+            ncertDefinition: "Leafy green head containing dietary Vitamin K1 and dietary fiber.",
+            detailedExplanation: "Cabbage provides Vitamin K and dietary fiber, keeping your digestive system healthy and supporting normal blood clotting.",
+            examTip: "Essential for prothrombin synthesis in liver."
+          }
+        ]
+      },
+      {
+        id: "seed_structure",
+        title: "Types & Diversity of Seeds",
+        imagePath: "/class 6/seeds.png",
+        fallbackImage: "seeds.png",
+        summary: "Monocot and dicot seeds supplying plant proteins, carbohydrates, and healthy fats.",
+        components: [
+          {
+            id: "maize",
+            label: "Maize / Corn (Monocot)",
+            coords: [18, 25],
+            labelPos: [2, 2],
+            ncertDefinition: "Single cotyledon grain rich in endosperm starch.",
+            detailedExplanation: "Maize (corn) is a monocot grain, meaning it has only one seed leaf (cotyledon). It stores energy as starch in its large endosperm.",
+            examTip: "Monocot seed containing single cotyledon (scutellum)."
+          },
+          {
+            id: "wheat",
+            label: "Wheat Grains (Monocot)",
+            coords: [50, 25],
+            labelPos: [50, 2],
+            ncertDefinition: "Staple monocot cereal grain with fibrous bran and gluten protein.",
+            detailedExplanation: "Wheat is a monocot seed that provides staple energy for bread and rotis. Its outer bran coat is rich in fiber and minerals.",
+            examTip: "Rich source of carbohydrates and dietary fiber."
+          },
+          {
+            id: "kidney_beans",
+            label: "Kidney Beans / Rajma (Dicot)",
+            coords: [80, 25],
+            labelPos: [90, 2],
+            ncertDefinition: "Dicot leguminous seed with two large food-storing cotyledons.",
+            detailedExplanation: "Rajma (kidney bean) is a dicot seed with two large halves (cotyledons) that store proteins to nourish the embryo when it sprouts.",
+            examTip: "Dicot seeds split easily into two equal halves (cotyledons)."
+          },
+          {
+            id: "peas",
+            label: "Green Peas (Dicot)",
+            coords: [18, 68],
+            labelPos: [10, 95],
+            ncertDefinition: "Spherical seeds developed inside pods containing protein and vitamins.",
+            detailedExplanation: "Green peas are dicot seeds protected inside green pods. They store plant protein and sugars for the growing sprout.",
+            examTip: "Mendel used pea plants for his landmark genetics experiments."
+          },
+          {
+            id: "sunflower",
+            label: "Sunflower Seeds (Oilseed)",
+            coords: [50, 68],
+            labelPos: [50, 95],
+            ncertDefinition: "Oil-bearing seeds packed with unsaturated fats and Vitamin E.",
+            detailedExplanation: "Sunflower seeds contain oil-storing cotyledons. The stored fat supplies high energy for the germinating seedling.",
+            examTip: "Rich source of essential fatty acids and Vitamin E."
+          },
+          {
+            id: "chickpeas",
+            label: "Chickpeas / Chana (Dicot)",
+            coords: [80, 68],
+            labelPos: [90, 95],
+            ncertDefinition: "Protein-dense pulses with prominent embryonic root tip.",
+            detailedExplanation: "Chickpeas (chana) are dicot seeds packed with protein. When soaked in water, their tiny embryonic root (radicle) quickly bursts open.",
+            examTip: "Soaked chana seeds germinate rapidly showing sprouting."
+          }
+        ]
+      },
+      {
+        id: "seed_germination",
+        title: "Stages of Seed Germination",
+        imagePath: "/class 6/seed germination.png",
+        fallbackImage: "seed germination.png",
+        summary: "Sequential steps of seed germination from dormant seed to established photosynthetic seedling.",
+        components: [
+          {
+            id: "dormant_seed",
+            label: "Dormant Seed",
+            coords: [7, 60],
+            labelPos: [7, 35],
+            ncertDefinition: "Dry seed with intact seed coat resting in metabolic dormancy.",
+            detailedExplanation: "A dry seed rests in dormancy with a hard protective coat. It stays inactive until it gets water, air, and warmth.",
+            examTip: "Requires water, oxygen, and optimum temperature to break dormancy."
+          },
+          {
+            id: "imbibition",
+            label: "Imbibition & Swelling",
+            coords: [22, 58],
+            labelPos: [22, 33],
+            ncertDefinition: "Rapid water absorption through micropyle pore causing seed expansion.",
+            detailedExplanation: "The seed absorbs water through a tiny pore called the micropyle, swelling up and softening its outer seed coat.",
+            examTip: "Imbibition is a physical process driven by water potential gradient."
+          },
+          {
+            id: "radicle",
+            label: "Radicle (Primary Root)",
+            coords: [38, 62],
+            labelPos: [38, 25],
+            ncertDefinition: "Embryonic root growing downward into soil.",
+            detailedExplanation: "The radicle is the first part to push out of the seed coat. It grows downward into the soil to form the plant's main root.",
+            examTip: "Radicle emerges FIRST during germination and shows positive geotropism."
+          },
+          {
+            id: "plumule",
+            label: "Plumule (Young Shoot)",
+            coords: [52, 40],
+            labelPos: [52, 15],
+            ncertDefinition: "Embryonic shoot growing upward toward sunlight.",
+            detailedExplanation: "The plumule is the embryonic shoot that grows upward toward sunlight, eventually unfolding into stems and green leaves.",
+            examTip: "Plumule exhibits positive phototropism (grows toward light)."
+          },
+          {
+            id: "cotyledons",
+            label: "Cotyledons & First Leaves",
+            coords: [70, 24],
+            labelPos: [70, 5],
+            ncertDefinition: "Seed leaves expanding to supply food until green leaves unfold.",
+            detailedExplanation: "Cotyledons (seed leaves) feed the young sprout using stored food until the plant grows green leaves to make its own food.",
+            examTip: "Epigeal germination lifts cotyledons above soil surface."
+          },
+          {
+            id: "seedling",
+            label: "Established Seedling",
+            coords: [89, 20],
+            labelPos: [89, -5],
+            ncertDefinition: "Independent young plant with functional root system and leaves.",
+            detailedExplanation: "Once the seedling has green leaves and spreading roots, it can perform photosynthesis and live independently as a young plant.",
+            examTip: "Marks the end of germination and start of vegetative plant growth."
+          }
+        ]
+      },
+      {
+        id: "fruit_diversity",
+        title: "Diversity of Fruits & Seed Dispersal",
+        imagePath: "/class 6/Fruits.png",
+        fallbackImage: "Fruits.png",
+        summary: "Structures of fleshy and dry fruits derived from fertilized plant ovaries.",
+        components: [
+          {
+            id: "apple",
+            label: "Apple (Pome / False Fruit)",
+            coords: [18, 30],
+            labelPos: [10, 0],
+            ncertDefinition: "Fleshy fruit formed mostly from swollen floral thalamus.",
+            detailedExplanation: "An apple is a fleshy fruit where the sweet edible part develops from the swollen base of the flower (thalamus).",
+            examTip: "False fruit because edible fleshy part is formed from thalamus, not ovary wall."
+          },
+          {
+            id: "banana",
+            label: "Banana (Parthenocarpic Berry)",
+            coords: [50, 26],
+            labelPos: [50, 0],
+            ncertDefinition: "Seedless fruit developed naturally without fertilization.",
+            detailedExplanation: "Bananas are seedless fruits (parthenocarpic berries) that develop without flower fertilization, providing instant energy.",
+            examTip: "Parthenocarpy means development of fruit without fertilization."
+          },
+          {
+            id: "grapes",
+            label: "Grapes (Cluster Berries)",
+            coords: [82, 28],
+            labelPos: [90, 0],
+            ncertDefinition: "Juicy berries growing in clusters on climbing vines.",
+            detailedExplanation: "Grapes are juicy berries that grow in bunches. Animals eat them and spread the tiny seeds in new locations.",
+            examTip: "Berry fruit where pericarp is entirely fleshy."
+          },
+          {
+            id: "mango",
+            label: "Mango (Drupe / Stone Fruit)",
+            coords: [18, 70],
+            labelPos: [10, 95],
+            ncertDefinition: "Drupe fruit with fleshy mesocarp and hard stony endocarp.",
+            detailedExplanation: "A mango is a stone fruit (drupe) with a juicy middle layer (mesocarp) and a hard inner pit protecting its single seed.",
+            examTip: "National fruit of India; edible part is the fleshy mesocarp."
+          },
+          {
+            id: "orange",
+            label: "Orange (Hesperidium)",
+            coords: [45, 68],
+            labelPos: [45, 95],
+            ncertDefinition: "Modified citrus berry with leathery peel and juice vesicles.",
+            detailedExplanation: "Oranges have a leathery peel filled with oil glands, enclosing juicy segments containing vitamin-rich juice threads.",
+            examTip: "Juicy threads inside orange segments are unicellular glandular hairs."
+          },
+          {
+            id: "pomegranate",
+            label: "Pomegranate (Seed Arils)",
+            coords: [80, 72],
+            labelPos: [90, 95],
+            ncertDefinition: "Leathery fruit filled with ruby-red juicy seed coats (arils).",
+            detailedExplanation: "Pomegranates contain hundreds of juicy ruby-red seeds (arils). The sweet juicy seed coat attracts birds and animals for seed dispersal.",
+            examTip: "Edible portion of pomegranate is the fleshy seed coat (aril)."
+          }
+        ]
+      }
+    ]
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // UNIT 2 — Living Organisms & Their Habitats  (Class 6)
+  // ─────────────────────────────────────────────────────────────────────────────
+  {
+    id: "unit_c6_2",
+    title: "Class 7",
+    grade: "Class 6",
+    ncertChapter: "Chapter 9: Living Organisms and Their Surroundings",
+    description: "Adaptations in desert, aquatic, mountain, and aerial organisms, and the water cycle",
+    topics: [
+      {
+        id: "animal_diversity",
+        title: "Animal Diversity & Ecosystem Habitats",
+        imagePath: "/class 6/Diversity of animals.png",
+        fallbackImage: "Diversity of animals.png",
+        summary: "Interconnected pond and terrestrial ecosystem showcasing diverse animal groups and ecological niches.",
+        components: [
+          {
+            id: "bird",
+            label: "Aerial Birds (Aves)",
+            coords: [26, 14],
+            labelPos: [15, -5],
+            ncertDefinition: "Warm-blooded flying vertebrates with feathers and light hollow bones.",
+            detailedExplanation: "Birds have light hollow bones and feathers, allowing them to fly in the air, build nests in trees, and control insect populations.",
+            examTip: "Pneumatic bones reduce body weight for efficient flight."
+          },
+          {
+            id: "butterfly",
+            label: "Pollinating Insects",
+            coords: [18, 52],
+            labelPos: [0, 45],
+            ncertDefinition: "Winged arthropod undergoing complete metamorphosis (egg, larva, pupa, adult).",
+            detailedExplanation: "Butterflies are flying insects that sip nectar from flowers. As they move from flower to flower, they help plants reproduce through pollination.",
+            examTip: "Insects form the largest class (Insecta) in the animal kingdom."
+          },
+          {
+            id: "cow",
+            label: "Terrestrial Herbivore",
+            coords: [14, 34],
+            labelPos: [0, 25],
+            ncertDefinition: "Large land mammal adapted for grazing vegetation.",
+            detailedExplanation: "Cows are land herbivores with special four-chambered stomachs that allow them to digest tough grass and convert it into milk.",
+            examTip: "Ruminant stomach allows digestion of tough cellulose."
+          },
+          {
+            id: "earthworm",
+            label: "Soil Burrower (Earthworm)",
+            coords: [37, 24],
+            labelPos: [37, 0],
+            ncertDefinition: "Segmented annelid worm burrowing through moist soil.",
+            detailedExplanation: "Earthworms burrow through moist soil, swallowing dirt and leaves. They loosen and aerate the soil, making it fertile for plant roots.",
+            examTip: "Called 'Farmer's Friend' because it improves soil fertility."
+          },
+          {
+            id: "ant",
+            label: "Social Insects (Ants)",
+            coords: [53, 19],
+            labelPos: [53, 5],
+            ncertDefinition: "Colonial arthropods working in organized division of labor.",
+            detailedExplanation: "Ants are social insects that live together in organized colonies underground, cleaning up organic waste and aerating the soil.",
+            examTip: "Exhibits complex social behavior and pheromone communication."
+          },
+          {
+            id: "snail",
+            label: "Shell-bearing Mollusc",
+            coords: [62, 31],
+            labelPos: [70, 0],
+            ncertDefinition: "Soft-bodied invertebrate protected by a hard calcium carbonate shell.",
+            detailedExplanation: "Snails are soft-bodied creatures protected by a hard spiral shell. They glide slowly on a muscular foot lubricated by sticky mucus.",
+            examTip: "Moves on a muscular foot lubricated by mucus secretor."
+          },
+          {
+            id: "frog",
+            label: "Amphibian (Frog)",
+            coords: [62, 49],
+            labelPos: [102, 35],
+            ncertDefinition: "Cold-blooded vertebrate living in both water and on land.",
+            detailedExplanation: "Frogs are amphibians that live both in water and on land. They breathe through gills as tadpoles and through lungs/skin as adults.",
+            examTip: "Respires through moist skin in water and lungs on land."
+          },
+          {
+            id: "fish",
+            label: "Aquatic Fish (Pisces)",
+            coords: [55, 73],
+            labelPos: [65, 102],
+            ncertDefinition: "Streamlined vertebrate equipped with gills and fins for underwater life.",
+            detailedExplanation: "Fish live underwater using a streamlined body shape to swim easily and gills to extract dissolved oxygen from water.",
+            examTip: "Gills extract dissolved oxygen from water via countercurrent flow."
+          }
+        ]
+      },
+      {
+        id: "fish_adaptation",
+        title: "Aquatic Adaptation in Fish",
+        imagePath: "/class 6/Fish.png",
+        fallbackImage: "Fish.png",
+        summary: "Specialized anatomical body structures enabling fish to move smoothly and respire underwater.",
+        components: [
+          {
+            id: "streamlined_body",
+            label: "Streamlined Body Shape",
+            coords: [45, 45],
+            labelPos: [45, 95],
+            ncertDefinition: "Tapered spindle shape at both head and tail ends.",
+            detailedExplanation: "A fish has a smooth, spindle-shaped body that tapers at both ends, helping it slice through water with very little friction or effort.",
+            examTip: "High-yield question: 'Why is a fish body streamlined?' -> To reduce water friction."
+          },
+          {
+            id: "gills_operculum",
+            label: "Operculum (Gill Cover)",
+            coords: [21, 46],
+            labelPos: [15, 20],
+            ncertDefinition: "Bony flap protecting delicate internal gill filaments.",
+            detailedExplanation: "The operculum is a bony flap covering red gill filaments. As water flows through the mouth and over the gills, oxygen passes into the blood.",
+            examTip: "Fish absorb dissolved oxygen from water through gill capillaries."
+          },
+          {
+            id: "dorsal_fin",
+            label: "Dorsal Fin",
+            coords: [55, 15],
+            labelPos: [55, 2],
+            ncertDefinition: "Sturdy median fin situated on the back of the fish.",
+            detailedExplanation: "The dorsal fin on the fish's back acts like a stabilizer, keeping the fish upright and preventing it from rolling over in currents.",
+            examTip: "Unpaired fin providing stability in water."
+          },
+          {
+            id: "caudal_fin",
+            label: "Caudal (Tail) Fin",
+            coords: [88, 48],
+            labelPos: [98, 48],
+            ncertDefinition: "Powerful fin located at the posterior end of the tail.",
+            detailedExplanation: "The tail fin (caudal fin) pushes against the water like a paddle, propelling the fish forward and helping it change direction quickly.",
+            examTip: "Primary organ for forward propulsion and directional steering."
+          },
+          {
+            id: "pectoral_fin",
+            label: "Pectoral & Pelvic Fins",
+            coords: [28, 62],
+            labelPos: [20, 88],
+            ncertDefinition: "Paired fins positioned on sides and lower belly.",
+            detailedExplanation: "Paired side fins (pectoral and pelvic fins) help the fish steer, balance, hover in place, and stop smoothly.",
+            examTip: "Homologous to forelimbs and hindlimbs of terrestrial vertebrates."
+          },
+          {
+            id: "scales",
+            label: "Slippery Scales & Mucus",
+            coords: [45, 30],
+            labelPos: [30, 10],
+            ncertDefinition: "Flexible overlapping waterproof scales coated in slime.",
+            detailedExplanation: "Flexible overlapping scales coated with slippery slime protect the fish's skin from water damage, parasites, and predators.",
+            examTip: "Mucus coating makes fish slippery to escape predators."
+          }
+        ]
+      },
+      {
+        id: "camel_adaptation",
+        title: "Desert Adaptation in Camels",
+        imagePath: "/class 6/Camel.png",
+        fallbackImage: "Camel.png",
+        summary: "Anatomical and physiological traits enabling camels to thrive in hot arid desert environments.",
+        components: [
+          {
+            id: "hump",
+            label: "Fatty Hump",
+            coords: [60, 10],
+            labelPos: [60, -5],
+            ncertDefinition: "Dorsal mound containing concentrated adipose fat reserves.",
+            detailedExplanation: "A camel's hump stores fat (not water!). When food is scarce in the desert, the camel breaks down this fat for energy and water.",
+            examTip: "Common myth buster: Hump stores FAT, NOT liquid water directly."
+          },
+          {
+            id: "padded_feet",
+            label: "Broad Flat Padded Feet",
+            coords: [52, 92],
+            labelPos: [52, 102],
+            ncertDefinition: "Large cushioned hooves with thick elastic soles.",
+            detailedExplanation: "Camels have wide, flat, cushioned hooves. The large surface area spreads out their weight so they don't sink into hot desert sand.",
+            examTip: "Large surface area reduces pressure on sand (Pressure = Force/Area)."
+          },
+          {
+            id: "long_legs",
+            label: "Long Slender Legs",
+            coords: [52, 70],
+            labelPos: [30, 75],
+            ncertDefinition: "Elongated limbs elevating the main torso.",
+            detailedExplanation: "Long, strong legs lift the camel's main body high above the scorching ground heat radiating off the desert sand.",
+            examTip: "Distance from ground prevents body overheating from desert surface heat."
+          },
+          {
+            id: "slit_nostrils",
+            label: "Slit Nostrils & Muscular Lips",
+            coords: [5, 13],
+            labelPos: [3, 22],
+            ncertDefinition: "Nostrils with tight sphincter muscles and tough leathery mouth.",
+            detailedExplanation: "A camel can squeeze its nostrils shut during dust storms to keep sand out, and its tough mouth can chew sharp cactus thorns!",
+            examTip: "Prevents sand inhalation during harsh desert sandstorms."
+          },
+          {
+            id: "eyelashes",
+            label: "Double Eyelashes & Eyebrows",
+            coords: [16, 10],
+            labelPos: [10, -5],
+            ncertDefinition: "Long interlocking eyelash hairs shielding prominent eyes.",
+            detailedExplanation: "Long double rows of thick interlocking eyelashes shield the camel's eyes from blowing sand grains and bright desert sunlight.",
+            examTip: "Physical barrier protecting delicate eye membranes in sandstorms."
+          }
+        ]
+      },
+      {
+        id: "bird_adaptations",
+        title: "Avian Adaptations (Duck vs Pigeon)",
+        imagePath: "/class 6/Birds.png",
+        fallbackImage: "Birds.png",
+        summary: "Comparison between aquatic swimming adaptations (Duck) and aerial flight adaptations (Pigeon).",
+        components: [
+          {
+            id: "webbed_feet",
+            label: "Webbed Feet (Duck)",
+            coords: [25, 82],
+            labelPos: [15, 95],
+            ncertDefinition: "Flexible skin webs connecting front toes on feet.",
+            detailedExplanation: "Ducks have skin webs connecting their toes. These webbed feet act like paddles in the water to push the duck forward while swimming.",
+            examTip: "Classic aquatic adaptation in waterfowl."
+          },
+          {
+            id: "flat_beak",
+            label: "Flat Scoop Beak (Duck)",
+            coords: [9, 23],
+            labelPos: [2, 15],
+            ncertDefinition: "Broad flattened bill with serrated edges.",
+            detailedExplanation: "Ducks have broad, flat beaks with tiny side ridges that scoop up muddy water and filter out small plants, insects, and worms.",
+            examTip: "Serrated edges act as a natural strainer."
+          },
+          {
+            id: "hooked_beak",
+            label: "Grain-Crushing Beak (Pigeon)",
+            coords: [57, 22],
+            labelPos: [48, 12],
+            ncertDefinition: "Short, stout, pointed beak.",
+            detailedExplanation: "Pigeons have short, hard, pointed beaks designed to pick up dry seeds from the ground and crush hard grain shells easily.",
+            examTip: "Adaptation for granivorous (seed-eating) diet."
+          },
+          {
+            id: "perching_feet",
+            label: "Perching Claws (Pigeon)",
+            coords: [68, 80],
+            labelPos: [78, 92],
+            ncertDefinition: "Slender toes with sharp claws (3 forward, 1 backward).",
+            detailedExplanation: "Pigeons have three toes facing forward and one toe facing backward, allowing them to clamp tightly onto tree branches even while sleeping.",
+            examTip: "Perching tendon locks toes automatically when knees bend."
+          },
+          {
+            id: "flight_feathers",
+            label: "Flight Feathers & Hollow Bones",
+            coords: [75, 52],
+            labelPos: [95, 40],
+            ncertDefinition: "Light aerodynamic feathers and air-filled (pneumatic) bones.",
+            detailedExplanation: "Light, overlapping flight feathers catch the air to create lift, while hollow bones keep the bird's body light enough to fly easily.",
+            examTip: "Pneumatic bones contain air cavities connected to respiratory air sacs."
+          }
+        ]
+      },
+      {
+        id: "goat_adaptation",
+        title: "Mountain & Terrestrial Herbivore Adaptation",
+        imagePath: "/class 6/Goat.png",
+        fallbackImage: "Goat.png",
+        summary: "Morphological adaptations enabling goats to climb rocky mountain terrain and withstand cold climates.",
+        components: [
+          {
+            id: "horns",
+            label: "Protective Horns",
+            coords: [22, 6],
+            labelPos: [15, -5],
+            ncertDefinition: "Curved permanent keratin horns anchored on skull.",
+            detailedExplanation: "Mountain goats have strong, curved horns anchored on their skull to defend themselves against predators like wolves and snow leopards.",
+            examTip: "Horns grow continuously throughout life unlike deciduous antlers."
+          },
+          {
+            id: "cloven_hooves",
+            label: "Flexible Cloven Hooves",
+            coords: [43, 92],
+            labelPos: [43, 102],
+            ncertDefinition: "Split hooves with soft rubbery inner pads.",
+            detailedExplanation: "Split hooves with soft, rubbery inner pads give mountain goats a non-slip grip on steep, jagged, rocky mountain cliffs.",
+            examTip: "Adaptation for agile climbing on high mountain cliffs."
+          },
+          {
+            id: "fur_coat",
+            label: "Insulating Woolly Coat",
+            coords: [55, 35],
+            labelPos: [65, 5],
+            ncertDefinition: "Dense outer hair with soft under-fur layer.",
+            detailedExplanation: "A thick coat of coarse outer hair and soft woolly under-fur traps body heat, keeping the goat warm during freezing mountain winters.",
+            examTip: "Under-fur yields fine thermal wool like Pashmina."
+          },
+          {
+            id: "incisors",
+            label: "Grazing Teeth & Lips",
+            coords: [13, 31],
+            labelPos: [2, 35],
+            ncertDefinition: "Sharp lower incisors meeting a hard upper dental pad.",
+            detailedExplanation: "Sharp lower front teeth meet a tough pad on the upper jaw, letting the goat clip short mountain grass and thorny bushes easily.",
+            examTip: "Herbivores lack upper incisors; use hard dental pad to shear grass."
+          },
+          {
+            id: "udder",
+            label: "Mammary Gland (Udder)",
+            coords: [71, 62],
+            labelPos: [100, 65],
+            ncertDefinition: "Milk-secreting organ in female mammals.",
+            detailedExplanation: "Female goats produce nutrient-rich milk in their udder to feed and nourish their young kids as they grow.",
+            examTip: "Mammalian characteristic defining class Mammalia."
+          }
+        ]
+      },
+      {
+        id: "frog_life_cycle",
+        title: "Life Cycle of a Frog (Metamorphosis)",
+        imagePath: "/class 6/Frog life.png",
+        fallbackImage: "Frog life.png",
+        summary: "Complete metamorphosis from aquatic egg and gill-breathing tadpole to air-breathing adult frog.",
+        components: [
+          {
+            id: "egg_cluster",
+            label: "Frogspawn (Egg Cluster)",
+            coords: [51, 14],
+            labelPos: [51, -5],
+            ncertDefinition: "Jelly-coated floating clusters of fertilized eggs laid in freshwater.",
+            detailedExplanation: "Frogs lay thousands of eggs (frogspawn) in fresh pond water, wrapped in a protective jelly layer that keeps them safe and moist.",
+            examTip: "External fertilization occurs in water."
+          },
+          {
+            id: "embryo",
+            label: "Developing Embryo",
+            coords: [77, 21],
+            labelPos: [92, 15],
+            ncertDefinition: "Early embryonic stage growing inside protective egg membrane.",
+            detailedExplanation: "Inside each jelly egg, a tiny embryo grows, feeding on stored yolk until it hatches into a swimming larva.",
+            examTip: "Nourished by yolk stored inside egg."
+          },
+          {
+            id: "early_tadpole",
+            label: "Aquatic Tadpole (Gills)",
+            coords: [82, 45],
+            labelPos: [100, 40],
+            ncertDefinition: "Fish-like herbivorous larva with long tail and external gills.",
+            detailedExplanation: "A newly hatched tadpole looks like a small fish with a long swimming tail and feather-like gills to breathe underwater.",
+            examTip: "Tadpoles excrete ammonia (ammonotelic) like fish."
+          },
+          {
+            id: "hindleg_tadpole",
+            label: "Tadpole with Hind Legs",
+            coords: [78, 73],
+            labelPos: [90, 88],
+            ncertDefinition: "Transition stage where hind legs sprout first.",
+            detailedExplanation: "As the tadpole grows, two strong hind legs sprout first. Internal lungs begin forming to prepare it for breathing air on land.",
+            examTip: "Metamorphosis is controlled by thyroid hormone (thyroxine)."
+          },
+          {
+            id: "froglet",
+            label: "Froglet (Four Legs & Tail)",
+            coords: [52, 85],
+            labelPos: [52, 102],
+            ncertDefinition: "Young frog with 4 legs while tail is gradually reabsorbed.",
+            detailedExplanation: "The froglet grows front legs while its tail is slowly absorbed back into its body for nutrients as its mouth widens.",
+            examTip: "Tail is digested internally by lysosomal enzymes (autophagy)."
+          },
+          {
+            id: "adult_frog",
+            label: "Adult Air-Breathing Frog",
+            coords: [20, 18],
+            labelPos: [5, 10],
+            ncertDefinition: "Tailless amphibious adult with lungs and webbed feet.",
+            detailedExplanation: "The fully grown adult frog has no tail, strong jumping legs, and lungs. It can hop onto land and hunt insects.",
+            examTip: "Adult frogs excrete urea (ureotelic) and respire via skin and lungs."
+          }
+        ]
+      },
+      {
+        id: "water_cycle",
+        title: "The Global Water Cycle",
+        imagePath: "/class 6/Water cycle.png",
+        fallbackImage: "Water cycle.png",
+        summary: "Continuous circulation of water between Earth's surface and atmosphere driven by solar energy.",
+        components: [
+          {
+            id: "evaporation",
+            label: "Solar Evaporation",
+            coords: [16, 40],
+            labelPos: [0, 35],
+            ncertDefinition: "Conversion of liquid surface water into invisible water vapor by solar heat.",
+            detailedExplanation: "Heat from the sun warms water in oceans, lakes, and rivers, turning liquid water into invisible water vapor that rises into the sky.",
+            examTip: "Primary driver of fresh water generation on Earth."
+          },
+          {
+            id: "transpiration",
+            label: "Plant Transpiration",
+            coords: [45, 45],
+            labelPos: [35, 30],
+            ncertDefinition: "Evaporation of excess water from leaf stomata into air.",
+            detailedExplanation: "Plants absorb water from soil through roots and release excess water vapor into the air through microscopic leaf pores (stomata).",
+            examTip: "Forests contribute massively to atmospheric humidity via transpiration."
+          },
+          {
+            id: "condensation",
+            label: "Atmospheric Condensation",
+            coords: [56, 10],
+            labelPos: [56, -3],
+            ncertDefinition: "Cooling of rising water vapor to form tiny water droplets (clouds).",
+            detailedExplanation: "As warm water vapor rises into the cooler atmosphere, it cools down and clumps together around dust particles to form clouds.",
+            examTip: "Requires microscopic dust particles (condensation nuclei)."
+          },
+          {
+            id: "precipitation",
+            label: "Precipitation (Rain / Snow)",
+            coords: [86, 24],
+            labelPos: [95, -5],
+            ncertDefinition: "Falling of condensed water droplets as rain, snow, or hail.",
+            detailedExplanation: "When water droplets inside clouds become too heavy to float in the air, they fall back to Earth as rain, snow, hail, or sleet.",
+            examTip: "Occurs when cloud droplets become too heavy to remain suspended."
+          },
+          {
+            id: "runoff",
+            label: "Surface Runoff",
+            coords: [64, 68],
+            labelPos: [85, 102],
+            ncertDefinition: "Flow of rainwater across land slopes into streams and rivers.",
+            detailedExplanation: "Rainwater flows over land slopes into streams, rivers, and lakes, eventually flowing back into oceans to restart the cycle.",
+            examTip: "Can cause soil erosion if land lacks vegetation cover."
+          },
+          {
+            id: "collection",
+            label: "Groundwater Collection",
+            coords: [64, 90],
+            labelPos: [64, 102],
+            ncertDefinition: "Seepage of rainwater into soil forming underground aquifers.",
+            detailedExplanation: "Some rainwater soaks deep into the ground (infiltration) to form underground water reserves (aquifers) that feed wells and springs.",
+            examTip: "Process of water entering soil is called infiltration."
+          }
+        ]
+      },
+      {
+        id: "photosynthesis_process",
+        title: "Process of Photosynthesis in Plants",
+        imagePath: "/Class 7/photosynthesis.png",
+        fallbackImage: "photosynthesis.png",
+        summary: "Autotrophic food production process in leaves converting CO₂ and water into glucose using light and chlorophyll.",
+        components: [
+          {
+            id: "sunlight",
+            label: "Solar Radiant Energy",
+            coords: [15, 10],
+            labelPos: [5, -5],
+            ncertDefinition: "Light energy from the Sun absorbed by green chlorophyll.",
+            detailedExplanation: "Sunlight brings radiant energy to green leaves. Chlorophyll captures this light to power the plant's food-making factory.",
+            examTip: "Sunlight is the ultimate source of energy for all living organisms."
+          },
+          {
+            id: "carbon_dioxide",
+            label: "Carbon Dioxide (CO₂) Intake",
+            coords: [8, 30],
+            labelPos: [2, 45],
+            ncertDefinition: "Atmospheric CO₂ gas entering leaf through stomatal pores.",
+            detailedExplanation: "Carbon dioxide gas enters the leaf from the surrounding air through microscopic pores called stomata.",
+            examTip: "Enters via stomata guarded by crescent-shaped guard cells."
+          },
+          {
+            id: "water_roots",
+            label: "Water & Mineral Transport",
+            coords: [8, 85],
+            labelPos: [2, 108],
+            ncertDefinition: "Soil water absorbed by root hairs and conducted by xylem.",
+            detailedExplanation: "Roots absorb water and minerals from the soil. Xylem tubes carry this water up through the stem to the leaves.",
+            examTip: "Transported upward against gravity through xylem tissue."
+          },
+          {
+            id: "chloroplast_leaf",
+            label: "Chloroplast & Chlorophyll",
+            coords: [65, 40],
+            labelPos: [65, 5],
+            ncertDefinition: "Green plastid organelle containing light-absorbing chlorophyll.",
+            detailedExplanation: "Chloroplasts are green kitchen organelles inside leaf cells where light energy combines carbon dioxide and water to make food.",
+            examTip: "Chlorophyll selectively absorbs red and blue light while reflecting green."
+          },
+          {
+            id: "stomata_transpiration",
+            label: "Stomata & Transpiration",
+            coords: [72, 80],
+            labelPos: [72, 100],
+            ncertDefinition: "Microscopic pores on leaf surface enclosed by guard cells.",
+            detailedExplanation: "Stomata are tiny openings guarded by crescent-shaped guard cells that open to let gases in/out and release excess water vapor.",
+            examTip: "Guard cells swell (turgid) to open stomata and shrink (flaccid) to close."
+          },
+          {
+            id: "oxygen_release",
+            label: "Oxygen Gas (O₂) Byproduct",
+            coords: [95, 38],
+            labelPos: [98, 25],
+            ncertDefinition: "Oxygen gas released into air during photolysis of water.",
+            detailedExplanation: "During photosynthesis, water molecules split open, releasing fresh oxygen gas into the air for humans and animals to breathe!",
+            examTip: "Oxygen released comes strictly from WATER (H₂O), NOT from CO₂."
+          },
+          {
+            id: "glucose_synthesis",
+            label: "Glucose / Starch Synthesis",
+            coords: [95, 58],
+            labelPos: [98, 75],
+            ncertDefinition: "Simple sugar (C₆H₁₂O₆) synthesized and stored as insoluble starch.",
+            detailedExplanation: "The plant makes simple sugar (glucose) for instant energy, then packs extra glucose into stored starch in leaves, roots, and fruits.",
+            examTip: "Iodine solution turns blue-black in the presence of stored leaf starch."
+          }
+        ]
+      },
+      {
+        id: "cow_ruminant_digestion",
+        title: "Ruminant Digestion (Cow Stomach)",
+        imagePath: "/Class 7/cows digestive system.png",
+        fallbackImage: "cows digestive system.png",
+        summary: "Specialized 4-chambered stomach in grass-eating mammals designed for cellulose fermentation and cud chewing.",
+        components: [
+          {
+            id: "esophagus_mouth",
+            label: "Mouth & Esophagus",
+            coords: [15, 30],
+            labelPos: [5, 60],
+            ncertDefinition: "Ingestion of grass mixed quickly with saliva without thorough chewing.",
+            detailedExplanation: "Cows swallow grass quickly with little chewing. The esophagus carries this unchewed grass straight into the first stomach chamber.",
+            examTip: "Grass-eating animals swallow food quickly and store it in the rumen."
+          },
+          {
+            id: "rumen",
+            label: "Rumen (1st Chamber)",
+            coords: [38, 43],
+            labelPos: [30, -5],
+            ncertDefinition: "First and largest stomach chamber hosting cellulose-digesting microbes.",
+            detailedExplanation: "The rumen is the largest chamber filled with millions of helpful bacteria that break down tough plant fiber (cellulose) into cud.",
+            examTip: "Symbiotic bacteria in rumen produce cellulase enzyme to digest cellulose."
+          },
+          {
+            id: "reticulum",
+            label: "Reticulum (2nd Chamber)",
+            coords: [54, 45],
+            labelPos: [44, 5],
+            ncertDefinition: "Honeycomb-lined stomach sac.",
+            detailedExplanation: "The honeycomb-lined reticulum forms small balls of cud and pushes them back up to the mouth for thorough re-chewing (rumination).",
+            examTip: "Honeycomb appearance earns it the name 'reticulum'."
+          },
+          {
+            id: "omasum",
+            label: "Omasum (3rd Chamber)",
+            coords: [62, 45],
+            labelPos: [54, -5],
+            ncertDefinition: "Chamber with leaf-like muscular folds.",
+            detailedExplanation: "After the cow re-chews its cud, it swallows it into the omasum, which squeezes out and absorbs excess water.",
+            examTip: "Parallel muscular folds resemble pages of a book."
+          },
+          {
+            id: "abomasum",
+            label: "Abomasum (True Stomach)",
+            coords: [72, 48],
+            labelPos: [68, 5],
+            ncertDefinition: "Glandular fourth chamber secretes gastric juices.",
+            detailedExplanation: "The abomasum is the true stomach. Gastric juices containing acid and pepsin enzymes break down proteins for nutrition.",
+            examTip: "Equivalent to human stomach where chemical enzymatic digestion occurs."
+          },
+          {
+            id: "small_intestine",
+            label: "Small Intestine",
+            coords: [78, 28],
+            labelPos: [82, -5],
+            ncertDefinition: "Long coiled tube receiving pancreatic and liver secretions.",
+            detailedExplanation: "The long small intestine receives pancreatic and liver juices to complete digestion and absorb nutrients into the blood.",
+            examTip: "Villi absorb amino acids, fatty acids, and simple sugars."
+          },
+          {
+            id: "large_intestine",
+            label: "Large Intestine & Caecum",
+            coords: [88, 20],
+            labelPos: [95, 5],
+            ncertDefinition: "Large sac-like caecum between small and large intestine.",
+            detailedExplanation: "The large intestine and caecum absorb remaining water and minerals, forming solid dung that is excreted.",
+            examTip: "Caecum in ruminants is large and contains additional cellulose-digesting bacteria."
+          }
+        ]
+      },
+      {
+        id: "bird_digestive_system",
+        title: "Avian Digestive System (Pigeon)",
+        imagePath: "/Class 7/bird digestive system.png",
+        fallbackImage: "bird digestive system.png",
+        summary: "Toothless bird digestive tract with crop storage, proventriculus, and muscular grinding gizzard.",
+        components: [
+          {
+            id: "beak_mouth",
+            label: "Beak & Mouth",
+            coords: [15, 16],
+            labelPos: [5, 0],
+            ncertDefinition: "Toothless lightweight beak for seizing seeds.",
+            detailedExplanation: "Birds have no teeth! Their lightweight beak picks up seeds and swallows them whole with saliva to keep their body light for flight.",
+            examTip: "Lack of teeth reduces bird body weight for flight."
+          },
+          {
+            id: "esophagus",
+            label: "Esophagus",
+            coords: [22, 28],
+            labelPos: [0, 22],
+            ncertDefinition: "Muscular tube connecting mouth to crop.",
+            detailedExplanation: "The esophagus is a stretchy muscular tube that slides swallowed seeds down the bird's neck into storage.",
+            examTip: "Expands easily to accommodate large seeds."
+          },
+          {
+            id: "crop",
+            label: "Crop (Storage Pouch)",
+            coords: [26, 45],
+            labelPos: [2, 45],
+            ncertDefinition: "Expanded pouch of the lower esophagus.",
+            detailedExplanation: "The crop is a storage pouch at the base of the neck that softens and moistens hard seeds before they enter the stomach.",
+            examTip: "Pigeons produce 'crop milk' here to feed young chicks."
+          },
+          {
+            id: "proventriculus",
+            label: "Proventriculus (Glandular Stomach)",
+            coords: [37, 45],
+            labelPos: [42, 20],
+            ncertDefinition: "Anterior glandular chamber of bird stomach.",
+            detailedExplanation: "The proventriculus is the first stomach chamber that secretes strong digestive acid and enzymes onto the swallowed seeds.",
+            examTip: "Corresponds to chemical gastric digestion in mammals."
+          },
+          {
+            id: "gizzard",
+            label: "Gizzard (Muscular Stomach)",
+            coords: [45, 58],
+            labelPos: [55, 27],
+            ncertDefinition: "Thick muscular organ containing swallowed grit and small stones.",
+            detailedExplanation: "Because birds lack teeth, the muscular gizzard contains tiny swallowed pebbles that grind and crush hard seeds into a smooth paste!",
+            examTip: "Functions like teeth to grind food mechanically."
+          },
+          {
+            id: "liver",
+            label: "Liver",
+            coords: [34, 60],
+            labelPos: [20, 75],
+            ncertDefinition: "Large reddish organ secreting bile juice.",
+            detailedExplanation: "The liver secretes greenish bile juice that breaks down fats into tiny droplets for easy digestion.",
+            examTip: "Bile is stored or released into duodenal loop."
+          },
+          {
+            id: "pancreas",
+            label: "Pancreas",
+            coords: [48, 72],
+            labelPos: [50, 85],
+            ncertDefinition: "Glandular organ nestled in small intestine loop.",
+            detailedExplanation: "The pancreas secretes digestive enzymes into the small intestine to break down starches, proteins, and fats.",
+            examTip: "Produces amylase, trypsin, and lipase enzymes."
+          },
+          {
+            id: "small_intestine",
+            label: "Small Intestine",
+            coords: [58, 64],
+            labelPos: [65, 82],
+            ncertDefinition: "Long coiled intestine for absorption.",
+            detailedExplanation: "The small intestine absorbs digested nutrients through its inner lining into the bloodstream to power the bird's body.",
+            examTip: "Villi increase surface area for maximum absorption."
+          },
+          {
+            id: "large_intestine",
+            label: "Large Intestine (Colon)",
+            coords: [67, 60],
+            labelPos: [78, 45],
+            ncertDefinition: "Short intestine section absorbing water.",
+            detailedExplanation: "The short large intestine quickly reabsorbs water to conserve hydration while keeping waste weight minimal for flying.",
+            examTip: "Very short in birds to minimize waste retention weight."
+          },
+          {
+            id: "cloaca",
+            label: "Cloaca",
+            coords: [75, 72],
+            labelPos: [82, 85],
+            ncertDefinition: "Terminal common chamber for digestive, excretory, and reproductive systems.",
+            detailedExplanation: "The cloaca is the single exit chamber where digestive waste and white paste-like uric acid are eliminated together.",
+            examTip: "Birds excrete uric acid paste to conserve body water."
+          }
+        ]
+      }
+    ]
+  },
+
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // UNIT 4 — Plant Reproduction & Ecosystem Dynamics  (Class 8)
+  // ─────────────────────────────────────────────────────────────────────────────
+  {
+    id: "unit_c8_1",
+    title: "Class 8",
+    grade: "Class 8",
+    ncertChapter: "Chapter 7 & 8: Reproduction in Plants and Ecosystems",
+    description: "Floral anatomy of Hibiscus and ecological food chains",
+    topics: [
+      {
+        id: "hibiscus_flower_structure",
+        title: "Anatomy of a Flower (Hibiscus)",
+        imagePath: "/Class 8/Hibiscus.png",
+        fallbackImage: "Hibiscus.png",
+        summary: "Detailed reproductive anatomy of a complete bisexual flower detailing pistil, stamens, petals, and sepals.",
+        components: [
+          {
+            id: "stigma",
+            label: "Stigma (Female Apex)",
+            coords: [51, 5],
+            labelPos: [65, 2],
+            ncertDefinition: "Sticky terminal lobes of the female pistil (carpel).",
+            keyFunction: "Receives pollen grains during wind or insect pollination.",
+            examTip: "Sticky surface traps pollen grains and stimulates pollen tube growth."
+          },
+          {
+            id: "style",
+            label: "Style (Pollen Corridor)",
+            coords: [50, 35],
+            labelPos: [95, 25],
+            ncertDefinition: "Long red tubular column connecting stigma to ovary.",
+            keyFunction: "Guides pollen tubes carrying male gametes down to ovary.",
+            examTip: "In Hibiscus, filaments fuse around the style forming a stamina tube."
+          },
+          {
+            id: "anther_stamen",
+            label: "Anthers & Filaments (Stamens)",
+            coords: [45, 21],
+            labelPos: [20, 10],
+            ncertDefinition: "Male reproductive organ (Androecium) with yellow anthers.",
+            keyFunction: "Produces male microspores (pollen grains) containing male gametes.",
+            examTip: "Anther + Filament = Stamen (Male reproductive unit)."
+          },
+          {
+            id: "petals",
+            label: "Petals (Corolla)",
+            coords: [25, 45],
+            labelPos: [0, 40],
+            ncertDefinition: "Vibrantly colored red floral whorl.",
+            keyFunction: "Attracts insect pollinators like bees and butterflies for cross-pollination.",
+            examTip: "Petals often secrete sweet nectar at their base."
+          },
+          {
+            id: "sepals",
+            label: "Sepals (Calyx)",
+            coords: [45, 68],
+            labelPos: [30, 72],
+            ncertDefinition: "Outer green leaf-like protective whorl.",
+            keyFunction: "Protects inner floral parts during unopened flower bud stage.",
+            examTip: "Calyx is the outermost whorl of a flower."
+          },
+          {
+            id: "pedicel",
+            label: "Pedicel & Receptacle",
+            coords: [50, 85],
+            labelPos: [75, 90],
+            ncertDefinition: "Basal floral stalk holding flower upright.",
+            keyFunction: "Supports all four floral whorls and connects flower to stem.",
+            examTip: "Swollen tip of pedicel is called the thalamus or receptacle."
+          }
+        ]
+      },
+      {
+        id: "ecosystem_food_chain",
+        title: "Trophic Levels & Ecosystem Food Chain",
+        imagePath: "/Class 8/Food chain.png",
+        fallbackImage: "Food chain.png",
+        summary: "Linear transfer of energy through producers, primary consumers, secondary consumers, tertiary consumers, and decomposers.",
+        components: [
+          {
+            id: "producers",
+            label: "Producers (Green Grass)",
+            coords: [11, 60],
+            labelPos: [2, 80],
+            ncertDefinition: "Autotrophic green plants occupying 1st trophic level.",
+            keyFunction: "Converts solar radiant energy into chemical energy (glucose) via photosynthesis.",
+            examTip: "All food chains ALWAYS begin with green plant producers."
+          },
+          {
+            id: "primary_consumer",
+            label: "Primary Consumer (Grasshopper)",
+            coords: [20, 23],
+            labelPos: [10, 10],
+            ncertDefinition: "Herbivorous insect occupying 2nd trophic level.",
+            keyFunction: "Feeds directly on green producers to obtain energy.",
+            examTip: "Herbivores are always primary consumers."
+          },
+          {
+            id: "secondary_consumer",
+            label: "Secondary Consumer (Frog)",
+            coords: [45, 18],
+            labelPos: [45, 0],
+            ncertDefinition: "Carnivorous amphibian occupying 3rd trophic level.",
+            keyFunction: "Preys upon herbivorous insects (primary consumers).",
+            examTip: "First carnivore level in the food chain."
+          },
+          {
+            id: "tertiary_consumer",
+            label: "Tertiary Consumer (Snake)",
+            coords: [72, 20],
+            labelPos: [72, 0],
+            ncertDefinition: "Carnivorous reptile occupying 4th trophic level.",
+            keyFunction: "Feeds on secondary consumers (frogs).",
+            examTip: "Higher-level carnivore in grassland ecosystems."
+          },
+          {
+            id: "apex_predator",
+            label: "Apex Predator (Hawk / Eagle)",
+            coords: [84, 52],
+            labelPos: [99, 40],
+            ncertDefinition: "Top avian carnivore occupying highest trophic level.",
+            keyFunction: "Preys on snakes and small mammals with no natural predators.",
+            examTip: "Energy decreases at higher trophic levels (10% Law of Energy Transfer)."
+          },
+          {
+            id: "decomposers",
+            label: "Decomposers (Fungi & Earthworms)",
+            coords: [48, 82],
+            labelPos: [48, 102],
+            ncertDefinition: "Saprophytic micro-organisms and detritivores.",
+            keyFunction: "Breaks down dead organic matter, recycling minerals back to soil.",
+            examTip: "Decomposers complete the nutrient cycle in ecosystems."
+          }
+        ]
+      }
+    ]
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // UNIT 5 — The Fundamental Unit of Life  (Class 9)
   // ─────────────────────────────────────────────────────────────────────────────
   {
     id: "unit1",
-    title: "Unit 1: The Fundamental Unit of Life",
+    title: "Class 9",
     grade: "Class 9",
     ncertChapter: "Chapter 5: The Fundamental Unit of Life",
     description: "Structure, cell organelles, cell division (Mitosis & Meiosis)",
@@ -30,7 +1280,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "animal_cell",
         title: "Animal Cell Structure",
-        imagePath: "Class 9/AnimalCell_NoNames.png",
+        imagePath: "/Biology/Class 9/AnimalCell_NoNames.png",
         fallbackImage: "AnimalCell_NoNames.png",
         summary: "Eukaryotic cell lacking cell wall and chloroplasts, enclosed by plasma membrane.",
         components: [
@@ -101,7 +1351,7 @@ const BIOLOGY_UNITS_RAW = [
             "id": "lysosome",
             "label": "Lysosome",
             "coords": [85, 30],
-            "labelPos": [105, 40],
+            "labelPos": [100, 40],
             "ncertDefinition": "Membrane-bound sacs filled with powerful hydrolytic enzymes synthesized by RER. Called 'Suicide Bags' of the cell.",
             "keyFunction": "Waste disposal system — digests foreign pathogens, cellular debris, and damaged organelles.",
             "examTip": "Hydrolytic enzymes work optimally in acidic pH maintained inside the lysosomal membrane."
@@ -110,7 +1360,7 @@ const BIOLOGY_UNITS_RAW = [
             "id": "plasma_membrane",
             "label": "Plasma Membrane",
             "coords": [13, 75],
-            "labelPos": [-3, 71],
+            "labelPos": [1, 71],
             "ncertDefinition": "Flexible outer boundary of the cell made of lipids and proteins. Selectively permeable.",
             "keyFunction": "Regulates entry and exit of molecules through osmosis, diffusion, and active transport.",
             "examTip": "Fluid Mosaic Model by Singer and Nicolson describes the dynamic phospholipid bilayer with embedded proteins."
@@ -137,7 +1387,7 @@ const BIOLOGY_UNITS_RAW = [
             "id": "centriole",
             "label": "Centriole",
             "coords": [66, 30],
-            "labelPos": [105, 26],
+            "labelPos": [100, 26],
             "ncertDefinition": "Cylindrical structure composed mainly of a protein called tubulin, arranged perpendicular to each other inside a centrosome.",
             "keyFunction": "Helps in the formation of spindle fibers that separate chromosomes during cell division.",
             "examTip": "Centrioles exhibit a 9+0 microtubule arrangement and are absent in most plant cells."
@@ -147,7 +1397,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "plant_cell",
         title: "Plant Cell Structure",
-        imagePath: "Class 9/PlantCell_NN.png",
+        imagePath: "/Biology/Class 9/PlantCell_NN.png",
         fallbackImage: "PlantCell_NN.png",
         summary: "Eukaryotic plant cell with rigid cellulose cell wall, large vacuole, and plastids.",
         components: [
@@ -282,7 +1532,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "mitosis",
         title: "Mitosis — Equational Division",
-        imagePath: "Class 9/Mitosis.png",
+        imagePath: "/Biology/Class 9/Mitosis.png",
         fallbackImage: "Mitosis.png",
         summary: "Somatic cell division producing two identical daughter cells (same chromosome number).",
         components: [
@@ -345,7 +1595,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "meiosis_1",
         title: "Meiosis I — Reductional Division",
-        imagePath: "Class 9/Meiosis 1 No_Name.png",
+        imagePath: "/Biology/Class 9/Meiosis 1 No_Name.png",
         fallbackImage: "Meiosis 1 No_Name.png",
         summary: "First meiotic division separating homologous chromosome pairs into two haploid daughter cells.",
         components: [
@@ -399,7 +1649,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "meiosis_2",
         title: "Meiosis II — Equational Division",
-        imagePath: "Class 9/meiosis 2 no name.png",
+        imagePath: "/Biology/Class 9/meiosis 2 no name.png",
         fallbackImage: "meiosis 2 no name.png",
         summary: "Second meiotic division separating sister chromatids to produce 4 non-identical haploid gametes.",
         components: [
@@ -451,23 +1701,10 @@ const BIOLOGY_UNITS_RAW = [
 
         ]
       },
-    ]
-  },
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // UNIT 2 — Tissues  (Class 9)
-  // ─────────────────────────────────────────────────────────────────────────────
-  {
-    id: "unit2",
-    title: "Unit 2: Tissues",
-    grade: "Class 9",
-    ncertChapter: "Chapter 6: Tissues",
-    description: "Meristematic & Permanent plant tissues, and the four animal tissue types",
-    topics: [
       {
         id: "plant_tissue",
         title: "Meristematic Tissues (Plant Growth)",
-        imagePath: "Class 9/Meristematic Tissues.png",
+        imagePath: "/Biology/Class 9/Meristematic Tissues.png",
         fallbackImage: "Meristematic Tissue.png",
         summary: "Active dividing plant tissues categorized by location: Apical, Intercalary, and Lateral Meristems.",
         components: [
@@ -503,7 +1740,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "permanent_tissue",
         title: "Permanent Plant Tissues",
-        imagePath: "Class 9/permenent tissues.png",
+        imagePath: "/Biology/Class 9/permenent tissues.png",
         fallbackImage: "permenent tissues.png",
         summary: "Differentiated plant tissues: Simple (Parenchyma, Collenchyma, Sclerenchyma) and Complex (Xylem, Phloem).",
         components: [
@@ -566,7 +1803,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "epithelial_tissue",
         title: "Epithelial Tissues (Types & Structure)",
-        imagePath: "Class 9/Epilethial tissues.png",
+        imagePath: "/Biology/Class 9/Epilethial tissues.png",
         fallbackImage: "Epilethial tissues.png",
         summary: "Protective covering tissue lining body surfaces, cavities, and internal organs.",
         components: [
@@ -602,7 +1839,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "muscular_tissue",
         title: "Muscular Tissues (Striated, Smooth & Cardiac)",
-        imagePath: "Class 9/mascular tissues.png",
+        imagePath: "/Biology/Class 9/mascular tissues.png",
         fallbackImage: "mascular tissues.png",
         summary: "Contractile tissues responsible for body movement and internal propulsion.",
         components: [
@@ -638,7 +1875,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "connective_tissue_topic",
         title: "Connective Tissues (Matrix & Types)",
-        imagePath: "Class 9/Connective Tissues.png",
+        imagePath: "/Biology/Class 9/Connective Tissues.png",
         fallbackImage: "Connective Tissues.png",
         summary: "Tissues with cells loosely spaced in an intercellular matrix: Blood, Bone, Cartilage, Areolar, Adipose.",
         components: [
@@ -692,7 +1929,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "nervous_tissue",
         title: "Nervous Tissue Architecture",
-        imagePath: "Class 9/nervous Tissues.png",
+        imagePath: "/Biology/Class 9/nervous Tissues.png",
         fallbackImage: "nervous Tissues.png",
         summary: "Specialized tissue composed of neurons and neuroglia for signal perception and conduction.",
         components: [
@@ -747,11 +1984,11 @@ const BIOLOGY_UNITS_RAW = [
   },
 
   // ─────────────────────────────────────────────────────────────────────────────
-  // UNIT 3 — Life Processes  (Class 10)
+  // UNIT 7 — Life Processes  (Class 10)
   // ─────────────────────────────────────────────────────────────────────────────
   {
     id: "unit3",
-    title: "Unit 3: Life Processes",
+    title: "Class 10",
     grade: "Class 10",
     ncertChapter: "Chapter 6: Life Processes",
     description: "Digestion, Respiration, Circulation (Heart), and Excretion (Nephron)",
@@ -759,7 +1996,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "alimentary_canal",
         title: "Human Digestive System",
-        imagePath: "Alimentary.png",
+        imagePath: "/Biology/Class 10/Human Alimentary system.png",
         fallbackImage: "alimentary_canal.png",
         summary: "Continuous muscular tube from mouth to anus — ingestion, digestion, absorption, egestion.",
         components: [
@@ -885,10 +2122,9 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "respiratory_system",
         title: "Human Respiratory System",
-        imagePath: "respiratory.png",
+        imagePath: "/Biology/respiratory.png",
         fallbackImage: "respiratory_system.png",
         summary: "Oxygen intake and CO₂ expulsion — featuring alveolar gas exchange.",
-        id: "trachea",
         components: [
           {
             "id": "nasal_passage",
@@ -1021,7 +2257,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "heart",
         title: "Human Heart & Double Circulation",
-        imagePath: "heart.png",
+        imagePath: "/Biology/Class 10/Human Heart.png",
         fallbackImage: "heart.png",
         summary: "Four-chambered heart driving systemic and pulmonary double circulation.",
         components: [
@@ -1029,7 +2265,7 @@ const BIOLOGY_UNITS_RAW = [
             "id": "aorta",
             "label": "Aorta",
             "coords": [45, 1],
-            "labelPos": [45, -8],
+            "labelPos": [45, -3],
             "ncertDefinition": "The main and largest artery of the human body originating from the left ventricle.",
             "keyFunction": "Carries oxygen-rich blood under high pressure from the left ventricle to all body parts.",
             "examTip": "Aorta carries oxygenated blood to the body, while Pulmonary Artery carries deoxygenated blood to the lungs."
@@ -1120,7 +2356,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "excretory_system",
         title: "Excretory System & Nephron",
-        imagePath: "excretory_system.png",
+        imagePath: "/Biology/Class 10/Human Excretory system.png",
         fallbackImage: "excretory_system.png",
         summary: "Urinary system filtering nitrogenous wastes through functional nephron units.",
         components: [
@@ -1197,24 +2433,11 @@ const BIOLOGY_UNITS_RAW = [
             "examTip": "Release of urine through the urethra is regulated by a urethral sphincter muscle."
           }
         ]
-      }
-    ]
-  },
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // UNIT 4 — Control & Coordination  (Class 10)
-  // ─────────────────────────────────────────────────────────────────────────────
-  {
-    id: "unit4",
-    title: "Unit 4: Control & Coordination",
-    grade: "Class 10",
-    ncertChapter: "Chapter 7: Control and Coordination",
-    description: "Nervous system, Neuron structure, Synaptic transmission, Human Brain",
-    topics: [
+      },
       {
         id: "neuron",
         title: "Structure of a Neuron",
-        imagePath: "nervous.png",
+        imagePath: "/Biology/nervous.png",
         fallbackImage: "neuron.png",
         summary: "Structural and functional unit of the nervous system — conducts electrical impulses.",
         components: [
@@ -1313,7 +2536,7 @@ const BIOLOGY_UNITS_RAW = [
       {
         id: "human_brain",
         title: "Human Brain Architecture",
-        imagePath: "human_brain.png",
+        imagePath: "/Biology/Class 10/Human Brain.png",
         fallbackImage: "brain.png",
         summary: "Main coordinating centre divided into Forebrain, Midbrain, and Hindbrain.",
         components: [
@@ -1419,22 +2642,88 @@ const BIOLOGY_UNITS_RAW = [
         ]
       }
     ]
-  }
+  },
+
 ];
 
 /* Rewrite every bucket-relative `imagePath` into an absolute public URL once,
-   at module load, so consumers can keep reading `topic.imagePath` directly. */
-export const BIOLOGY_UNITS = BIOLOGY_UNITS_RAW.map((unit) => ({
-  ...unit,
-  topics: unit.topics.map((topic) => ({
-    ...topic,
-    imagePath: labAssetUrl(topic.imagePath),
-  })),
-}));
+   at module load, so consumers can keep reading `topic.imagePath` directly.
+   Upstream writes them with a leading slash (a public/ folder path); the bucket
+   keys have none, so it is stripped here rather than in 90 registry entries. */
+const bucketKey = (path) => labAssetUrl(String(path).replace(/^\/+/, ''));
 
-/** Utility: find a topic and attach its parent unit metadata */
-export function getTopicById(topicId) {
-  for (const unit of BIOLOGY_UNITS) {
+/* Every class the labs serve (the drop covers Classes 6-10). Components ask
+   for one class at a time with unitsForClass(), so a student only ever sees
+   their own class's diagrams; see src/lib/labAccess.ts. */
+const LAB_GRADES = ['Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10'];
+
+/* Upstream filed three Class 7 topics at the end of Unit 2 (Class 6), and
+   there is no Unit 3: the unit numbers jump from 2 to 4. Their images sit in
+   the drop's "Class 7" folder and they are NCERT Class 7 "Nutrition" topics,
+   while the rest of Unit 2 is the Class 6 habitats chapter its grade and
+   comment name. So they are moved into their own Class 7 unit here. The data
+   above is left exactly as upstream wrote it. */
+const CLASS_7_TOPIC_IDS = ['photosynthesis_process', 'cow_ruminant_digestion', 'bird_digestive_system'];
+
+/* Each student sees a single class, so "Class 9" as every group's heading
+   told them nothing. The unit names are upstream's own, from the comments
+   above each unit. */
+const UNIT_NAMES = {
+  unit_c6_1: 'Food & Components of Food',
+  unit_c6_2: 'Living Organisms & Their Habitats',
+  unit_c7_1: 'Nutrition in Plants & Animals',
+  unit_c8_1: 'Plant Reproduction & Ecosystems',
+  unit1: 'The Fundamental Unit of Life',
+  unit3: 'Life Processes',
+};
+
+function regradeUnits(units) {
+  return units.flatMap((unit) => {
+    if (unit.id !== 'unit_c6_2') return [unit];
+    const class6 = unit.topics.filter((t) => !CLASS_7_TOPIC_IDS.includes(t.id));
+    const class7 = unit.topics.filter((t) => CLASS_7_TOPIC_IDS.includes(t.id));
+    if (class7.length === 0) return [unit];
+    return [
+      { ...unit, topics: class6 },
+      {
+        id: 'unit_c7_1',
+        title: 'Class 7',
+        grade: 'Class 7',
+        ncertChapter: 'Nutrition in Plants & Nutrition in Animals',
+        description: 'Photosynthesis, and digestion in ruminants and birds',
+        topics: class7,
+      },
+    ];
+  });
+}
+
+export const BIOLOGY_UNITS = regradeUnits(BIOLOGY_UNITS_RAW)
+  .filter((unit) => LAB_GRADES.includes(unit.grade))
+  .map((unit) => ({
+    ...unit,
+    title: UNIT_NAMES[unit.id] ?? unit.title,
+    topics: unit.topics.map((topic) => ({
+      ...topic,
+      imagePath: bucketKey(topic.imagePath),
+    })),
+  }));
+
+/** The diagram units for one class, e.g. unitsForClass(7). */
+export function unitsForClass(classNum) {
+  return BIOLOGY_UNITS.filter((unit) => unit.grade === `Class ${classNum}`);
+}
+
+/** The first diagram a class opens on. */
+export function firstTopicIdForClass(classNum) {
+  return unitsForClass(classNum)[0]?.topics[0]?.id ?? null;
+}
+
+/** Utility: find a topic and attach its parent unit metadata. With a class,
+ *  only that class's topics are searched, so another class's topic id finds
+ *  nothing. */
+export function getTopicById(topicId, classNum) {
+  const units = classNum ? unitsForClass(classNum) : BIOLOGY_UNITS;
+  for (const unit of units) {
     const topic = unit.topics.find((t) => t.id === topicId);
     if (topic) return { ...topic, unitTitle: unit.title, grade: unit.grade };
   }

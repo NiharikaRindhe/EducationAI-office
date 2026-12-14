@@ -27,32 +27,53 @@ export default function HubSliderRow({ label, value, min, max, step = 1, unit, o
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex flex-col shrink-0 max-w-[52%]">
-          <span className="text-xs font-medium" style={{ color: CLR.muted }}>{label}</span>
-          {hint && <span className="text-[10px]" style={{ color: "rgba(139,148,158,0.55)" }}>{hint}</span>}
+        <div className="flex flex-col flex-1 min-w-0 pr-1">
+          <span className="text-xs font-semibold leading-tight break-words" style={{ color: CLR.text }}>{label}</span>
+          {hint && <span className="text-[10px] leading-tight block mt-0.5" style={{ color: CLR.muted }}>{hint}</span>}
         </div>
-        <div className="flex items-center gap-1 shrink-0">
-          <div className="flex items-center rounded-md overflow-hidden border"
-            style={{ borderColor: focused ? accent : CLR.border, transition: "border-color 0.15s" }}>
+        <div className="flex items-center justify-end gap-1 shrink-0">
+          <div
+            className="flex items-center rounded-lg overflow-hidden border shadow-2xs shrink-0"
+            style={{ borderColor: focused ? accent : CLR.border, transition: "border-color 0.15s" }}
+          >
             <StepBtn onClick={() => nudge(-1)} disabled={value <= min} accent={accent} />
-            <input ref={inputRef} type="text" inputMode="decimal" value={raw}
+            <input
+              ref={inputRef} type="text" inputMode="decimal" value={raw}
               onChange={handleChange}
               onFocus={() => { setFocus(true); inputRef.current?.select(); }}
               onBlur={(e)  => { setFocus(false); commit(e.target.value); }}
               onKeyDown={handleKeyDown}
-              className="w-14 text-xs text-center outline-none border-x py-0.5"
+              className="w-12 text-xs font-mono font-bold text-center outline-none border-x py-1"
               style={{ background: CLR.bg, borderColor: focused ? accent : CLR.border, color: CLR.text, transition: "border-color 0.15s" }}
             />
             <StepBtn onClick={() => nudge(+1)} disabled={value >= max} plus accent={accent} />
           </div>
-          {unit && <span className="text-xs shrink-0 w-6" style={{ color: CLR.muted }}>{unit}</span>}
+          {unit ? (
+            <span className="text-[11px] font-mono shrink-0 pl-1 min-w-4 text-left" style={{ color: CLR.muted }}>
+              {unit}
+            </span>
+          ) : null}
         </div>
       </div>
-      <input type="range" min={min} max={max} step={step} value={value}
-        onChange={e => onChange(parseFloat(e.target.value))}
-        className="w-full h-1 rounded-full appearance-none cursor-pointer"
-        style={{ accentColor: accent }}
-      />
+      {/* ── Range slider horizontal bar ── */}
+      {(() => {
+        const pct = Math.max(0, Math.min(100, ((value - min) / (max - min || 1)) * 100));
+        const isLight = CLR.bg === "#ffffff" || CLR.bg === "#f8fafc";
+        const trackBg = isLight ? "rgba(0, 0, 0, 0.08)" : "rgba(255, 255, 255, 0.15)";
+        return (
+          <div className="relative flex items-center py-1">
+            <input type="range" min={min} max={max} step={step} value={value}
+              onChange={e => onChange(parseFloat(e.target.value))}
+              className="w-full h-2 rounded-full appearance-none cursor-pointer"
+              style={{
+                accentColor: accent,
+                color: accent,
+                background: `linear-gradient(to right, ${accent} 0%, ${accent} ${pct}%, ${trackBg} ${pct}%, ${trackBg} 100%)`,
+              }}
+            />
+          </div>
+        );
+      })()}
     </div>
   );
 }

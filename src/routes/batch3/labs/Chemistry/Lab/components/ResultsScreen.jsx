@@ -36,7 +36,8 @@ function CountUp({ target, duration = 900 }) {
   return <>{display}</>;
 }
 
-export default function ResultsScreen({ score, total, onRestart, navigate }) {
+export default function ResultsScreen({ score, total, onRestart, navigate, theme = "light" }) {
+  const isDark = theme === "dark";
   const pct = Math.round((score / total) * 100);
   const grade =
     pct === 100 ? "Perfect!"         :
@@ -48,19 +49,23 @@ export default function ResultsScreen({ score, total, onRestart, navigate }) {
     pct >= 60   ? "#d97706" : "#dc2626";
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+    <div className={`h-full w-full min-h-0 flex items-center justify-center p-6 ${
+      isDark ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-800"
+    }`}>
       <motion.div
         initial={{ opacity: 0, scale: 0.88, y: 24 }}
         animate={{ opacity: 1, scale: 1,    y: 0  }}
         transition={{ type: "spring", stiffness: 260, damping: 24 }}
-        className="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden"
+        className={`rounded-md max-w-md w-full overflow-hidden border ${
+          isDark ? "bg-slate-900 border-slate-800 shadow-2xl" : "bg-white border-slate-200 shadow-xl"
+        }`}
       >
         {/* Rainbow top bar */}
         <motion.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ duration: 0.55, ease: "easeOut" }}
-          style={{ originX: 0, background: "linear-gradient(90deg, #7c3aed, #0891b2, #059669, #d97706, #dc2626)" }}
+          style={{ originX: 0, background: "linear-gradient(90deg, #0284c7, #0891b2, #059669, #d97706, #dc2626)" }}
           className="h-2"
         />
 
@@ -71,7 +76,7 @@ export default function ResultsScreen({ score, total, onRestart, navigate }) {
             initial={{ scale: 0, rotate: -15 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ delay: 0.15, type: "spring", stiffness: 300, damping: 14 }}
-            className="w-20 h-20 rounded-2xl flex items-center justify-center"
+            className="w-20 h-20 rounded-md flex items-center justify-center"
             style={{ background: gradeColor + "15", border: `2px solid ${gradeColor}30` }}
           >
             <motion.div
@@ -88,8 +93,8 @@ export default function ResultsScreen({ score, total, onRestart, navigate }) {
             animate={{ opacity: 1, y: 0  }}
             transition={{ delay: 0.28, duration: 0.3 }}
           >
-            <p className="text-3xl font-extrabold" style={{ color: gradeColor }}>{grade}</p>
-            <p className="text-gray-500 text-sm mt-1">You completed all {total} reaction questions.</p>
+            <p className="font-display text-3xl font-bold tracking-tight" style={{ color: gradeColor }}>{grade}</p>
+            <p className="text-slate-400 text-sm mt-1">You completed all {total} reaction questions.</p>
           </motion.div>
 
           {/* ── Score bar ───────────────────────────────────────────────── */}
@@ -97,14 +102,20 @@ export default function ResultsScreen({ score, total, onRestart, navigate }) {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0  }}
             transition={{ delay: 0.38, duration: 0.3 }}
-            className="w-full p-4 rounded-xl bg-gray-50 border border-gray-200"
+            className={`w-full p-4 rounded-md border ${
+              isDark ? "bg-slate-950/70 border-slate-800" : "bg-slate-50 border-slate-200"
+            }`}
           >
-            <p className="text-5xl font-extrabold text-gray-800">
+            <p className={`font-display text-5xl font-bold tracking-tight tabular-nums ${
+              isDark ? "text-slate-100" : "text-slate-800"
+            }`}>
               <CountUp target={score} duration={800} />
-              <span className="text-2xl text-gray-400 font-semibold">/{total}</span>
+              <span className="text-2xl text-slate-400 font-semibold font-mono">/{total}</span>
             </p>
-            <p className="text-gray-500 text-sm mt-1">reactions built correctly</p>
-            <div className="mt-3 h-2 rounded-full bg-gray-200 overflow-hidden">
+            <p className="text-slate-400 text-sm mt-1">reactions built correctly</p>
+            <div className={`mt-3 h-2 rounded-full overflow-hidden ${
+              isDark ? "bg-slate-800" : "bg-slate-200"
+            }`}>
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: pct + "%" }}
@@ -117,7 +128,7 @@ export default function ResultsScreen({ score, total, onRestart, navigate }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.9 }}
-              className="text-xs font-bold mt-1"
+              className="text-xs font-bold mt-1 font-mono"
               style={{ color: gradeColor }}
             >
               {pct}%
@@ -129,7 +140,7 @@ export default function ResultsScreen({ score, total, onRestart, navigate }) {
             variants={containerVariants}
             initial="hidden"
             animate="show"
-            className="w-full flex flex-col gap-2 text-xs text-gray-500"
+            className="w-full flex flex-col gap-2 text-xs text-slate-400"
           >
             {Object.keys(REACTION_TYPES).map(type => {
               const meta  = REACTION_TYPES[type];
@@ -140,8 +151,11 @@ export default function ResultsScreen({ score, total, onRestart, navigate }) {
                   key={type}
                   variants={rowVariants}
                   whileHover={{ x: 3, boxShadow: `0 2px 10px ${meta.color}18` }}
-                  className="flex items-center gap-2 p-2 rounded-lg transition-shadow"
-                  style={{ background: meta.bg, border: `1px solid ${meta.border}` }}
+                  className="flex items-center gap-2 p-2 rounded transition-shadow"
+                  style={{
+                    background: isDark ? (meta.color + "18") : meta.bg,
+                    border: `1px solid ${isDark ? (meta.color + "35") : meta.border}`,
+                  }}
                 >
                   <motion.div
                     initial={{ rotate: -20, opacity: 0 }}
@@ -151,7 +165,7 @@ export default function ResultsScreen({ score, total, onRestart, navigate }) {
                     <Icon size={12} style={{ color: meta.color }} />
                   </motion.div>
                   <span className="font-semibold" style={{ color: meta.color }}>{meta.label}</span>
-                  <span className="text-gray-400 ml-auto">{count} question{count !== 1 ? "s" : ""}</span>
+                  <span className="text-slate-400 ml-auto font-mono">{count} question{count !== 1 ? "s" : ""}</span>
                 </motion.div>
               );
             })}
@@ -167,17 +181,20 @@ export default function ResultsScreen({ score, total, onRestart, navigate }) {
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
-              onClick={() => navigate(-1)}
-              className="flex-1 py-2.5 rounded-xl border-2 border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+              onClick={() => navigate("/batch3/labs")}
+              className={`flex-1 py-2.5 rounded-md border text-sm font-semibold cursor-pointer ${
+                isDark
+                  ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"
+                  : "border-slate-200 text-slate-600 hover:bg-slate-50"
+              }`}
             >
               Exit Lab
             </motion.button>
             <motion.button
-              whileHover={{ scale: 1.03, boxShadow: "0 6px 20px #7c3aed35" }}
+              whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
               onClick={onRestart}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold text-white"
-              style={{ background: "linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)" }}
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-md text-sm font-bold text-white bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 shadow-sm cursor-pointer"
             >
               <motion.span
                 whileHover={{ rotate: -180 }}

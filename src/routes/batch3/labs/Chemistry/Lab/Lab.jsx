@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 
@@ -6,6 +6,7 @@ import REACTIONS from "./Reactions";
 import { COMPOUND_RECIPES } from "./ElementDb";
 import REACTION_TYPES from "./constants/REACTION_TYPES";
 import { checkAnswer, buildFormulaString } from "./utils/formulaUtils";
+import { fetchQuestionsFromDb } from "../../lib/labQuestionStore";
 
 // Layout panels
 import LabHeader from "./components/LabHeader";
@@ -18,13 +19,19 @@ import ExplanationModal from "./components/ExplanationModal";
 import CompoundInfoModal from "./components/CompoundInfoModal";
 import CraftFailureModal from "./components/CraftFailureModal";
 import FreeReactionModal from "./components/FreeReactionModal";
-import ResultsScreen from "./components/ResultsScreen";
+import LlmErrorModal from "./components/LlmErrorModal";
 
-// The standalone FastAPI service this lab shipped against now lives inside the
-// platform API (api/src/services/chemistryLab.service.ts). Same endpoint names
-// and same request/response shapes, so only the base URL changes here — plus
-// the bearer token every authenticated platform route requires.
-const API = `${import.meta.env.VITE_API_URL ?? "http://localhost:4000/api"}/student/chemistry`;
+/* The standalone FastAPI service this lab shipped against (Backend/main.py)
+   lives inside the platform API instead — api/src/services/chemistryLab.service.ts
+   ports it onto this app's unified AI provider. Same endpoint names and same
+   request/response shapes, so only the base URL changes here, plus the bearer
+   token every authenticated platform route requires. */
+/* Teachers open this same lab from Science Labs in their portal; their calls
+   go to the teacher routes, since /student/* is student-only. */
+const API = () =>
+  `${import.meta.env.VITE_API_URL ?? "http://localhost:4000/api"}/${
+    window.location.hash.startsWith("#/teacher") ? "teacher" : "student"
+  }/chemistry`;
 const authHeaders = () => {
   const token = localStorage.getItem("eduai_access_token");
   return {
@@ -44,7 +51,6 @@ export default function Lab() {
   const [attempts, setAttempts] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
-  const [showResults, setShowResults] = useState(false);
 
   // ── Crafting state ────────────────────────────────────────────────────────
   // craftedCompounds persists across question navigation so students can use
@@ -72,6 +78,39 @@ export default function Lab() {
   const [freeReactionData, setFreeReactionData] = useState(null);
   const [showFreeResult, setShowFreeResult] = useState(false);
 
+  // ── LLM Error state ──────────────────────────────────────────────────────
+  const [llmError, setLlmError] = useState(null);
+
+  // ── Theme state ──────────────────────────────────────────────────────────
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem("chem_theme") || "light";
+      if (saved === "dark") {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+      return saved;
+    } catch {
+      return "light";
+    }
+  });
+
+  const toggleTheme = () => {
+    setTheme(prev => {
+      const next = prev === "light" ? "dark" : "light";
+      try { localStorage.setItem("chem_theme", next); } catch { /* ignore */ }
+      if (next === "dark") {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+      return next;
+    });
+  };
+
+  const isDark = theme === "dark";
+
   // ── Load custom questions from localStorage, fallback to default REACTIONS ──
   const toSubscript = (num) => {
     const subs = {
@@ -81,98 +120,169 @@ export default function Lab() {
     return String(num).split("").map(c => subs[c] || c).join("");
   };
 
-  const questionsList = (() => {
-    const defaultQuestions = REACTIONS;
-    let customQuestions = [];
-
+  // ── Custom Questions loaded from Supabase / localStorage ─────────────────
+  const [customQuestions, setCustomQuestions] = useState(() => {
     try {
       const stored = localStorage.getItem("chem_lab_custom_questions");
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          customQuestions = parsed.map((q, idx) => ({
-            id: q.id || `custom-${idx}`,
-            type: q.isCustom ? "custom" : (q.type || "combination"),
-            question: q.question,
-            hint: q.hint || "",
-            equation: {
-              reactants: q.correctReactants.map(r => `${r.coefficient > 1 ? r.coefficient : ""}${r.symbol}${r.atomCount > 1 ? toSubscript(r.atomCount) : ""}`),
-              arrow: "→",
-              products: [q.balancedEquation ? q.balancedEquation.split("→")[1]?.trim() || "Product" : "Product"],
-              balanced: q.balancedEquation || `${q.correctReactants.map(r => `${r.coefficient > 1 ? r.coefficient : ""}${r.symbol}${r.atomCount > 1 ? toSubscript(r.atomCount) : ""}`).join(" + ")} → Product`
-            },
-            correctReactants: q.correctReactants.map(r => `${r.symbol}${r.atomCount > 1 ? r.atomCount : ""}`),
-            inventory: [
-              ...q.correctReactants.map(r => ({
-                id: `${r.symbol}${r.atomCount > 1 ? r.atomCount : ""}`,
-                label: `${r.symbol}${r.atomCount > 1 ? toSubscript(r.atomCount) : ""}`,
-                name: r.coefficient > 1 ? `${r.coefficient} × ${r.name}` : r.name,
-                color: r.color,
-                dark: r.dark,
-                symbol: r.symbol,
-                atomicNum: r.atomicNum
-              })),
-              ...q.distractors.map(d => ({
-                id: `${d.symbol}${d.atomCount > 1 ? d.atomCount : ""}`,
-                label: `${d.symbol}${d.atomCount > 1 ? toSubscript(d.atomCount) : ""}`,
-                name: d.coefficient > 1 ? `${d.coefficient} × ${d.name}` : d.name,
-                color: d.color,
-                dark: d.dark,
-                symbol: d.symbol,
-                atomicNum: d.atomicNum
-              }))
-            ],
-            explanation: {
-              summary: `${(q.type || "custom").charAt(0).toUpperCase() + (q.type || "custom").slice(1)} Reaction`,
-              mechanism: [q.explanation || "Correct reaction combined successfully!"],
-              realWorld: "",
-              energyType: ""
-            }
-          }));
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch { /* ignore */ }
+    return [];
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const syncCustom = () => {
+      try {
+        const stored = localStorage.getItem("chem_lab_custom_questions");
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && isMounted) {
+            setCustomQuestions(parsed);
+          }
         }
+      } catch { /* ignore */ }
+
+      fetchQuestionsFromDb().then(res => {
+        // Any successful answer replaces the list, an empty one included,
+        // so questions a teacher deleted disappear here too.
+        if (isMounted && res.source !== "error" && Array.isArray(res.data)) {
+          setCustomQuestions(res.data);
+        }
+      }).catch(err => {
+        console.warn("Lab: could not fetch Supabase questions:", err);
+      });
+    };
+
+    syncCustom();
+    window.addEventListener("focus", syncCustom);
+    return () => {
+      isMounted = false;
+      window.removeEventListener("focus", syncCustom);
+    };
+  }, []);
+
+  const questionsList = useMemo(() => {
+    const defaultQuestions = REACTIONS;
+    let customMapped = [];
+
+    try {
+      if (Array.isArray(customQuestions) && customQuestions.length > 0) {
+        customMapped = customQuestions.map((q, idx) => ({
+          id: q.id || `custom-${idx}`,
+          type: q.type || (q.isCustom ? "custom" : "combination"),
+          question: q.question,
+          hint: q.hint || "",
+          isCustom: true,
+          equation: {
+            reactants: (q.correctReactants || []).map(r =>
+              r.isCompound
+                ? `${r.coefficient > 1 ? r.coefficient : ""}${r.label || r.symbol}`
+                : `${r.coefficient > 1 ? r.coefficient : ""}${r.symbol}${r.atomCount > 1 ? toSubscript(r.atomCount) : ""}`
+            ),
+            arrow: "→",
+            products: [q.balancedEquation ? q.balancedEquation.split("→")[1]?.trim() || "Product" : "Product"],
+            balanced: q.balancedEquation || `${(q.correctReactants || []).map(r =>
+              r.isCompound
+                ? `${r.coefficient > 1 ? r.coefficient : ""}${r.label || r.symbol}`
+                : `${r.coefficient > 1 ? r.coefficient : ""}${r.symbol}${r.atomCount > 1 ? toSubscript(r.atomCount) : ""}`
+            ).join(" + ")} → Product`
+          },
+          correctReactants: (q.correctReactants || []).map(r =>
+            r.isCompound
+              ? (r.id || r.symbol)
+              : `${r.symbol}${r.atomCount > 1 ? r.atomCount : ""}`
+          ),
+          inventory: (q.correctReactants || []).map(r => ({
+            id: r.isCompound ? (r.id || r.symbol) : `${r.symbol}${r.atomCount > 1 ? r.atomCount : ""}`,
+            label: r.isCompound ? (r.label || r.symbol) : `${r.symbol}${r.atomCount > 1 ? toSubscript(r.atomCount) : ""}`,
+            name: r.name,
+            color: r.color,
+            dark: r.dark,
+            symbol: r.symbol,
+            atomicNum: r.atomicNum,
+            isCompound: !!r.isCompound,
+            coefficient: r.coefficient || 1,
+            atomCount: r.atomCount || 1,
+          })),
+          explanation: {
+            summary: `${(q.type || "custom").replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())} Reaction (Custom)`,
+            mechanism: (() => {
+              if (Array.isArray(q.mechanism) && q.mechanism.filter(s => typeof s === "string" && s.trim().length > 0).length > 0) {
+                return q.mechanism.filter(s => typeof s === "string" && s.trim().length > 0);
+              }
+              if (typeof q.explanation === "string" && q.explanation.startsWith("__MECHANISM_JSON__")) {
+                try {
+                  const parsed = JSON.parse(q.explanation.replace("__MECHANISM_JSON__", ""));
+                  if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                } catch { /* ignore */ }
+              }
+              if (typeof q.explanation === "string" && q.explanation.trim().length > 0) {
+                const parts = q.explanation.split(/\n\n+/).filter(s => s.trim().length > 0);
+                if (parts.length > 0) return parts;
+              }
+              return ["Correct reaction combined successfully!"];
+            })(),
+            realWorld: q.realWorld || "",
+            energyType: q.energyType || ""
+          }
+        }));
       }
     } catch (e) {
       console.error("Error loading custom questions:", e);
     }
 
-    return [...defaultQuestions, ...customQuestions];
-  })();
+    return [...defaultQuestions, ...customMapped];
+  }, [customQuestions]);
 
   // ── Derived ───────────────────────────────────────────────────────────────
   const reaction = questionsList[questionIndex] || questionsList[0];
   const typeMeta = REACTION_TYPES[reaction.type];
   const totalQuestions = questionsList.length;
   const hasCompoundsInInventory = reaction.inventory.some(
-    item => COMPOUND_RECIPES[item.id] !== undefined
+    item => item.isCompound || COMPOUND_RECIPES[item.id] !== undefined
   );
 
   // ── Beaker actions ────────────────────────────────────────────────────────
   const addToBeaker = (item) => {
-    if (beaker.find(b => b.id === item.id)) return;
-    const match = item.id.match(/^([A-Za-z]+)(\d+)$/);
-    const defaultAtomCount = match ? parseInt(match[2], 10) : 1;
-    setBeaker(prev => [...prev, { ...item, atomCount: defaultAtomCount, coefficient: 1 }]);
+    const baseSym = item.isCompound ? item.id : (item.symbol || item.id.replace(/\d+$/, ""));
+    if (beaker.some(b => b.id === item.id || (!b.isCompound && !item.isCompound && ((b.symbol && item.symbol && b.symbol === item.symbol) || (b.symbol || b.id.replace(/\d+$/, "")) === baseSym)))) return;
+    const match = !item.isCompound ? item.id.match(/^([A-Za-z]+)(\d+)$/) : null;
+    const defaultAtomCount = match ? parseInt(match[2], 10) : (item.atomCount || 1);
+    const instanceId = item.instanceId || `b_${item.id}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    setBeaker(prev => [...prev, { ...item, instanceId, atomCount: defaultAtomCount, coefficient: item.coefficient || 1 }]);
     setStatus("idle");
   };
-  const removeFromBeaker = (index) => { setBeaker(prev => prev.filter((_, i) => i !== index)); setStatus("idle"); };
+  const removeFromBeaker = (target) => {
+    setBeaker(prev => prev.filter((el, i) => (typeof target === "string" && el.instanceId) ? el.instanceId !== target : i !== target));
+    setStatus("idle");
+  };
   const clearBeaker = () => { setBeaker([]); setStatus("idle"); setBuilderMoleculeCount(1); };
 
   /** Update the stoichiometric coefficient of one substance in the reaction beaker. */
-  const updateCoefficient = (index, newCoeff) => {
+  const updateCoefficient = (target, newCoeff) => {
     const clamped = Math.max(1, Math.min(9, newCoeff));
-    setBeaker(prev => prev.map((el, i) => i === index ? { ...el, coefficient: clamped } : el));
+    setBeaker(prev => prev.map((el, i) => {
+      const isMatch = typeof target === "string" ? el.instanceId === target : i === target;
+      return isMatch ? { ...el, coefficient: clamped } : el;
+    }));
   };
 
   /** Update the atomCount subscript of one element in the reaction builder beaker,
-   *  dynamically updating its ID so that it matches checking logic (e.g. H + subscript 2 -> ID "H2").
+   *  dynamically updating its ID & label so that it matches checking logic (e.g. H + subscript 2 -> ID "H2").
    */
-  const updateBuilderAtomCount = (index, newCount) => {
+  const updateBuilderAtomCount = (target, newCount) => {
     const clamped = Math.max(1, Math.min(9, newCount));
     setBeaker(prev => prev.map((el, i) => {
-      if (i === index) {
+      const isMatch = typeof target === "string" ? el.instanceId === target : i === target;
+      if (isMatch) {
         const baseSymbol = el.symbol || el.id.replace(/\d+$/, "");
         const newId = `${baseSymbol}${clamped > 1 ? clamped : ""}`;
-        return { ...el, id: newId, atomCount: clamped };
+        const newLabel = `${baseSymbol}${clamped > 1 ? clamped : ""}`;
+        return { ...el, id: newId, label: newLabel, atomCount: clamped };
       }
       return el;
     }));
@@ -181,27 +291,44 @@ export default function Lab() {
 
   // ── Free Lab beaker actions ─────────────────────────────────────────────
   const addToFreeBeaker = (item) => {
-    if (freeBeaker.find(b => b.id === item.id)) return;
-    setFreeBeaker(prev => [...prev, { ...item, atomCount: 1, coefficient: 1 }]);
+    const baseSym = item.symbol || item.id.replace(/\d+$/, "");
+    if (freeBeaker.some(b => b.id === item.id || (b.symbol && item.symbol && b.symbol === item.symbol) || (b.symbol || b.id.replace(/\d+$/, "")) === baseSym)) return;
+    const instanceId = item.instanceId || `f_${item.id}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    setFreeBeaker(prev => [...prev, { ...item, instanceId, atomCount: 1, coefficient: 1 }]);
   };
-  const removeFromFreeBeaker = (index) => setFreeBeaker(prev => prev.filter((_, i) => i !== index));
+  const removeFromFreeBeaker = (target) => {
+    setFreeBeaker(prev => prev.filter((el, i) => (typeof target === "string" && el.instanceId) ? el.instanceId !== target : i !== target));
+  };
   const clearFreeBeaker = () => { setFreeBeaker([]); setFreeMoleculeCount(1); };
 
-  const updateFreeCoefficient = (index, newCoeff) => {
+  const updateFreeCoefficient = (target, newCoeff) => {
     const clamped = Math.max(1, Math.min(9, newCoeff));
-    setFreeBeaker(prev => prev.map((el, i) => i === index ? { ...el, coefficient: clamped } : el));
+    setFreeBeaker(prev => prev.map((el, i) => {
+      const isMatch = typeof target === "string" ? el.instanceId === target : i === target;
+      return isMatch ? { ...el, coefficient: clamped } : el;
+    }));
   };
 
   /** Update the atomCount subscript of one element in the free beaker (e.g. H → H₂). */
-  const updateFreeAtomCount = (index, newCount) => {
+  const updateFreeAtomCount = (target, newCount) => {
     const clamped = Math.max(1, Math.min(9, newCount));
-    setFreeBeaker(prev => prev.map((el, i) => i === index ? { ...el, atomCount: clamped } : el));
+    setFreeBeaker(prev => prev.map((el, i) => {
+      const isMatch = typeof target === "string" ? el.instanceId === target : i === target;
+      if (isMatch) {
+        const baseSymbol = el.symbol || el.id.replace(/\d+$/, "");
+        const newId = `${baseSymbol}${clamped > 1 ? clamped : ""}`;
+        const newLabel = `${baseSymbol}${clamped > 1 ? clamped : ""}`;
+        return { ...el, id: newId, label: newLabel, atomCount: clamped };
+      }
+      return el;
+    }));
   };
 
   /** Call the /free_react API with whatever is in the free beaker. */
   const handleFreeReact = async () => {
     if (freeBeaker.length === 0) return;
     setIsFreeReacting(true);
+    setLlmError(null);
     try {
       // Build per-substance formula strings that encode both atomCount (subscript)
       // and the shared molecule coefficient: e.g. 2H₂O → "2H2O"
@@ -210,17 +337,107 @@ export default function Lab() {
         const molPrefix = freeMoleculeCount > 1 ? freeMoleculeCount : "";
         return `${molPrefix}${atomPart}`;
       });
-      const res = await fetch(`${API}/free_react`, {
+      const res = await fetch(`${API()}/free_react`, {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({ reactants }),
       });
-      if (!res.ok) throw new Error("API error");
+      if (!res.ok) {
+        let errDetail = `HTTP ${res.status}: ${res.statusText}`;
+        try {
+          const errData = await res.json();
+          if (errData?.detail) errDetail = errData.detail;
+        } catch { /* ignore */ }
+        throw new Error(errDetail);
+      }
       const data = await res.json();
+      if (!data || (typeof data.has_reaction === "undefined" && !data.reaction_name && !data.what_happens)) {
+        throw new Error("The AI model returned an empty or unparseable reaction output.");
+      }
+
+      // ── Auto-craft & register compounds formed in Free Lab ──────────────────
+      const newCraftedIds = [];
+
+      // 1. Match against known COMPOUND_RECIPES from freeBeaker contents
+      const beakerIds = freeBeaker.map(b => b.symbol || b.id);
+      const beakerFingerprint = Object.fromEntries(
+        freeBeaker.map(el => [el.symbol || el.id, el.atomCount ?? 1])
+      );
+      for (const [recipeKey, recipe] of Object.entries(COMPOUND_RECIPES)) {
+        if (recipe.atomCounts) {
+          const recipeElems = Object.keys(recipe.atomCounts).sort();
+          const bElems = Object.keys(beakerFingerprint).sort();
+          if (recipeElems.join(",") === bElems.join(",") && recipeElems.every(el => recipe.atomCounts[el] === beakerFingerprint[el])) {
+            newCraftedIds.push(recipeKey);
+          }
+        } else if ([...recipe.elements].sort().join(",") === [...beakerIds].sort().join(",")) {
+          newCraftedIds.push(recipeKey);
+        }
+      }
+
+      // 2. If reaction occurred, extract all product compound formulas
+      if (data.has_reaction && Array.isArray(data.products)) {
+        data.products.forEach(prod => {
+          // Extracts parenthesized formula like "Water (H2O)" or "2H2O"
+          const parenMatch = prod.match(/\(([A-Za-z0-9]+)\)/);
+          const formulaCandidate = parenMatch ? parenMatch[1] : prod.replace(/^\d+/, "").trim();
+
+          let matchedKey = Object.keys(COMPOUND_RECIPES).find(k =>
+            k.toLowerCase() === formulaCandidate.toLowerCase() ||
+            COMPOUND_RECIPES[k].name.toLowerCase() === prod.toLowerCase() ||
+            COMPOUND_RECIPES[k].label.toLowerCase() === formulaCandidate.toLowerCase()
+          );
+
+          if (matchedKey) {
+            newCraftedIds.push(matchedKey);
+          } else if (formulaCandidate && formulaCandidate.length >= 2 && !BASIC_ELEMENTS.some(e => e.symbol === formulaCandidate)) {
+            newCraftedIds.push(formulaCandidate);
+          }
+        });
+      }
+
+      // 3. Extract products from balanced equation
+      if (data.has_reaction && data.balanced_equation) {
+        const parts = data.balanced_equation.split(/->|→/);
+        if (parts.length > 1) {
+          const productSide = parts[1].trim();
+          const productTerms = productSide.split("+").map(p => p.trim().replace(/^\d+/, "").replace(/[\(\)]/g, ""));
+          productTerms.forEach(term => {
+            const cleanTerm = term.replace(/[\u2080-\u2089]/g, m => String.fromCharCode(m.charCodeAt(0) - 0x2080 + 48));
+            const matchedKey = Object.keys(COMPOUND_RECIPES).find(k => k.toLowerCase() === cleanTerm.toLowerCase());
+            if (matchedKey) {
+              newCraftedIds.push(matchedKey);
+            } else if (cleanTerm && cleanTerm.length >= 2 && !BASIC_ELEMENTS.some(e => e.symbol === cleanTerm)) {
+              newCraftedIds.push(cleanTerm);
+            }
+          });
+        }
+      }
+
+      if (newCraftedIds.length > 0) {
+        setCraftedCompounds(prev => {
+          const next = [...prev];
+          newCraftedIds.forEach(id => {
+            if (!next.includes(id)) next.push(id);
+          });
+          return next;
+        });
+      }
+
       setFreeReactionData(data);
       setShowFreeResult(true);
     } catch (err) {
       console.error("Free react failed:", err);
+      const isNetworkError = err.name === "TypeError" || err.message?.includes("fetch");
+      const friendlyDetail = isNetworkError
+        ? "Could not reach the EduAI server. Check your connection and try again."
+        : err.message;
+      setLlmError({
+        title: "AI Model Reaction Analysis Failed",
+        message: "The AI model failed to produce an output for the reaction in the beaker.",
+        detail: friendlyDetail,
+        onRetry: () => handleFreeReact(),
+      });
     } finally {
       setIsFreeReacting(false);
     }
@@ -228,17 +445,24 @@ export default function Lab() {
 
   // ── Crafting beaker actions ───────────────────────────────────────────────
   const addToCraftingBeaker = (item) => {
-    if (craftingBeaker.find(b => b.id === item.id)) return;
-    setCraftingBeaker(prev => [...prev, { ...item, atomCount: 1 }]);
+    if (craftingBeaker.some(b => b.id === item.id)) return;
+    const instanceId = item.instanceId || `c_${item.id}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    setCraftingBeaker(prev => [...prev, { ...item, instanceId, atomCount: 1 }]);
     setCraftingStatus("idle");
   };
-  const removeFromCraftingBeaker = (index) => { setCraftingBeaker(prev => prev.filter((_, i) => i !== index)); setCraftingStatus("idle"); };
+  const removeFromCraftingBeaker = (target) => {
+    setCraftingBeaker(prev => prev.filter((el, i) => (typeof target === "string" && el.instanceId) ? el.instanceId !== target : i !== target));
+    setCraftingStatus("idle");
+  };
   const clearCraftingBeaker = () => { setCraftingBeaker([]); setMoleculeCount(1); setCraftingStatus("idle"); };
 
   /** Update the atomCount of one element in the crafting beaker. */
-  const updateAtomCount = (index, newCount) => {
+  const updateAtomCount = (target, newCount) => {
     const clamped = Math.max(1, Math.min(9, newCount));
-    setCraftingBeaker(prev => prev.map((el, i) => i === index ? { ...el, atomCount: clamped } : el));
+    setCraftingBeaker(prev => prev.map((el, i) => {
+      const isMatch = typeof target === "string" ? el.instanceId === target : i === target;
+      return isMatch ? { ...el, atomCount: clamped } : el;
+    }));
   };
 
   // ── Craft compound (calls AI) ─────────────────────────────────────────────
@@ -275,18 +499,29 @@ export default function Lab() {
 
     setIsCrafting(true);
     setCraftingStatus("idle");
+    setLlmError(null);
 
     try {
       const elementNames = craftingBeaker.map(b => b.symbol || b.id);
       const attemptedFormula = buildFormulaString(craftingBeaker, moleculeCount);
 
-      const res = await fetch(`${API}/craft_compound`, {
+      const res = await fetch(`${API()}/craft_compound`, {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({ elements: elementNames, attempted_formula: attemptedFormula }),
       });
-      if (!res.ok) throw new Error("API error");
+      if (!res.ok) {
+        let errDetail = `HTTP ${res.status}: ${res.statusText}`;
+        try {
+          const errData = await res.json();
+          if (errData?.detail) errDetail = errData.detail;
+        } catch { /* ignore */ }
+        throw new Error(errDetail);
+      }
       const data = await res.json();
+      if (!data || (typeof data.success === "undefined" && !data.compound_name && !data.failure_reason)) {
+        throw new Error("The AI model returned an empty or unparseable synthesis output.");
+      }
 
       if (data.success) {
         // Add to craftedCompounds — use matched.id if it's a known recipe compound,
@@ -309,7 +544,8 @@ export default function Lab() {
         setCraftingStatus("wrong");
         setCraftedMessage("These elements don't form a stable compound.");
       }
-    } catch {
+    } catch (err) {
+      console.error("Craft compound failed:", err);
       // Graceful fallback if API is unreachable
       if (matched) {
         setCraftedCompounds(prev => prev.includes(matched.id) ? prev : [...prev, matched.id]);
@@ -318,7 +554,17 @@ export default function Lab() {
         setCraftedMessage(`Crafted ${compound.label} (${compound.name})!`);
       } else {
         setCraftingStatus("wrong");
-        setCraftedMessage("No compound matches this combination. (AI unavailable)");
+        setCraftedMessage("AI model failed to synthesize this combination.");
+        const isNetworkError = err.name === "TypeError" || err.message?.includes("fetch");
+        const friendlyDetail = isNetworkError
+          ? "Could not reach the EduAI server. Check your connection and try again."
+          : err.message;
+        setLlmError({
+          title: "AI Model Compound Synthesis Failed",
+          message: "The AI model failed to produce an output for this element combination.",
+          detail: friendlyDetail,
+          onRetry: () => handleCraftCompound(),
+        });
       }
     } finally {
       setIsCrafting(false);
@@ -357,22 +603,31 @@ export default function Lab() {
   const goToNext = () => {
     setShowExplanation(false);
     if (questionIndex + 1 >= totalQuestions) {
-      setShowResults(true);
+      setQuestionIndex(0);
     } else {
       setQuestionIndex(prev => prev + 1);
-      resetQuestion();
     }
+    resetQuestion();
   };
 
   const handleRestart = () => {
-    setQuestionIndex(0); setScore(0); setShowResults(false);
+    setQuestionIndex(0); setScore(0);
     setCraftedCompounds([]); // clear crafted compounds on full restart only
     resetQuestion();
   };
 
+  const handleSelectQuestion = (idx) => {
+    if (idx >= 0 && idx < questionsList.length) {
+      setQuestionIndex(idx);
+      resetQuestion();
+    }
+  };
+
   const handleSelectReactionType = (typeKey) => {
     if (typeKey === "custom") {
-      const customStartIndex = questionsList.findIndex(q => q.id?.startsWith?.("custom-"));
+      const customStartIndex = questionsList.findIndex(
+        q => q.isCustom || q.id?.startsWith?.("custom-") || q.type === "custom"
+      );
       if (customStartIndex !== -1) {
         setQuestionIndex(customStartIndex);
         resetQuestion();
@@ -381,23 +636,16 @@ export default function Lab() {
     }
 
     const index = questionsList.findIndex(r => r.type === typeKey);
-    if (index !== -1) { setQuestionIndex(index); resetQuestion(); }
+    if (index !== -1) {
+      setQuestionIndex(index);
+      resetQuestion();
+    }
   };
 
-  // ── Results screen ────────────────────────────────────────────────────────
-  if (showResults) {
-    return (
-      <ResultsScreen
-        score={score}
-        total={totalQuestions}
-        onRestart={handleRestart}
-        navigate={navigate}
-      />
-    );
-  }
-
   return (
-    <div className="h-screen overflow-hidden flex flex-col bg-gray-50" style={{ fontFamily: "Inter, sans-serif" }}>
+    <div className={`lab-embed relative flex-1 min-h-0 w-full h-full overflow-hidden flex flex-col ${
+      isDark ? "dark bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-800"
+    }`} data-batch="3" style={{ fontFamily: "var(--font-sans)" }}>
 
       {/* ── Modals ──────────────────────────────────────────────────────── */}
       <AnimatePresence>
@@ -407,6 +655,7 @@ export default function Lab() {
             onNext={goToNext}
             onClose={() => setShowExplanation(false)}
             isLastQuestion={questionIndex + 1 >= totalQuestions}
+            theme={theme}
           />
         )}
       </AnimatePresence>
@@ -416,6 +665,7 @@ export default function Lab() {
           <CompoundInfoModal
             data={compoundInfoData}
             onClose={() => { setShowCompoundInfo(false); setCompoundInfoData(null); }}
+            theme={theme}
           />
         )}
       </AnimatePresence>
@@ -430,6 +680,7 @@ export default function Lab() {
               return `${molPrefix}${atomPart}`;
             })}
             onClose={() => { setShowFreeResult(false); setFreeReactionData(null); clearFreeBeaker(); }}
+            theme={theme}
           />
         )}
       </AnimatePresence>
@@ -440,6 +691,17 @@ export default function Lab() {
             reason={craftFailureReason}
             elements={failedElements}
             onClose={() => setShowCraftFailure(false)}
+            theme={theme}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {llmError && (
+          <LlmErrorModal
+            error={llmError}
+            onClose={() => setLlmError(null)}
+            theme={theme}
           />
         )}
       </AnimatePresence>
@@ -450,6 +712,11 @@ export default function Lab() {
         questionIndex={questionIndex}
         totalQuestions={totalQuestions}
         score={score}
+        theme={theme}
+        toggleTheme={toggleTheme}
+        questionsList={questionsList}
+        customQuestions={customQuestions}
+        onSelectQuestion={handleSelectQuestion}
       />
 
       {/* ── Main grid ───────────────────────────────────────────────────── */}
@@ -469,6 +736,7 @@ export default function Lab() {
           setCraftingStatus={setCraftingStatus}
           freeBeaker={freeBeaker}
           addToFreeBeaker={addToFreeBeaker}
+          theme={theme}
         />
 
         <BeakerSection
@@ -484,6 +752,7 @@ export default function Lab() {
           checkReaction={checkReaction}
           status={status}
           updateCoefficient={updateCoefficient}
+          updateBuilderAtomCount={updateBuilderAtomCount}
           updateBeakerAtomCount={updateBuilderAtomCount}
           builderMoleculeCount={builderMoleculeCount}
           setBuilderMoleculeCount={setBuilderMoleculeCount}
@@ -510,12 +779,20 @@ export default function Lab() {
           onNext={goToNext}
           setShowExplanation={setShowExplanation}
           isLastQuestion={questionIndex + 1 >= totalQuestions}
+          theme={theme}
+          llmError={llmError}
+          onDismissLlmError={() => setLlmError(null)}
         />
 
         {activeTab !== "free" && (
           <ReactionTypesPanel
             currentType={reaction.type}
+            questionIndex={questionIndex}
+            questionsList={questionsList}
+            customQuestions={customQuestions}
             onSelectType={handleSelectReactionType}
+            onSelectQuestion={handleSelectQuestion}
+            theme={theme}
           />
         )}
 

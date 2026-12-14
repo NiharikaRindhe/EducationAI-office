@@ -61,7 +61,81 @@ export interface DataTableProps<T> {
   bulkActions?: (selectedIds: string[]) => React.ReactNode;
 }
 
-const PAGE_SIZE_OPTIONS = [25, 50, 100, 200];
+const PAGE_SIZE_OPTIONS = [10, 25, 50, 100, 200];
+
+interface TablePaginationProps {
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+}
+
+/** Compact numbered pagination shared by admin tables. */
+export function TablePagination({ page, totalPages, onPageChange }: TablePaginationProps) {
+  const safePage = Math.min(Math.max(1, page), Math.max(1, totalPages));
+  const pages = React.useMemo(() => {
+    if (totalPages <= 7) return Array.from({ length: totalPages }, (_, index) => index + 1);
+
+    const candidates = new Set([1, totalPages, safePage - 1, safePage, safePage + 1]);
+    const visible = [...candidates].filter((value) => value >= 1 && value <= totalPages).sort((a, b) => a - b);
+    const result: Array<number | string> = [];
+    visible.forEach((value, index) => {
+      if (index > 0 && value - visible[index - 1] > 1) result.push(`ellipsis-${value}`);
+      result.push(value);
+    });
+    return result;
+  }, [safePage, totalPages]);
+
+  const buttonClass = 'inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg border px-2 text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-40';
+
+  return (
+    <nav className="flex items-center gap-1" aria-label="Table pagination">
+      <button
+        type="button"
+        onClick={() => onPageChange(safePage - 1)}
+        disabled={safePage <= 1}
+        aria-label="Previous page"
+        className={`${buttonClass} gap-1 border-slate-200 bg-white text-slate-600 hover:bg-slate-50`}
+      >
+        <ChevronLeft size={13} /> <span className="hidden sm:inline">Prev</span>
+      </button>
+
+      <div className="hidden items-center gap-1 sm:flex">
+        {pages.map((item) => typeof item === 'number' ? (
+          <button
+            type="button"
+            key={item}
+            onClick={() => onPageChange(item)}
+            aria-label={`Go to page ${item}`}
+            aria-current={item === safePage ? 'page' : undefined}
+            className={`${buttonClass} ${
+              item === safePage
+                ? 'border-slate-900 bg-slate-900 text-white'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            {item}
+          </button>
+        ) : (
+          <span key={item} className="inline-flex h-8 min-w-6 items-center justify-center text-[12px] text-slate-400" aria-hidden="true">…</span>
+        ))}
+      </div>
+
+      <span className="px-1 text-[12px] tabular-nums text-slate-500 sm:hidden">
+        {safePage} / {Math.max(1, totalPages)}
+      </span>
+
+      <button
+        type="button"
+        onClick={() => onPageChange(safePage + 1)}
+        disabled={safePage >= totalPages}
+        aria-label="Next page"
+        className={`${buttonClass} gap-1 border-slate-200 bg-white text-slate-600 hover:bg-slate-50`}
+      >
+        <span className="hidden sm:inline">Next</span> <ChevronRight size={13} />
+      </button>
+    </nav>
+  );
+}
 
 export function DataTable<T>({
   rows, columns, getRowId,
@@ -267,23 +341,7 @@ export function DataTable<T>({
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => onPageChange(safePage - 1)}
-                  disabled={safePage <= 1}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
-                >
-                  <ChevronLeft size={13} /> Prev
-                </button>
-                <span className="text-[12px] tabular-nums text-slate-500">Page {safePage} / {totalPages}</span>
-                <button
-                  onClick={() => onPageChange(safePage + 1)}
-                  disabled={safePage >= totalPages}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
-                >
-                  Next <ChevronRight size={13} />
-                </button>
-              </div>
+              <TablePagination page={safePage} totalPages={totalPages} onPageChange={onPageChange} />
             </div>
           </>
         )}

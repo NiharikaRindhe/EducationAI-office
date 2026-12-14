@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Gauge, Mountain, Wind, SlidersHorizontal } from "lucide-react";
+import { Gauge, Mountain, Atom, Wind } from "lucide-react";
 import { CLR, GRAVITY_PRESETS } from "../constants/physicsConstants";
 import Section from "./Section";
 import SliderRow from "./SliderRow";
@@ -35,19 +35,10 @@ export default function ControlsSidebar({
 }) {
   return (
     <div
-      className="w-80 2xl:w-[340px] shrink-0 border-l flex flex-col overflow-y-auto"
+      className="w-80 xl:w-88 shrink-0 border-l flex flex-col overflow-y-auto"
       style={{ borderColor: CLR.border, background: CLR.panel }}
     >
-      <div className="sticky top-0 z-10 flex items-center gap-3 border-b px-4 py-4 backdrop-blur-md" style={{ borderColor: CLR.border, background: `${CLR.panel}F2` }}>
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ color: CLR.accent, background: `${CLR.accent}14` }}>
-          <SlidersHorizontal size={16} />
-        </div>
-        <div>
-          <p className="text-[13px] font-bold" style={{ color: CLR.text }}>Experiment controls</p>
-          <p className="mt-0.5 text-[10px]" style={{ color: CLR.muted }}>Change one variable and observe</p>
-        </div>
-      </div>
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3 p-3.5">
 
         {/* ── 1. Initial Conditions ── */}
         <Section
@@ -83,29 +74,33 @@ export default function ControlsSidebar({
 
             {/* Gravity segmented button-group */}
             <div className="flex flex-col gap-2">
-              <span className="text-xs font-medium" style={{ color: CLR.muted }}>
+              <span className="text-xs font-semibold" style={{ color: CLR.muted }}>
                 Gravity Preset
               </span>
               <div className="grid grid-cols-2 gap-1.5">
-                {Object.entries(GRAVITY_PRESETS).map(([key, preset]) => (
-                  <button
-                    key={key}
-                    onClick={() => setGravityKey(key)}
-                    className="px-2 py-1.5 rounded-md text-xs font-medium border transition-all"
-                    style={{
-                      borderColor: gravityKey === key ? CLR.accent : CLR.border,
-                      background: gravityKey === key ? "rgba(88,166,255,0.12)" : "transparent",
-                      color: gravityKey === key ? CLR.accent : CLR.muted,
-                    }}
-                  >
-                    {preset.icon} {preset.label}
-                    {key !== "custom" && (
-                      <span className="block text-[9px] mt-0.5 opacity-70">
-                        {preset.value} m/s²
-                      </span>
-                    )}
-                  </button>
-                ))}
+                {Object.entries(GRAVITY_PRESETS).map(([key, preset]) => {
+                  const isSelected = gravityKey === key;
+                  const isDark = CLR.bg !== "#ffffff" && CLR.bg !== "#f8fafc";
+                  return (
+                    <button
+                      key={key}
+                      onClick={() => setGravityKey(key)}
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer"
+                      style={{
+                        borderColor: isSelected ? CLR.accent : CLR.border,
+                        background: isSelected ? (isDark ? "rgba(56,189,248,0.12)" : "rgba(2,132,199,0.12)") : "transparent",
+                        color: isSelected ? CLR.accent : CLR.muted,
+                      }}
+                    >
+                      {preset.icon} {preset.label}
+                      {key !== "custom" && (
+                        <span className="block text-[10px] font-mono mt-0.5">
+                          {preset.value} m/s²
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
               <AnimatePresence>

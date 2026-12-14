@@ -487,6 +487,95 @@
 .lab-embed .font-mono * {
   font-family: var(--font-mono) !important;
 }
+/* The blanket rule above also swallows the labs' own display-face headings
+   (ScienceHub's title, lab headers), which upstream sets with `font-display`.
+   Re-assert it — same token the app's own headings use, so nothing diverges. */
+.lab-embed .font-display,
+.lab-embed .font-display * {
+  font-family: var(--font-display) !important;
+}
+
+/* Physics labs set in the display face throughout, readouts included —
+   upstream's own override (Virtual-LAB-master src/index.css), which beats
+   the Inter/mono rules above by specificity. Scoped to .lab-embed like the
+   rest of this block, so no other screen is affected. */
+.lab-embed.physics-lab,
+.lab-embed.physics-lab *,
+.lab-embed .physics-lab,
+.lab-embed .physics-lab *,
+.lab-embed [data-module="physics"],
+.lab-embed [data-module="physics"] *,
+.lab-embed .physics-lab .font-mono,
+.lab-embed .physics-lab .font-mono *,
+.lab-embed [data-module="physics"] .font-mono,
+.lab-embed [data-module="physics"] .font-mono * {
+  font-family: var(--font-display) !important;
+  text-transform: none !important;
+}
+
+/* ── Lab range sliders ──────────────────────────────────────
+   Every Physics simulator drives its variables from range inputs, and the lab
+   source styles only the thumb colour (via `currentColor`), assuming the track
+   styling that shipped in its own stylesheet. Ported here rather than into the
+   app's base layer: the reader's SimPanel and the Batch 1 fraction game also
+   use range inputs and have always rendered with the browser default, so this
+   stays scoped to .lab-embed instead of silently restyling them. */
+.lab-embed input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: rgba(148, 163, 184, 0.25);
+  outline: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.lab-embed input[type="range"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.lab-embed input[type="range"]::-webkit-slider-runnable-track,
+.lab-embed input[type="range"]::-moz-range-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: transparent;
+}
+.lab-embed input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2.5px solid currentColor;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  margin-top: -5px; /* (8px track / 2) - (18px thumb / 2) */
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.lab-embed input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2.5px solid currentColor;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.lab-embed input[type="range"]:not(:disabled)::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.lab-embed input[type="range"]:not(:disabled)::-moz-range-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.lab-embed input[type="range"]:not(:disabled)::-webkit-slider-thumb:active {
+  transform: scale(1.05);
+}
 
 /* Chemistry's Lab/PeriodicTable views use Tailwind's neutral `gray-*` scale
    throughout, while the rest of the app (and the Biology/Physics labs'

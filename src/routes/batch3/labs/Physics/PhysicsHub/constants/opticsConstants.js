@@ -18,27 +18,53 @@ export const EYE_DEFECTS = {
   HYPERMETROPIA: "hypermetropia",
 };
 
+// ─── Slate colour palette (§3.2 of DESIGN.md) ──────────────────────────────────
 export const CLR_O = {
-  bg:       "#0d1117",
-  panel:    "#161b22",
-  border:   "#30363d",
-  text:     "#f0f6fc",
-  muted:    "#8b949e",
-  accent:   "#58a6ff",
-  neon:     "#39d353",
-  ray:      "#ff3333",
-  rayDim:   "rgba(255,51,51,0.4)",
-  mirror:   "#8b949e",
-  lens:     "#58a6ff",
-  lensGlow: "rgba(88,166,255,0.15)",
-  object:   "#f47067",
-  image:    "#39d353",
-  axis:     "rgba(139,148,158,0.35)",
-  eyeBody:  "#e3b341",
-  retina:   "#f47067",
-  pupil:    "#21262d",
-  corrLens: "#56d364",
-  grid:     "rgba(48,54,61,0.5)",
-  warn:     "#f47067",
-  amber:    "#e3b341",
+  bg:       "#020617", // slate-950
+  panel:    "#0f172a", // slate-900
+  border:   "#1e293b", // slate-800
+  text:     "#f8fafc", // slate-50
+  muted:    "#94a3b8", // slate-400
+  accent:   "#38bdf8", // sky-400
+  neon:     "#34d399", // emerald-400
+  ray:      "#f87171", // red-400
+  rayDim:   "rgba(248,113,113,0.4)",
+  mirror:   "#94a3b8",
+  lens:     "#38bdf8",
+  lensGlow: "rgba(56,189,248,0.15)",
+  object:   "#f87171",
+  image:    "#34d399",
+  axis:     "rgba(100,116,139,0.35)",
+  eyeBody:  "#fbbf24",
+  retina:   "#f87171",
+  pupil:    "#1e293b",
+  corrLens: "#34d399",
+  grid:     "rgba(51,65,85,0.45)",
+  warn:     "#f87171",
+  amber:    "#fbbf24",
 };
+
+export function applyOpticsTheme(isDark) {
+  CLR_O.bg = isDark ? "#020617" : "#f8fafc";
+  CLR_O.panel = isDark ? "#0f172a" : "#f1f5f9";
+  CLR_O.border = isDark ? "#1e293b" : "#cbd5e1";
+  CLR_O.text = isDark ? "#f8fafc" : "#0f172a";
+  CLR_O.muted = isDark ? "#94a3b8" : "#475569";
+  CLR_O.accent = isDark ? "#38bdf8" : "#0284c7";
+  CLR_O.neon = isDark ? "#34d399" : "#059669";
+  CLR_O.ray = isDark ? "#f87171" : "#dc2626";
+  CLR_O.rayDim = isDark ? "rgba(248,113,113,0.4)" : "rgba(220,38,38,0.25)";
+  CLR_O.mirror = isDark ? "#94a3b8" : "#64748b";
+  CLR_O.lens = isDark ? "#38bdf8" : "#0284c7";
+  CLR_O.lensGlow = isDark ? "rgba(56,189,248,0.15)" : "rgba(2,132,199,0.15)";
+  CLR_O.object = isDark ? "#f87171" : "#dc2626";
+  CLR_O.image = isDark ? "#34d399" : "#059669";
+  CLR_O.grid = isDark ? "rgba(51,65,85,0.45)" : "rgba(148,163,184,0.3)";
+  CLR_O.axis = isDark ? "rgba(100,116,139,0.35)" : "rgba(71,85,105,0.4)";
+  CLR_O.eyeBody = isDark ? "#fbbf24" : "#d97706";
+  CLR_O.retina = isDark ? "#f87171" : "#dc2626";
+  CLR_O.pupil = isDark ? "#1e293b" : "#e2e8f0";
+  CLR_O.corrLens = isDark ? "#34d399" : "#059669";
+  CLR_O.warn = isDark ? "#f87171" : "#dc2626";
+  CLR_O.amber = isDark ? "#fbbf24" : "#d97706";
+}

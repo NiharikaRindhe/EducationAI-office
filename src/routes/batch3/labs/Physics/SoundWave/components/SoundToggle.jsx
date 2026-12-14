@@ -10,7 +10,7 @@ export default function SoundToggle({ label, value, onChange, hint, info }) {
           {label}
           {info && <InfoTooltip text={info} />}
         </span>
-        {hint && <span className="text-[10px]" style={{ color: "rgba(139,148,158,0.55)" }}>{hint}</span>}
+        {hint && <span className="text-[10px]" style={{ color: CLR.muted }}>{hint}</span>}
       </div>
       <button
         onClick={() => onChange(!value)}

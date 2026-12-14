@@ -46,6 +46,7 @@ import {
 } from '../controllers/student.controller.js';
 import { listGamesForStudentController, submitGameAttemptController } from '../controllers/games.controller.js';
 import { craftCompoundController, freeReactController } from '../controllers/chemistryLab.controller.js';
+import { listStudentChemistryQuestionsController } from '../controllers/chemistryQuestions.controller.js';
 import { getMyStudentTimetableController, getMyStudentOccurrencesController } from '../controllers/timetable.controller.js';
 import {
   listBooksController,
@@ -81,6 +82,8 @@ studentRouter.post('/games/:gameId/attempts', requireFeature('games'), submitGam
 const chemistryLimiter = rateLimit({ windowMs: 60 * 60_000, max: 40, keyFn: (req) => `chem:${req.user!.id}` });
 studentRouter.post('/chemistry/craft_compound', requireFeature('virtual_labs'), chemistryLimiter, craftCompoundController);
 studentRouter.post('/chemistry/free_react', requireFeature('virtual_labs'), chemistryLimiter, freeReactController);
+// Teachers' custom lab questions for this student's class (chemistryQuestions.service.ts).
+studentRouter.get('/chemistry/questions', requireFeature('virtual_labs'), listStudentChemistryQuestionsController);
 
 studentRouter.get('/sessions/active', activeSessionForStudentController);
 studentRouter.post('/sessions/join', joinSessionController);

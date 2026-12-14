@@ -240,7 +240,7 @@ export default function CellSandbox({ active }) {
 
         {/* Mode selector */}
         <div className="px-2 py-3 border-b flex flex-col gap-1" style={{ borderColor: CLR.border }}>
-          <p className="text-[9px] uppercase tracking-widest font-semibold px-2 mb-1" style={{ color: CLR.muted }}>Mode</p>
+          <p className="text-[10px] font-semibold tracking-wide px-2 mb-1" style={{ color: CLR.muted }}>Mode</p>
           {[
             { id: CM.MICROSCOPE, label: "Microscope View", icon: <Microscope size={12} /> },
             { id: CM.BUILDER,    label: "Cell Builder",    icon: <Zap size={12} /> },
@@ -268,7 +268,7 @@ export default function CellSandbox({ active }) {
             {mode === CM.MICROSCOPE && (
               <motion.div key="micro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="flex flex-col gap-1.5">
-                <p className="text-[9px] uppercase tracking-widest font-semibold px-1" style={{ color: CLR.muted }}>Cell Type</p>
+                <p className="text-[10px] font-semibold tracking-wide px-1" style={{ color: CLR.muted }}>Cell Type</p>
                 {[
                   { id: CT.ANIMAL,    label: "Animal Cell",    emoji: "🐾", sub: "Eukaryote · No wall" },
                   { id: CT.PLANT,     label: "Plant Cell",     emoji: "🌿", sub: "Eukaryote · Has wall + chloroplasts" },
@@ -294,7 +294,7 @@ export default function CellSandbox({ active }) {
             {mode === CM.BUILDER && (
               <motion.div key="builder" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="flex flex-col gap-2">
-                <p className="text-[9px] uppercase tracking-widest font-semibold px-1" style={{ color: CLR.muted }}>Building</p>
+                <p className="text-[10px] font-semibold tracking-wide px-1" style={{ color: CLR.muted }}>Building</p>
                 {[CT.ANIMAL, CT.PLANT, CT.BACTERIAL].map(ct => (
                   <button key={ct} onClick={() => setCellType(ct)}
                     className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all"
@@ -322,7 +322,7 @@ export default function CellSandbox({ active }) {
             {mode === CM.DIVISION && (
               <motion.div key="division" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="flex flex-col gap-2">
-                <p className="text-[9px] uppercase tracking-widest font-semibold px-1" style={{ color: CLR.muted }}>Division Type</p>
+                <p className="text-[10px] font-semibold tracking-wide px-1" style={{ color: CLR.muted }}>Division Type</p>
                 {[
                   { id: DT.MITOSIS, label: "Mitosis",  sub: "→ 2 diploid cells" },
                   { id: DT.MEIOSIS, label: "Meiosis",  sub: "→ 4 haploid gametes" },
@@ -342,7 +342,7 @@ export default function CellSandbox({ active }) {
                 {/* Asexual sub-type */}
                 {divisionType === DT.ASEXUAL && (
                   <div className="flex flex-col gap-1 mt-1">
-                    <p className="text-[9px] uppercase tracking-widest font-semibold px-1" style={{ color: CLR.muted }}>Organism</p>
+                    <p className="text-[10px] font-semibold tracking-wide px-1" style={{ color: CLR.muted }}>Organism</p>
                     {[
                       { id: AT.FISSION,      label: "Binary Fission", emoji: "🦠" },
                       { id: AT.BUDDING,      label: "Budding (Hydra)", emoji: "🌱" },

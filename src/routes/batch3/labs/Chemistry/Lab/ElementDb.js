@@ -144,7 +144,7 @@ export const COMPOUND_RECIPES = {
   NaOH:   { label: "NaOH",   name: "Sodium Hydroxide",    elements: ["Na", "O", "H"],    atomCounts: { Na: 1, O: 1, H: 1 } },
   CH4:    { label: "CH₄",    name: "Methane",             elements: ["C", "H"],          atomCounts: { C: 1, H: 4 } },
   C3H8:   { label: "C₃H₈",   name: "Propane",             elements: ["C", "H"],          atomCounts: { C: 3, H: 8 } },
-  // Distractors
+  // Additional Compounds
   CO2:    { label: "CO₂",    name: "Carbon Dioxide",      elements: ["C", "O"],          atomCounts: { C: 1, O: 2 } },
   MgO:    { label: "MgO",    name: "Magnesium Oxide",     elements: ["Mg", "O"],         atomCounts: { Mg: 1, O: 1 } },
   CaO:    { label: "CaO",    name: "Calcium Oxide",       elements: ["Ca", "O"],         atomCounts: { Ca: 1, O: 1 } },

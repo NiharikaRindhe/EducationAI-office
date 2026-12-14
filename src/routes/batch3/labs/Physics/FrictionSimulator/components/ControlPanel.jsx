@@ -1,5 +1,5 @@
 import { Triangle, Layers, Eye } from "lucide-react";
-import { CLR, SURFACE_PRESETS } from "../constants/frictionConstants";
+import { CLR, SURFACE_PRESETS, MIN_RAMP_METRES, MAX_RAMP_METRES } from "../constants/frictionConstants";
 import FrictionSection from "./FrictionSection";
 import FrictionSliderRow from "./FrictionSliderRow";
 import FrictionToggle from "./FrictionToggle";
@@ -16,8 +16,8 @@ const INFO = {
     "Because acceleration = (F_parallel − F_friction) / m, the net effect on acceleration is mass-independent " +
     "when there is no air resistance. Changing mass still affects the raw Newton values shown in the vectors.",
   rampLength:
-    "Ramp length sets the physical distance the block travels before reaching the bottom. " +
-    "A longer ramp gives the block more time to accelerate and reach higher speeds. " +
+    "Ramp length sets the total physical distance along the slope in metres (m). " +
+    "A longer ramp gives the block more distance to accelerate and reach higher speeds. " +
     "It does not affect the forces or acceleration — only the travel distance and time to reach the ground.",
   muS:
     "Static friction coefficient (µs) defines the maximum grip between the surfaces before the block begins to slip. " +
@@ -57,7 +57,7 @@ export default function ControlPanel({
   showGrid, setShowGrid,
 
   // Actions
-  onRun, onPause, onReset,
+  onRun, onPause, onResume, onReset,
   simState, STATES,
 }) {
   const isRunning = simState === STATES.KINETIC || simState === STATES.STATIC;
@@ -71,10 +71,10 @@ export default function ControlPanel({
 
   return (
     <div
-      className="w-72 xl:w-80 shrink-0 border-l flex flex-col overflow-y-auto"
+      className="w-80 xl:w-88 shrink-0 border-l flex flex-col overflow-y-auto"
       style={{ borderColor: CLR.border, background: CLR.panel }}
     >
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3 p-3.5">
 
         {/* ── Action buttons moved to left nav panel ── */}
 
@@ -98,8 +98,7 @@ export default function ControlPanel({
             />
             <FrictionSliderRow
               label="Ramp Length" value={rampLength}
-              min={0.30} max={1.50} step={0.01} unit=""
-              hint="Fraction of canvas size"
+              min={MIN_RAMP_METRES} max={MAX_RAMP_METRES} step={0.5} unit="m"
               info={INFO.rampLength}
               onChange={setRampLen}
             />
@@ -134,7 +133,7 @@ export default function ControlPanel({
                       e.currentTarget.style.color = CLR.muted;
                     }}
                   >
-                    <span>{p.icon} {p.label}</span>
+                    <span>{p.label}</span>
                     <span style={{ color: CLR.friction }}>µs {p.us} / µk {p.uk}</span>
                   </button>
                 ))}
@@ -149,11 +148,11 @@ export default function ControlPanel({
               min={0} max={1} step={0.01} unit=""
               hint={`Slip Angle θc = ${(Math.atan(muS) * 180 / Math.PI).toFixed(1)}°`}
               info={INFO.muS}
-              onChange={(v) => { setMuS(v); if (muK > v) setMuK(v); }}
+              onChange={setMuS}
             />
             <FrictionSliderRow
               label="Kinetic Friction (µk)" value={muK}
-              min={0} max={muS} step={0.01} unit=""
+              min={0} max={1} step={0.01} unit=""
               hint="While sliding (≤ µs)"
               info={INFO.muK}
               onChange={setMuK}
@@ -167,47 +166,6 @@ export default function ControlPanel({
             )}
           </div>
         </FrictionSection>
-
-        {/* ── 3. Visualization ── */}
-        <FrictionSection
-          title="Visualization"
-          icon={<Eye size={13} style={{ color: CLR.accent }} />}
-          defaultOpen={true}
-        >
-          <div className="pt-3 flex flex-col gap-3">
-            <FrictionToggle
-              label="Show Force Vectors"
-              value={showVectors}
-              info={INFO.vectors}
-              onChange={setShowVectors}
-            />
-            <FrictionToggle
-              label="Show Dot Grid"
-              value={showGrid}
-              info={INFO.grid}
-              onChange={setShowGrid}
-            />
-          </div>
-        </FrictionSection>
-
-        {/* ── Vector legend ── */}
-        {/* <div className="rounded-lg border p-3 flex flex-col gap-2" style={{ borderColor: CLR.border }}>
-          <p className="text-[10px] uppercase tracking-widest font-semibold" style={{ color: CLR.muted }}>
-            Vector Legend
-          </p>
-          {[
-            { color: CLR.gravity, label: "Weight  (mg)" },
-            { color: CLR.normal, label: "Normal Force  (N)" },
-            { color: CLR.friction, label: "Friction  (f)" },
-            { color: CLR.accent, label: "Critical slip angle guide" },
-          ].map(item => (
-            <div key={item.label} className="flex items-center gap-2 text-xs" style={{ color: CLR.muted }}>
-              <span className="w-4 h-0.5 rounded-full shrink-0" style={{ background: item.color }} />
-              {item.label}
-            </div>
-          ))}
-        </div> */}
-
       </div>
     </div>
   );

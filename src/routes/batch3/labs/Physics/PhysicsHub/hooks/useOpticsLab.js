@@ -86,12 +86,13 @@ function isDivergingType(type) {
   return type === COMPONENTS.CONCAVE_LENS || type === COMPONENTS.CONVEX_MIRROR;
 }
 
-function clampObjDist(type, fPx, dist) {
-  const minGap = 20;
-  if (isDivergingType(type)) {
-    return Math.max(minGap, dist);
-  }
-  return Math.max(Math.abs(fPx) * 1.05, dist);
+function clampObjDist(type, fPx, dist, maxDist = Infinity) {
+  const minGap = 25;
+  const safeMax = Math.max(minGap + 10, maxDist);
+  const min = isDivergingType(type)
+    ? minGap
+    : Math.min(safeMax - 10, Math.max(minGap, Math.abs(fPx) * 1.05));
+  return Math.min(safeMax, Math.max(min, dist));
 }
 
 function imageNature(real, erect, atInfinity) {
@@ -149,7 +150,11 @@ export function useOpticsLab(options = {}) {
     if (modeRef.current === OPTIC_MODES.BENCH) {
       const fPx = focalLenRef.current;
       const type = componentRef.current;
-      const uPx = clampObjDist(type, fPx, objDistRef.current);
+      const W = sizeRef.current.w || 800;
+      const isMirror = type.includes("mirror");
+      const lensX = isMirror ? W * 0.68 : W / 2;
+      const maxDist = Math.max(50, lensX - 40);
+      const uPx = clampObjDist(type, fPx, objDistRef.current, maxDist);
       const objH = objHeightRef.current;
       const metrics = calcOpticsMetrics(type, fPx, uPx, objH);
       setTelemetry(prev => ({ ...prev, ...metrics, onRetina: false }));
@@ -200,8 +205,9 @@ export function useOpticsLab(options = {}) {
       const type = componentRef.current;
       const isMirror = type.includes("mirror");
       const lensX = isMirror ? W * 0.68 : W / 2;
+      const maxDist = Math.max(50, lensX - 40);
       const fPx = focalLenRef.current;
-      const uPx = clampObjDist(type, fPx, objDistRef.current);
+      const uPx = clampObjDist(type, fPx, objDistRef.current, maxDist);
       const objX = lensX - uPx;
       const objH = objHeightRef.current;
 
@@ -219,8 +225,6 @@ export function useOpticsLab(options = {}) {
       } else {
         drawRays(ctx, W, H, type, lensX, fPx, objX, objH, NaN, NaN, false);
       }
-
-      drawOpticsTelemetry(ctx, W, H, metrics);
 
     } else if (mode === OPTIC_MODES.REFLECT_REFRACT) {
       const n1 = n1Ref.current;
@@ -242,9 +246,9 @@ export function useOpticsLab(options = {}) {
         ctx.save();
         ctx.fillStyle = "rgba(22,40,22,0.88)";
         ctx.strokeStyle = "#39d353"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(W / 2 - 100, 14, 200, 30, 8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#39d353"; ctx.font = "bold 12px monospace"; ctx.textAlign = "center";
-        ctx.fillText("✓ Vision Corrected!", W / 2, 34);
+        ctx.beginPath(); ctx.roundRect(W / 2 - 110, 14, 220, 34, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#39d353"; ctx.font = "bold 13px 'Outfit', sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("✓ Vision Corrected!", W / 2, 36);
         ctx.restore();
       }
 
@@ -252,7 +256,7 @@ export function useOpticsLab(options = {}) {
         ? "Myopia (Nearsightedness)"
         : "Hypermetropia (Farsightedness)";
       ctx.save();
-      ctx.fillStyle = "#8b949e"; ctx.font = "11px monospace"; ctx.textAlign = "left";
+      ctx.fillStyle = "#8b949e"; ctx.font = "bold 13px 'Outfit', sans-serif"; ctx.textAlign = "left";
       ctx.fillText(`Defect: ${defectLabel}`, 14, 26);
       ctx.restore();
     }
@@ -295,8 +299,9 @@ export function useOpticsLab(options = {}) {
       const type = componentRef.current;
       const isMirror = type.includes("mirror");
       const lensX = isMirror ? W * 0.68 : W / 2;
+      const maxDist = Math.max(50, lensX - 40);
       const dist = Math.abs(mouseX - lensX);
-      const clampedDist = clampObjDist(type, focalLenRef.current, dist);
+      const clampedDist = clampObjDist(type, focalLenRef.current, dist, maxDist);
       objDistRef.current = clampedDist;
       updateTelemetry();
       if (onObjDistChangeRef.current) {
@@ -322,10 +327,40 @@ export function useOpticsLab(options = {}) {
   const handleMouseUp = useCallback(() => { draggingRef.current = false; }, []);
 
   const syncMode = useCallback((v) => { modeRef.current = v; updateTelemetry(); }, [updateTelemetry]);
-  const syncComponent = useCallback((v) => { componentRef.current = v; updateTelemetry(); }, [updateTelemetry]);
-  const syncFocal = useCallback((v) => { focalLenRef.current = v; updateTelemetry(); }, [updateTelemetry]);
+  const syncComponent = useCallback((v) => {
+    componentRef.current = v;
+    const W = sizeRef.current.w || 800;
+    const isMirror = v.includes("mirror");
+    const lensX = isMirror ? W * 0.68 : W / 2;
+    const maxDist = Math.max(50, lensX - 40);
+    const clamped = clampObjDist(v, focalLenRef.current, objDistRef.current, maxDist);
+    objDistRef.current = clamped;
+    if (onObjDistChangeRef.current) {
+      onObjDistChangeRef.current(Math.round(clamped));
+    }
+    updateTelemetry();
+  }, [updateTelemetry]);
+
+  const syncFocal = useCallback((v) => {
+    focalLenRef.current = v;
+    const W = sizeRef.current.w || 800;
+    const isMirror = componentRef.current.includes("mirror");
+    const lensX = isMirror ? W * 0.68 : W / 2;
+    const maxDist = Math.max(50, lensX - 40);
+    const clamped = clampObjDist(componentRef.current, v, objDistRef.current, maxDist);
+    objDistRef.current = clamped;
+    if (onObjDistChangeRef.current) {
+      onObjDistChangeRef.current(Math.round(clamped));
+    }
+    updateTelemetry();
+  }, [updateTelemetry]);
+
   const syncObjDist = useCallback((v) => {
-    objDistRef.current = clampObjDist(componentRef.current, focalLenRef.current, v);
+    const W = sizeRef.current.w || 800;
+    const isMirror = componentRef.current.includes("mirror");
+    const lensX = isMirror ? W * 0.68 : W / 2;
+    const maxDist = Math.max(50, lensX - 40);
+    objDistRef.current = clampObjDist(componentRef.current, focalLenRef.current, v, maxDist);
     updateTelemetry();
   }, [updateTelemetry]);
   const syncObjHeight = useCallback((v) => { objHeightRef.current = v; updateTelemetry(); }, [updateTelemetry]);

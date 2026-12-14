@@ -17,14 +17,23 @@ import { supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
 import { NCERT_BUCKET } from './superAdminContent.service.js';
 import { writeAuditLog } from './auditLog.service.js';
+
 import type { SimSpec } from '../lib/simShared/index.js';
+import type { Role } from '../types/index.js';
 
 const SIGNED_URL_TTL_SECONDS = 15 * 60;
 
-export interface StudentIdentity {
+/** Whoever is reading a book — a student in one class, or a teacher who
+ *  may read every class they actually teach. Carries the role because the
+ *  class check below is the only thing that differs between them. */
+export interface ReaderIdentity {
   id: string;
   schoolId: string | null;
+  role: Role;
 }
+
+/** @deprecated Kept so existing call sites keep compiling; use ReaderIdentity. */
+export type StudentIdentity = ReaderIdentity;
 
 export interface ReadableBook {
   id: string;
@@ -35,22 +44,48 @@ export interface ReadableBook {
   storagePath: string | null;
 }
 
-async function getStudentClassNum(studentId: string): Promise<number> {
+/** The PDF Simulator is a Classes 5-10 feature: App.tsx mounts the reader
+ *  under /batch2 (5-8) and /batch3 (9-10) only, and there is deliberately no
+ *  reader route for Classes 1-4. */
+const SIM_CLASS_NUMS = [5, 6, 7, 8, 9, 10];
+
+/**
+ * Which classes this reader may open a book from.
+ *
+ * A student gets exactly their own class — never a client-supplied value,
+ * same rule chat.service.ts documents for RAG retrieval.
+ *
+ * A teacher gets the whole Classes 5-10 range rather than only the classes
+ * they are timetabled for. Teaching scope is the wrong boundary for this
+ * material: a teacher preparing a lesson routinely reads the year above and
+ * below to pitch it, covers a colleague's period, or moves classes
+ * mid-year — and being shown an empty library because their assignments
+ * haven't been entered yet reads as the feature being broken. The content
+ * is the school's own published NCERT library, identical to what its
+ * students already open, so there is nothing here a teacher at that school
+ * should be walled off from. School scope still applies below, and that is
+ * the boundary that actually matters.
+ */
+async function readableClassNums(reader: ReaderIdentity): Promise<number[]> {
+  if (reader.role === 'teacher') {
+    return SIM_CLASS_NUMS;
+  }
+
   const { data, error } = await supabaseAdmin
     .from('student_profiles')
     .select('class_num')
-    .eq('user_id', studentId)
+    .eq('user_id', reader.id)
     .single();
   if (error || !data) throw new ApiError('NOT_FOUND', 'Student profile not found');
-  return data.class_num as number;
+  return [data.class_num as number];
 }
 
 /** Every check a student's book access must pass. Returns NOT_FOUND (never
  *  FORBIDDEN) on any failure — matching requireJobOwnedBySchool's own
  *  reasoning: a wrong-class or wrong-school request must never confirm
  *  that a book with this id exists at all. */
-export async function requireReadableBook(jobId: string, student: StudentIdentity): Promise<ReadableBook> {
-  const classNum = await getStudentClassNum(student.id);
+export async function requireReadableBook(jobId: string, student: ReaderIdentity): Promise<ReadableBook> {
+  const classNums = await readableClassNums(student);
 
   const { data: job, error } = await supabaseAdmin
     .from('ncert_ingestion_jobs')
@@ -61,7 +96,7 @@ export async function requireReadableBook(jobId: string, student: StudentIdentit
 
   const notFound = () => new ApiError('NOT_FOUND', 'Book not found');
   if (!job) throw notFound();
-  if (job.class_num !== classNum) throw notFound();
+  if (!classNums.includes(job.class_num as number)) throw notFound();
   if (job.school_id && job.school_id !== student.schoolId) throw notFound();
   if (job.status !== 'done' || job.sim_status !== 'ready') throw notFound();
 
@@ -87,13 +122,14 @@ export interface ReadableBookSummary {
  *  (school_id IS NULL) union their own school's uploads. Matches the
  *  `school_id.is.null,school_id.eq.<schoolId>` idiom already used by
  *  examGenerator.service.ts's chapter/chunk lookups. */
-export async function listReadableBooks(student: StudentIdentity): Promise<ReadableBookSummary[]> {
-  const classNum = await getStudentClassNum(student.id);
+export async function listReadableBooks(student: ReaderIdentity): Promise<ReadableBookSummary[]> {
+  const classNums = await readableClassNums(student);
+  if (classNums.length === 0) return [];
 
   let query = supabaseAdmin
     .from('ncert_ingestion_jobs')
     .select('id, class_num, subject, book_title, sim_pages_done')
-    .eq('class_num', classNum)
+    .in('class_num', classNums)
     .eq('status', 'done')
     .eq('sim_status', 'ready');
   query = student.schoolId

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { api, ApiClientError } from '../../lib/api';
 import { schoolLogoUrl } from '../../lib/assets';
+import { SUPPORTED_BOARDS } from './boards';
 import { ContentUploadUsageTable, type UploadUsageRow } from '../../components/shared/ContentUploadUsageTable';
 
 interface SchoolProfile {
@@ -614,7 +615,12 @@ export const SuperAdminSchoolDetail: React.FC = () => {
                 <div>
                   <label className={labelCls}>Board</label>
                   <select value={form.board} onChange={(e) => setForm((f) => ({ ...f, board: e.target.value }))} className={inputCls}>
-                    {['CBSE', 'ICSE', 'State', 'IB'].map((b) => <option key={b} value={b}>{b}</option>)}
+                    {/* A school onboarded before EduAI narrowed to CBSE keeps its own
+                        board in the list, so opening the form cannot silently show a
+                        value the school does not actually have. */}
+                    {[...new Set([...SUPPORTED_BOARDS, ...(form.board ? [form.board] : [])])].map(
+                      (b) => <option key={b} value={b}>{b}</option>,
+                    )}
                   </select>
                 </div>
                 <div className="col-span-2">

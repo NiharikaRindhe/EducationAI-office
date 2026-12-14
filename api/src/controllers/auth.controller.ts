@@ -17,6 +17,10 @@ export async function loginController(req: Request, res: Response, next: NextFun
       schoolId: result.schoolId,
       fullName: result.fullName,
       redirectPath: result.redirectPath,
+      // Informational only — the UI may nudge, never block. This response is
+      // an explicit whitelist, so a new LoginResult field is dropped silently
+      // unless it is added here too.
+      usingIssuedPassword: result.usingIssuedPassword ?? false,
     });
   } catch (err) {
     next(err);

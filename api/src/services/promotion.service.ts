@@ -2,6 +2,7 @@ import { supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
 import { getSchoolAcademicYearSettings } from '../lib/schoolAcademicYear.js';
 import { generatePassword } from '../lib/credentials.js';
+import { publicLoginId } from '../lib/loginIds.js';
 
 function getNextAcademicYear(currentYear: string): string {
   const parts = currentYear.split('-');
@@ -365,7 +366,8 @@ export async function executePromotion(
     for (const student of class4Students) {
       const sp = Array.isArray(student.student_profiles) ? student.student_profiles[0] : student.student_profiles;
       const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(student.id);
-      const username = authUser?.user?.email ?? '';
+      // Slips carry the school login ID, not the internal auth email.
+      const username = await publicLoginId(student.id, authUser?.user?.email ?? '');
 
       const newPassword = generatePassword(8);
       const { error: pwErr } = await supabaseAdmin.auth.admin.updateUserById(student.id, { password: newPassword });

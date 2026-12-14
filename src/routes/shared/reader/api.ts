@@ -169,12 +169,29 @@ export type NotePatch = {
   starred?: boolean
 }
 
+/**
+ * The reader is mounted in more than one portal — students open it under
+ * /batch2 and /batch3, teachers under /teacher — and each portal serves the
+ * identical sim API off its own router prefix. Derived from the route rather
+ * than from auth state because the route IS the portal context: the router
+ * guard has already refused anyone who doesn't belong under this prefix, so
+ * there is no case where the two could disagree.
+ *
+ * HashRouter, so the app path lives in location.hash, not pathname.
+ */
+function simBase(): string {
+  return window.location.hash.startsWith('#/teacher') ? '/teacher' : '/student'
+}
+
+/** Rewrites the portal-agnostic `/sim/...` paths below onto the caller's
+ *  own router prefix. */
 async function authedFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const token = getAccessToken()
   const headers = new Headers(init.headers)
   if (!headers.has('Content-Type') && init.body) headers.set('Content-Type', 'application/json')
   if (token) headers.set('Authorization', `Bearer ${token}`)
-  return fetch(`${API_URL}${path}`, { ...init, headers })
+  const resolved = path.startsWith('/sim/') ? `${simBase()}${path}` : path
+  return fetch(`${API_URL}${resolved}`, { ...init, headers })
 }
 
 async function readJson<T>(res: Response, fallbackMessage: string): Promise<T> {
@@ -222,14 +239,14 @@ class SimulationApiClient {
    *  so this returns our backend's own fields rather than being squeezed
    *  into upstream's sparse BookRecord). */
   async listBooks(): Promise<ReadableBook[]> {
-    const res = await authedFetch('/student/sim/books')
+    const res = await authedFetch('/sim/books')
     const data = await readJson<{ books: ReadableBook[] }>(res, 'Failed to list books')
     return data.books
   }
 
   /** A short-lived signed URL for react-pdf to load the PDF from directly. */
   async getBookPdfUrl(bookId: string): Promise<string> {
-    const res = await authedFetch(`/student/sim/books/${encodeURIComponent(bookId)}/pdf-url`)
+    const res = await authedFetch(`/sim/books/${encodeURIComponent(bookId)}/pdf-url`)
     const data = await readJson<{ url: string }>(res, 'Failed to get a download link for this book')
     return data.url
   }
@@ -242,7 +259,7 @@ class SimulationApiClient {
 
     const request = (async () => {
       try {
-        const res = await authedFetch(`/student/sim/books/${encodeURIComponent(bookId)}/annotations`)
+        const res = await authedFetch(`/sim/books/${encodeURIComponent(bookId)}/annotations`)
         const data = await readJson<{ annotations: ServerAnnotation[] }>(res, 'Failed to fetch book annotations')
         const annotations = data.annotations.map((row) => toSimAnnotation(bookId, row))
         this.bookAnnotationsCache.set(bookId, annotations)
@@ -274,7 +291,7 @@ class SimulationApiClient {
     existingSpec?: SimSpec
   }): Promise<{ spec: SimSpec; annotation?: SimAnnotation | null }> {
     if (!params.bookId || !params.pageNumber) throw new Error('generateAiSimulation requires bookId and pageNumber')
-    const res = await authedFetch('/student/sim/generate', {
+    const res = await authedFetch('/sim/generate', {
       method: 'POST',
       body: JSON.stringify({
         jobId: params.bookId,
@@ -324,7 +341,7 @@ class SimulationApiClient {
     pageImage?: string
   }): Promise<SelectionExplanation> {
     if (!params.currentPage) throw new Error('explainSelectionText requires currentPage')
-    const res = await authedFetch('/student/sim/explain-selection', {
+    const res = await authedFetch('/sim/explain-selection', {
       method: 'POST',
       body: JSON.stringify({
         jobId: params.bookId,
@@ -351,7 +368,7 @@ class SimulationApiClient {
     const page = params.bookContext?.currentPage
     if (!bookId || !page) throw new Error('Chat requires an open book and a current page')
 
-    const res = await authedFetch('/student/sim/chat', {
+    const res = await authedFetch('/sim/chat', {
       method: 'POST',
       body: JSON.stringify({
         jobId: bookId,
@@ -433,13 +450,13 @@ class SimulationApiClient {
   }
 
   async fetchNotes(bookId: string, _userId: string): Promise<NoteRecord[]> {
-    const res = await authedFetch(`/student/sim/notes/${encodeURIComponent(bookId)}`)
+    const res = await authedFetch(`/sim/notes/${encodeURIComponent(bookId)}`)
     const data = await readJson<{ notes: ServerNote[] }>(res, 'Failed to fetch notes')
     return data.notes.map((n) => toNoteRecord(bookId, n))
   }
 
   async createNote(payload: { bookId: string; userId: string; pageNumber: number; highlight: string; note?: string; color?: string }): Promise<NoteRecord> {
-    const res = await authedFetch('/student/sim/notes', {
+    const res = await authedFetch('/sim/notes', {
       method: 'POST',
       body: JSON.stringify({
         jobId: payload.bookId,
@@ -454,7 +471,7 @@ class SimulationApiClient {
   }
 
   async updateNote(noteId: string, patch: NotePatch): Promise<NoteRecord> {
-    const res = await authedFetch(`/student/sim/notes/${encodeURIComponent(noteId)}`, {
+    const res = await authedFetch(`/sim/notes/${encodeURIComponent(noteId)}`, {
       method: 'PATCH',
       body: JSON.stringify(patch),
     })
@@ -463,7 +480,7 @@ class SimulationApiClient {
   }
 
   async deleteNote(noteId: string): Promise<void> {
-    const res = await authedFetch(`/student/sim/notes/${encodeURIComponent(noteId)}`, { method: 'DELETE' })
+    const res = await authedFetch(`/sim/notes/${encodeURIComponent(noteId)}`, { method: 'DELETE' })
     if (!res.ok && res.status !== 204) {
       const err = await res.json().catch(() => ({}))
       throw new Error(err?.error?.message || 'Failed to delete note')

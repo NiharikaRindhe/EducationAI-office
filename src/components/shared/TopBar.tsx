@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, ChevronDown, User as UserIcon } from 'lucide-react';
+import { LogOut, ChevronDown, Flame, Zap, User as UserIcon } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 
@@ -15,6 +15,7 @@ interface TopBarProps {
   /** Sheet item #110 — teacher portal has no Profile / Settings page. */
   showProfileLink?: boolean;
   showStreak?: boolean;
+  iconFamily?: 'material' | 'lucide';
 }
 
 const NO_XP_STRIP_PORTALS = new Set(['teacher', 'emerald', 'schoolAdmin', 'superAdmin', 'labIncharge']);
@@ -35,6 +36,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   rightSlot,
   showProfileLink = true,
   showStreak = true,
+  iconFamily = 'material',
 }) => {
   const { currentClass, studentXP, studentStreak } = useApp();
   const { user, logout } = useAuth();
@@ -103,13 +105,13 @@ export const TopBar: React.FC<TopBarProps> = ({
           <div className="hidden lg:flex items-center gap-4 bg-slate-50 border border-slate-100 p-1.5 px-3 rounded-xl select-none">
             {/* Streak */}
             {showStreak && <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-amber-500 font-fill text-lg animate-pulse">local_fire_department</span>
+              {iconFamily === 'lucide' ? <Flame size={18} className="text-amber-500" aria-hidden="true" /> : <span className="material-symbols-outlined text-amber-500 font-fill text-lg animate-pulse">local_fire_department</span>}
               <span className="font-display font-bold text-xs text-slate-700">{studentStreak} Days</span>
             </div>}
             {showStreak && <div className="w-[1px] h-4 bg-slate-200"></div>}
             {/* XP */}
             <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-indigo-500 font-fill text-lg">workspace_premium</span>
+              {iconFamily === 'lucide' ? <Zap size={18} className="text-indigo-500" aria-hidden="true" /> : <span className="material-symbols-outlined text-indigo-500 font-fill text-lg">workspace_premium</span>}
               <span className="font-display font-bold text-xs text-slate-700">{studentXP} XP</span>
             </div>
           </div>

@@ -11,6 +11,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { useApp } from '../../../../context/AppContext.js'
 import { simApiClient, type ReadableBook } from '../api.js'
+import { useReaderBase } from './useReaderBase.js'
 
 // Most uploaded titles follow "Chapter 10 - Symmetrical Designs"; pull the
 // number out for a badge and for sorting. Falls back gracefully otherwise.
@@ -22,6 +23,7 @@ function parseChapter(bookTitle: string): { num: number | null; label: string } 
 
 export const ReaderSubjectChapters: React.FC = () => {
   const { batchId } = useApp()
+  const readerBase = useReaderBase()
   const navigate = useNavigate()
   const { subject: subjectParam } = useParams<{ subject: string }>()
   const subject = subjectParam ? decodeURIComponent(subjectParam) : ''
@@ -51,7 +53,7 @@ export const ReaderSubjectChapters: React.FC = () => {
   }, [books, subject])
 
   const openBook = (book: ReadableBook) => {
-    navigate(`/batch${batchId}/reader/${book.id}`, { state: { title: book.bookTitle } })
+    navigate(`${readerBase}/reader/${book.id}`, { state: { title: book.bookTitle } })
   }
 
   const isSky = batchId === 3
@@ -62,7 +64,7 @@ export const ReaderSubjectChapters: React.FC = () => {
     <div className="mx-auto h-full max-w-5xl overflow-y-auto px-4 py-8">
       <button
         type="button"
-        onClick={() => navigate(`/batch${batchId}/reader`)}
+        onClick={() => navigate(`${readerBase}/reader`)}
         className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-slate-600"
       >
         <ArrowLeft size={14} /> All subjects

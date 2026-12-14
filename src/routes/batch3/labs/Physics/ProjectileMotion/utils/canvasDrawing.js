@@ -41,7 +41,7 @@ export function drawGrid(ctx, W, H, originX, originY, scale = DEFAULT_SCALE) {
     ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
     const metres = Math.round((px - originX) / scale);
     ctx.fillStyle = CLR.muted;
-    ctx.font = "9px monospace";
+    ctx.font = "11px 'Outfit', sans-serif";
     ctx.fillText(`${metres}m`, px + 2, originY - 4);
   }
 
@@ -51,7 +51,7 @@ export function drawGrid(ctx, W, H, originX, originY, scale = DEFAULT_SCALE) {
     const metres = Math.round((originY - py) / scale);
     if (metres > 0) {
       ctx.fillStyle = CLR.muted;
-      ctx.font = "9px monospace";
+      ctx.font = "11px 'Outfit', sans-serif";
       ctx.fillText(`${metres}m`, originX + 3, py + 10);
     }
   }
@@ -71,12 +71,12 @@ export function drawGrid(ctx, W, H, originX, originY, scale = DEFAULT_SCALE) {
 
   // Axis labels
   ctx.fillStyle = CLR.muted;
-  ctx.font = "10px monospace";
+  ctx.font = "12px 'Outfit', sans-serif";
   ctx.fillText("X (metres)", W - 70, originY - 6);
   ctx.save();
   ctx.translate(originX + 14, 40);
   ctx.rotate(-Math.PI / 2);
-  ctx.fillText("Y (metres)", 0, 0);
+  ctx.fillText("Y (metres)", -80, 0);
   ctx.restore();
 
   ctx.restore();
@@ -155,7 +155,7 @@ export function drawApexFlag(ctx, apex, originX, originY, scale = DEFAULT_SCALE)
   ctx.lineTo(sx, sy - poleH + 10);
   ctx.closePath();
   ctx.fill();
-  ctx.font = "bold 9px monospace";
+  ctx.font = "bold 9px 'Outfit', sans-serif";
   ctx.fillText(`▲ ${apex.y.toFixed(1)}m`, sx + 14, sy - poleH + 6);
   ctx.restore();
 }
@@ -174,7 +174,7 @@ export function drawVectors(ctx, sx, sy, vx, vy, showVectors) {
   drawArrow(ctx, sx, sy, sx, sy - vy * VEC_SCALE, CLR.velY, 1.8);
 
   ctx.save();
-  ctx.font = "bold 9px monospace";
+  ctx.font = "bold 9px 'Outfit', sans-serif";
   ctx.fillStyle = CLR.velTotal; ctx.fillText("v",  tx + 4, ty - 3);
   ctx.fillStyle = CLR.velX;     ctx.fillText("vx", sx + vx * VEC_SCALE + 4, sy + 12);
   ctx.fillStyle = CLR.velY;     ctx.fillText("vy", sx + 4, sy - vy * VEC_SCALE - 4);
@@ -218,13 +218,13 @@ export function drawImpactMarker(ctx, sx, sy) {
   ctx.lineWidth   = 1.5;
   ctx.beginPath(); ctx.moveTo(sx - 6, sy); ctx.lineTo(sx + 6, sy); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(sx, sy - 6); ctx.lineTo(sx, sy + 6); ctx.stroke();
-  ctx.font = "9px monospace";
+  ctx.font = "9px 'Outfit', sans-serif";
   ctx.fillText("impact", sx + 8, sy - 3);
   ctx.restore();
 }
 
 // ─── Wind particle system ─────────────────────────────────────────────────────
-const PARTICLE_COUNT = 38;
+const PARTICLE_COUNT = 45;
 
 export function createWindParticles(W, H) {
   return Array.from({ length: PARTICLE_COUNT }, () => spawnParticle(W, H, true));
@@ -234,10 +234,10 @@ function spawnParticle(W, H, randomStart = false) {
   return {
     x:           randomStart ? Math.random() * W : (Math.random() < 0.5 ? -10 : W + 10),
     y:           Math.random() * H * 0.85,
-    len:         16 + Math.random() * 28,
+    len:         20 + Math.random() * 32,
     speed:       0,
-    alpha:       0.18 + Math.random() * 0.32,
-    wobbleAmp:   (Math.random() - 0.5) * 0.4,
+    alpha:       0.35 + Math.random() * 0.45,
+    wobbleAmp:   (Math.random() - 0.5) * 0.5,
     wobblePhase: Math.random() * Math.PI * 2,
   };
 }
@@ -245,7 +245,7 @@ function spawnParticle(W, H, randomStart = false) {
 export function tickWindParticles(particles, W, H, windSpeed, dt) {
   if (windSpeed === 0) return;
   const dir      = windSpeed > 0 ? 1 : -1;
-  const pxPerSec = Math.abs(windSpeed) * 20;
+  const pxPerSec = Math.abs(windSpeed) * 22;
 
   particles.forEach(p => {
     p.speed = pxPerSec;
@@ -264,17 +264,25 @@ export function tickWindParticles(particles, W, H, windSpeed, dt) {
 
 export function drawWindParticles(ctx, particles, windSpeed) {
   if (windSpeed === 0) return;
+  const isLight   = CLR.bg === "#ffffff" || CLR.bg === "#f8fafc" || CLR.text === "#0f172a";
   const absWind   = Math.abs(windSpeed);
   const dir       = windSpeed > 0 ? 1 : -1;
   const intensity = Math.min(absWind / 15, 1);
 
   ctx.save();
   ctx.lineCap = "round";
+
+  // Light mode needs high-contrast, richer tones and higher minimum alpha
+  const hue = windSpeed > 0 ? 202 : 24; // tailwind = cyan/azure, headwind = warm amber/orange
+  const saturation = isLight ? "90%" : "75%";
+  const lightness  = isLight ? "42%" : "70%";
+
   particles.forEach(p => {
-    const streak = p.len * (0.4 + 0.6 * intensity);
-    ctx.globalAlpha = p.alpha * intensity;
-    ctx.strokeStyle = `hsl(${windSpeed > 0 ? 195 : 28},70%,70%)`;
-    ctx.lineWidth   = 0.8 + intensity * 0.7;
+    const streak = p.len * (0.5 + 0.6 * intensity);
+    const alphaMultiplier = isLight ? (0.55 + 0.45 * intensity) : (0.35 + 0.65 * intensity);
+    ctx.globalAlpha = Math.min(0.95, p.alpha * alphaMultiplier * (isLight ? 1.25 : 1));
+    ctx.strokeStyle = `hsl(${hue}, ${saturation}, ${lightness})`;
+    ctx.lineWidth   = isLight ? (1.5 + intensity * 0.9) : (0.9 + intensity * 0.7);
     ctx.beginPath();
     ctx.moveTo(p.x, p.y);
     ctx.lineTo(p.x - dir * streak, p.y);
@@ -293,7 +301,7 @@ export function drawScaleBadge(ctx, W, scale, defaultScale) {
   if (Math.abs(scale - defaultScale) < 0.5) return; // don't show at default zoom
   ctx.save();
   const label = `zoom: ${(scale / defaultScale * 100).toFixed(0)}%`;
-  ctx.font = "10px monospace";
+  ctx.font = "10px 'Outfit', sans-serif";
   ctx.fillStyle = "rgba(139,148,158,0.7)";
   ctx.textAlign = "right";
   ctx.fillText(label, W - 8, 16);

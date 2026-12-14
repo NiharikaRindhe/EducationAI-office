@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Send, Loader2, AlertCircle, Plus, BookOpen, Image as ImageIcon, Camera, X, Pencil, Trash2, Info, ShieldCheck, MessageSquareText } from 'lucide-react';
+import { Send, Loader2, AlertCircle, Plus, BookOpen, Image as ImageIcon, Camera, X, Pencil, Trash2, Info, ShieldCheck } from 'lucide-react';
+import './ChatCenter.css';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -140,6 +141,7 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
   const [renameValue, setRenameValue] = useState('');
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const questionInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadSidebar = useCallback(async () => {
     try {
@@ -320,30 +322,32 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
   const activeSession = sessions.find((session) => session.id === activeSessionId) ?? null;
 
   return (
-    <div className={`flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/5 lg:grid lg:grid-cols-[280px_minmax(0,1fr)] ${activeSessionId ? 'h-[calc(100vh-160px)] min-h-[560px]' : 'min-h-[460px]'}`}>
+    <div data-accent={accent} className={`tutor-workspace flex flex-col overflow-hidden border border-slate-200 bg-white lg:grid lg:grid-cols-[240px_minmax(0,1fr)] h-[calc(100dvh-160px)] min-h-[500px]`}>
       {/* Sidebar: subjects + past sessions */}
-      <aside className="no-scrollbar flex max-h-56 flex-col gap-5 overflow-y-auto border-b border-slate-200 bg-slate-50/70 p-4 lg:max-h-none lg:border-b-0 lg:border-r lg:p-5">
+      <aside className="tutor-sidebar no-scrollbar flex max-h-56 flex-col gap-6 overflow-y-auto border-b border-slate-200 p-4 lg:max-h-none lg:border-b-0 lg:border-r lg:p-5">
         <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white"><MessageSquareText size={18} /></span>
           <div className="min-w-0">
-            <h2 className="font-display text-sm font-bold text-slate-900">Doubt Tutor</h2>
-            <p className="mt-0.5 text-[10px] font-medium text-slate-500">Class {classNum} academic workspace</p>
+            <h2 className="font-display text-sm font-bold text-slate-900">AI Tutor</h2>
+            <p className="mt-0.5 text-[11px] font-medium text-slate-500">Class {classNum} textbooks</p>
           </div>
         </div>
         <div>
-          <span className="mb-2 block text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Start a conversation</span>
+          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Your subjects</span>
           <div className="flex flex-col gap-1.5">
             {subjects === null ? (
               <Loader2 size={14} className={`animate-spin ${a.spinner}`} />
             ) : subjects.length === 0 ? (
               <p className="text-[11px] text-slate-400">No subjects configured for your class yet.</p>
             ) : (
-              subjects.map((subject) => (
+              subjects.map((subject) => {
+                return (
                 <button key={subject} onClick={() => void startSession(subject)}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left text-xs font-bold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 cursor-pointer">
-                  {subject} <Plus size={13} className={a.text} />
+                  className="tutor-subject-link">
+                  <BookOpen size={16} className="shrink-0 text-slate-400" aria-hidden="true" />
+                  <span className="flex-1">{subject}</span> <Plus size={14} className="text-slate-400" aria-hidden="true" />
                 </button>
-              ))
+                );
+              })
             )}
           </div>
         </div>
@@ -376,12 +380,12 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                         className={`flex-1 min-w-0 text-left text-xs px-3 py-2 rounded-xl cursor-pointer ${
                           activeSessionId === s.id ? 'font-bold text-slate-800' : 'text-slate-500'
                         }`}>
-                        <span className="block truncate group-hover:pr-12">{sessionLabel(s)}</span>
+                        <span className="block truncate pr-12 lg:pr-0 lg:group-hover:pr-12 lg:group-focus-within:pr-12">{sessionLabel(s)}</span>
                         <span className="block text-[9px] text-slate-400 font-normal">
                           {new Date(s.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                         </span>
                       </button>
-                      <div className="absolute right-1.5 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center gap-0.5">
+                      <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 bg-slate-50 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
                         <button onClick={() => startRename(s)} title="Rename chat"
                           className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg cursor-pointer">
                           <Pencil size={11} />
@@ -402,59 +406,20 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
 
       {/* Chat panel */}
       <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white">
-        {!activeSessionId ? (
-          <div className="flex flex-1 items-center justify-center bg-slate-50/30 p-6 sm:p-10">
-            <div className="w-full max-w-xl text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm"><BookOpen size={21} /></span>
-              <h2 className="mt-4 font-display text-xl font-bold text-slate-900">Ask from your textbooks</h2>
-              <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-slate-500">Choose a subject and ask a question. You can also attach a photo from your Class {classNum} book.</p>
-              <div className="mt-6 flex flex-wrap justify-center gap-2">
-                {(subjects ?? []).map((subject) => (
-                  <button
-                    key={subject}
-                    type="button"
-                    onClick={() => void startSession(subject)}
-                    className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-xs transition hover:border-slate-400 hover:text-slate-950 cursor-pointer"
-                  >
-                    {subject}
-                  </button>
-                ))}
+            <header className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4">
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate font-display text-sm font-bold text-slate-900">{activeSession ? `${activeSession.subject} Tutor` : 'New conversation'}</h2>
+                <p className="mt-0.5 text-[10px] text-slate-500">Questions from your Class {classNum} textbooks</p>
               </div>
-              <p className="mt-5 inline-flex items-center gap-1.5 text-[10px] font-medium text-slate-400"><ShieldCheck size={12} className={a.text} /> Answers include textbook references when available</p>
-            </div>
-          </div>
-        ) : (
-          <>
-            <header className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-3.5">
-              <div className="min-w-0">
-                <h2 className="truncate font-display text-sm font-bold text-slate-900">{activeSession?.subject ?? 'Subject'} Tutor</h2>
-                <p className="mt-0.5 text-[10px] text-slate-500">Answers checked against your Class {classNum} learning material</p>
-              </div>
-              <span className="hidden items-center gap-1.5 text-[10px] font-semibold text-slate-500 sm:inline-flex"><ShieldCheck size={13} className={a.text} /> Source-grounded tutor</span>
+              <span className="hidden items-center gap-1.5 text-[10px] font-semibold text-slate-500 sm:inline-flex"><ShieldCheck size={13} className={a.text} /> Textbook references</span>
             </header>
             <div className="flex flex-1 flex-col gap-5 overflow-y-auto bg-slate-50/40 p-4 sm:p-6">
               {messages.length === 0 && (
-                <div className="m-auto w-full max-w-2xl py-8 text-center">
-                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm"><BookOpen size={21} /></span>
-                  <h3 className="mt-4 font-display text-lg font-bold text-slate-900">Ask your {activeSession?.subject ?? 'subject'} question</h3>
-                  <p className="mx-auto mt-2 max-w-lg text-xs leading-5 text-slate-500">Type a question or attach a clear photo from your textbook. The tutor will explain the method and cite the relevant learning material.</p>
-                  <div className="mt-6 grid gap-2 text-left sm:grid-cols-3">
-                    {[
-                      'Explain a concept step by step',
-                      'Help me solve a textbook question',
-                      'Check my answer and show corrections',
-                    ].map((prompt) => (
-                      <button
-                        key={prompt}
-                        type="button"
-                        onClick={() => setInput(prompt)}
-                        className="rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-[11px] font-semibold leading-4 text-slate-600 shadow-xs transition hover:border-slate-300 hover:text-slate-900 cursor-pointer"
-                      >
-                        {prompt}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="mt-5 inline-flex items-center gap-1.5 text-[10px] font-medium text-slate-400"><ShieldCheck size={12} className={a.text} /> Responses are grounded in your school’s uploaded books</div>
+                <div className="m-auto max-w-md px-4 py-8 text-center">
+                  <h3 className="text-xl font-semibold tracking-tight text-slate-800">How can I help?</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                    {activeSessionId ? 'Ask a question or attach a photo from your textbook.' : 'Choose a subject to start your conversation.'}
+                  </p>
                 </div>
               )}
               {messages.map((msg) => {
@@ -472,7 +437,7 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                       </div>
                     )}
                     {msg.content && (
-                      <div className={`rounded-2xl px-4 py-3.5 text-xs leading-relaxed shadow-sm ${
+                      <div className={`min-w-0 max-w-full break-words rounded-2xl px-4 py-3.5 text-[13px] leading-7 shadow-sm ${
                         isUser
                           ? 'rounded-tr-sm bg-slate-900 text-white whitespace-pre-line'
                           : 'rounded-tl-sm border border-slate-200 bg-white text-slate-700'
@@ -523,7 +488,7 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
             </div>
 
             {error && (
-              <div className="mx-4 mb-2 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium rounded-xl px-4 py-2.5 flex items-center gap-2">
+              <div role="alert" className="mx-4 mb-2 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium rounded-xl px-4 py-2.5 flex items-center gap-2">
                 <AlertCircle size={13} /> {error}
               </div>
             )}
@@ -533,7 +498,7 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                 <div className="px-4 pt-3 flex items-center gap-2">
                   <div className="relative">
                     <img src={pendingImage.dataUrl} alt="Question to send" className="h-16 w-16 object-cover rounded-xl border border-slate-200" />
-                    <button type="button" onClick={() => setPendingImage(null)}
+                    <button type="button" aria-label="Remove attached photo" onClick={() => setPendingImage(null)}
                       className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-slate-700 text-white rounded-full flex items-center justify-center cursor-pointer">
                       <X size={11} />
                     </button>
@@ -541,29 +506,29 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                   <span className="text-[10px] text-slate-400 font-semibold">Photo attached — describe it or just send</span>
                 </div>
               )}
-              <form onSubmit={handleSend} className="flex gap-2 p-4">
+              <form onSubmit={handleSend} className="tutor-composer flex gap-2 p-4">
                 <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChosen} className="hidden" />
                 <button type="button" title="Attach a photo of your question" onClick={() => fileInputRef.current?.click()}
-                  disabled={isSending}
+                  disabled={isSending || !activeSessionId}
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-slate-400 hover:text-slate-800 disabled:opacity-50 cursor-pointer">
                   <Camera size={16} />
                 </button>
                 <input
+                  ref={questionInputRef}
+                  aria-label="Your question"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onPaste={handlePaste}
-                  placeholder={pendingImage ? 'Add a note (optional)…' : 'Ask a question, or paste/attach a photo of it…'}
-                  disabled={isSending}
+                  placeholder={!activeSessionId ? 'Choose a subject to start chatting' : pendingImage ? 'Add a note (optional)…' : 'Ask a question, or paste/attach a photo of it…'}
+                  disabled={isSending || !activeSessionId}
                   className={`min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 ${a.ring}`}
                 />
-                <button type="submit" disabled={isSending || (!input.trim() && !pendingImage)}
+                <button type="submit" aria-label="Send question" disabled={isSending || !activeSessionId || (!input.trim() && !pendingImage)}
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${a.bg} text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer`}>
                   <Send size={16} />
                 </button>
               </form>
             </div>
-          </>
-        )}
       </section>
     </div>
   );

@@ -100,8 +100,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const result = await api.post<LoginResponse>('/auth/login', { email, password }, { skipAuth: true });
+  const login = useCallback(async (loginId: string, password: string) => {
+    const result = await api.post<LoginResponse>('/auth/login', { loginId, password }, { skipAuth: true });
     setAccessToken(result.accessToken);
     await refreshUser();
     return result.redirectPath;

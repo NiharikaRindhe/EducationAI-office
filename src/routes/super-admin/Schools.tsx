@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, Plus, AlertCircle, Search, X, Building2, Copy, Check } from 'lucide-react';
+import { Loader2, Plus, AlertCircle, Search, X, Building2, Copy, Check, FilterX } from 'lucide-react';
 import { api, ApiClientError } from '../../lib/api';
 
 interface School {
@@ -37,6 +37,13 @@ interface AdminCredential {
 const inputCls =
   'w-full px-3 py-2 text-[13px] text-slate-800 bg-white border border-slate-300 rounded-lg outline-none transition-colors focus:border-slate-500 focus:ring-2 focus:ring-slate-100 placeholder:text-slate-400';
 
+const selectCls =
+  'px-3 py-2 text-[13px] text-slate-700 bg-white border border-slate-300 rounded-lg outline-none cursor-pointer focus:border-slate-500 max-w-[190px]';
+
+/** Distinct, trimmed, non-empty values for one column, alphabetically. */
+const distinct = (rows: School[], pick: (s: School) => string | null): string[] =>
+  [...new Set(rows.map((s) => (pick(s) ?? '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
 export const SuperAdminSchools: React.FC = () => {
   const [schools, setSchools] = useState<School[]>([]);
   /** Server-side total, so the header can say when the list is truncated. */
@@ -47,6 +54,11 @@ export const SuperAdminSchools: React.FC = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  // Region filters. Options are built from the rows already on screen rather
+  // than a fixed lookup table, so a state or city appears the moment a school
+  // in it is onboarded and no combination can select an empty list.
+  const [stateFilter, setStateFilter] = useState('all');
+  const [cityFilter, setCityFilter] = useState('all');
 
   // Creation lives on the dedicated onboarding page (schools/new); this
   // banner only shows the credential it hands back on redirect.
@@ -80,11 +92,25 @@ export const SuperAdminSchools: React.FC = () => {
 
   useEffect(() => { void load(); }, [load]);
 
+  const stateOptions = useMemo(() => distinct(schools, (s) => s.state), [schools]);
+
+  // Cities narrow to the chosen state, so the two dropdowns cannot be combined
+  // into a pair that matches nothing.
+  const cityOptions = useMemo(
+    () => distinct(
+      stateFilter === 'all' ? schools : schools.filter((s) => (s.state ?? '').trim() === stateFilter),
+      (s) => s.city,
+    ),
+    [schools, stateFilter],
+  );
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return schools.filter((s) => {
       if (statusFilter === 'active' && !s.is_active) return false;
       if (statusFilter === 'inactive' && s.is_active) return false;
+      if (stateFilter !== 'all' && (s.state ?? '').trim() !== stateFilter) return false;
+      if (cityFilter !== 'all' && (s.city ?? '').trim() !== cityFilter) return false;
       if (!q) return true;
       return (
         s.name.toLowerCase().includes(q) ||
@@ -93,7 +119,17 @@ export const SuperAdminSchools: React.FC = () => {
         (s.contact_name ?? '').toLowerCase().includes(q)
       );
     });
-  }, [schools, searchQuery, statusFilter]);
+  }, [schools, searchQuery, statusFilter, stateFilter, cityFilter]);
+
+  const hasFilters =
+    searchQuery.trim() !== '' || statusFilter !== 'all' || stateFilter !== 'all' || cityFilter !== 'all';
+
+  const clearFilters = () => {
+    setSearchQuery('');
+    setStatusFilter('all');
+    setStateFilter('all');
+    setCityFilter('all');
+  };
 
 
   const toggleActive = async (school: School) => {
@@ -145,34 +181,64 @@ export const SuperAdminSchools: React.FC = () => {
       )}
 
       {/* Toolbar */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 flex-1">
-          <div className="relative max-w-xs flex-1">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by name, code, city, contact…"
-              className={`${inputCls} pl-9`}
-            />
-          </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-            className="px-3 py-2 text-[13px] text-slate-700 bg-white border border-slate-300 rounded-lg outline-none cursor-pointer focus:border-slate-500"
-          >
-            <option value="all">All statuses</option>
-            <option value="active">Active only</option>
-            <option value="inactive">Inactive only</option>
-          </select>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-[220px] max-w-xs flex-1">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by name, code, city, contact…"
+            className={`${inputCls} pl-9`}
+          />
         </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+          className={selectCls}
+        >
+          <option value="all">All statuses</option>
+          <option value="active">Active only</option>
+          <option value="inactive">Inactive only</option>
+        </select>
+        <select
+          value={stateFilter}
+          onChange={(e) => { setStateFilter(e.target.value); setCityFilter('all'); }}
+          disabled={stateOptions.length === 0}
+          className={`${selectCls} disabled:opacity-50 disabled:cursor-not-allowed`}
+        >
+          <option value="all">All states</option>
+          {stateOptions.map((v) => <option key={v} value={v}>{v}</option>)}
+        </select>
+        <select
+          value={cityFilter}
+          onChange={(e) => setCityFilter(e.target.value)}
+          disabled={cityOptions.length === 0}
+          className={`${selectCls} disabled:opacity-50 disabled:cursor-not-allowed`}
+        >
+          <option value="all">All cities</option>
+          {cityOptions.map((v) => <option key={v} value={v}>{v}</option>)}
+        </select>
+        {hasFilters && (
+          <button
+            onClick={clearFilters}
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-500 border border-slate-200 px-3 py-2 rounded-lg hover:border-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+          >
+            <FilterX size={13} /> Clear
+          </button>
+        )}
         <Link
           to="/super-admin/schools/new"
-          className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer shrink-0 ml-auto"
         >
           <Plus size={15} /> Onboard School
         </Link>
       </div>
+
+      {hasFilters && !isLoading && (
+        <p className="-mt-2 text-[12px] text-slate-400">
+          {filtered.length} of {schools.length} schools match these filters.
+        </p>
+      )}
 
       {/* Table */}
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">

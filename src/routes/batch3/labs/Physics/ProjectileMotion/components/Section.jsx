@@ -10,13 +10,13 @@ export default function Section({ title, icon, children, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="border rounded-lg overflow-hidden" style={{ borderColor: CLR.border, background: CLR.panel }}>
+    <div className="border rounded-xl overflow-hidden shadow-2xs" style={{ borderColor: CLR.border, background: CLR.panel }}>
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between px-4 py-3 text-left"
+        className="w-full flex items-center justify-between px-4 py-3 text-left cursor-pointer"
         style={{ color: CLR.text }}
       >
-        <span className="flex items-center gap-2 text-sm font-semibold tracking-wide">
+        <span className="flex items-center gap-2 font-display text-[15px] font-bold tracking-tight">
           {icon} {title}
         </span>
         <motion.span animate={{ rotate: open ? 0 : -90 }} transition={{ duration: 0.2 }}>

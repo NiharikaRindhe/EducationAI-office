@@ -1,12 +1,8 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import {
-  Play, Pause, RotateCcw, ArrowLeft, Target,
-  PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen,
-  Maximize2, Minimize2,
-} from "lucide-react";
-import { GRAVITY_PRESETS, CLR } from "./constants/physicsConstants";
+import { Play, Pause, RotateCcw, ArrowLeft, Target, Info } from "lucide-react";
+import { GRAVITY_PRESETS, CLR, applyPhysicsTheme } from "./constants/physicsConstants";
 import { useSimulation }   from "./hooks/useSimulation";
 import CanvasViewport from "./components/CanvasViewport";
 import TelemetryBar   from "./components/TelemetryBar";
@@ -27,16 +23,17 @@ function LeftPanel({
   gravityKey, setGravityKey,
 }) {
   const canLaunch = !isRunning;
+  const isDark = CLR.bg !== "#ffffff" && CLR.bg !== "#f8fafc";
   return (
     <div
-      className="w-56 shrink-0 flex flex-col border-r overflow-y-auto"
+      className="w-48 shrink-0 flex flex-col border-r overflow-y-auto"
       style={{ background: CLR.panel, borderColor: CLR.border }}
     >
       {/* Identity */}
       <div className="px-4 pt-4 pb-3 border-b" style={{ borderColor: CLR.border }}>
         <div className="flex items-center gap-2 mb-2">
           <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-            style={{ background: "rgba(88,166,255,0.12)" }}>
+            style={{ background: isDark ? "rgba(88,166,255,0.12)" : "rgba(2,132,199,0.12)" }}>
             <Target size={14} style={{ color: CLR.accent }} />
           </div>
           <div>
@@ -61,38 +58,38 @@ function LeftPanel({
       <div className="flex flex-col gap-3 p-3 flex-1">
         {/* ── Actions ── */}
         <div className="flex flex-col gap-1.5">
-          <p className="text-[9px] uppercase tracking-widest font-semibold" style={{ color: CLR.muted }}>Actions</p>
+          <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>Actions</p>
           <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
             onClick={onLaunch}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold"
-            style={{ background: CLR.accent, color: "#0d1117" }}>
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer"
+            style={{ background: CLR.accent, color: isDark ? "#020617" : "#ffffff" }}>
             <Play size={12} fill="currentColor" /> Launch
           </motion.button>
           <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
             onClick={onPauseResume}
             disabled={!isRunning && !isPaused}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition-colors"
             style={{
               borderColor: CLR.border, color: CLR.text,
-              background: isRunning || isPaused ? "rgba(88,166,255,0.08)" : "transparent",
+              background: isRunning || isPaused ? "rgba(56,189,248,0.08)" : "transparent",
               opacity: !isRunning && !isPaused ? 0.38 : 1,
             }}>
             {isPaused ? <><Play size={12} /> Resume</> : <><Pause size={12} /> Pause</>}
           </motion.button>
           <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
             onClick={onReset}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer"
             style={{ borderColor: CLR.border, color: CLR.muted, background: "transparent" }}>
             <RotateCcw size={12} /> Reset
           </motion.button>
         </div>
 
          <div
-          className="rounded-lg border p-3 flex flex-col gap-2"
+          className="rounded-xl border p-3 flex flex-col gap-2"
           style={{ borderColor: CLR.border }}
         >
           <p
-            className="text-[10px] uppercase tracking-widest font-semibold"
+            className="text-[10px] font-semibold tracking-wide"
             style={{ color: CLR.muted }}
           >
             Vector Legend
@@ -120,27 +117,30 @@ function LeftPanel({
 
         {/* ── Visualization ── */}
         <div className="flex flex-col gap-1.5">
-          <p className="text-[9px] uppercase tracking-widest font-semibold" style={{ color: CLR.muted }}>View</p>
+          <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>View</p>
           {[
-            { label: "Formulas (∑)", val: showFormulas,  set: setShowFormulas },
-            { label: "Vectors",       val: showVectors,   set: setShowVectors  },
-            { label: "Grid",          val: showGrid,      set: setShowGrid     },
+            { label: "Info Card", icon: <Info size={12} />, val: showFormulas,  set: setShowFormulas },
             { label: "Trails",        val: retainTrails,  set: setRetainTrails },
-          ].map(({ label, val, set }) => (
+          ].map(({ label, icon, val, set }) => (
             <button key={label}
               onClick={() => set(!val)}
-              className="w-full flex items-center justify-between px-3 py-1.5 rounded-md text-xs border"
+              className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs border transition-all font-semibold cursor-pointer"
               style={{
                 borderColor: val ? CLR.neon + "55" : CLR.border,
-                background: val ? "rgba(57,211,83,0.07)" : "transparent",
+                background: val ? "rgba(52,211,153,0.08)" : "transparent",
                 color: val ? CLR.neon : CLR.muted,
               }}>
-              {label}
-              <span className="text-[9px] font-mono">{val ? "ON" : "OFF"}</span>
+              <span className="flex items-center gap-1.5">
+                {icon}
+                {label}
+              </span>
+              <span className="text-[9px] font-mono">{val ? "On" : "Off"}</span>
             </button>
           ))}
-          {retainTrails && trailCount > 0 && (
-            <p className="text-[9px] px-1" style={{ color: CLR.muted }}>{trailCount} trail{trailCount > 1 ? "s" : ""}</p>
+          {retainTrails && (
+            <p className="text-[10px] px-1 font-mono" style={{ color: CLR.muted }}>
+              {trailCount ?? 0} trail{(trailCount ?? 0) === 1 ? "" : "s"}
+            </p>
           )}
         </div>
       </div>
@@ -150,9 +150,9 @@ function LeftPanel({
         <div className="px-3 py-3 border-t" style={{ borderColor: CLR.border }}>
           <motion.button whileHover={{ x: -2 }} whileTap={{ scale: 0.95 }}
             onClick={onBack}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium"
-            style={{ color: CLR.muted, background: "rgba(139,148,158,0.06)" }}>
-            <ArrowLeft size={13} /> Back
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer"
+            style={{ color: CLR.muted, borderColor: CLR.border, background: "rgba(148,163,184,0.08)" }}>
+            <ArrowLeft size={14} /> Back
           </motion.button>
         </div>
       )}
@@ -160,7 +160,10 @@ function LeftPanel({
   );
 }
 
-export default function ProjectileMotion({ embedded = false, theme = true, workspaceFocus = false }) {
+export default function ProjectileMotion({ embedded = false, theme }) {
+  const isDark = theme !== undefined ? (typeof theme === "boolean" ? theme : theme !== "light") : localStorage.getItem("physics-theme") !== "light";
+  applyPhysicsTheme(isDark);
+
   const navigate  = useNavigate();
   const canvasRef = useRef(null);
 
@@ -178,11 +181,6 @@ export default function ProjectileMotion({ embedded = false, theme = true, works
   const [showGrid,      setShowGrid]      = useState(true);
   const [retainTrails,  setRetainTrails]  = useState(true);
   const [showFormulas,  setShowFormulas]  = useState(true);
-  const [leftPanelOpen,  setLeftPanelOpen] = useState(true);
-  const [rightPanelOpen, setRightPanelOpen] = useState(true);
-  const [canvasFocus,    setCanvasFocus] = useState(false);
-
-  const hideSidePanels = workspaceFocus || canvasFocus;
 
   const gravity = gravityKey === "custom" ? customGrav : GRAVITY_PRESETS[gravityKey].value;
 
@@ -190,78 +188,29 @@ export default function ProjectileMotion({ embedded = false, theme = true, works
     useSimulation({ canvasRef, canvasSize, angle, velocity, height, mass, gravity, airResist, dragCoeff, windSpeed, retainTrails, showGrid, showVectors });
 
   return (
-    <div className="flex h-full overflow-hidden" style={{ background: CLR.bg, fontFamily: "Inter, sans-serif" }}>
+    <div className="physics-lab flex h-full w-full min-h-0 overflow-hidden" data-module="physics" style={{ background: CLR.bg, fontFamily: "var(--font-display)" }}>
 
       {/* LEFT — nav + actions */}
-      {!hideSidePanels && leftPanelOpen && (
-        <motion.div
-          initial={{ width: 0, opacity: 0 }}
-          animate={{ width: 224, opacity: 1 }}
-          exit={{ width: 0, opacity: 0 }}
-          className="shrink-0 overflow-hidden"
-        >
-          <LeftPanel
-            isRunning={isRunning} isPaused={isPaused} status={telemetry.status}
-            onLaunch={handleLaunch} onPauseResume={handlePauseResume} onReset={handleReset}
-            onBack={() => navigate(-1)} embedded={embedded}
-            showVectors={showVectors} setShowVectors={setShowVectors}
-            showGrid={showGrid} setShowGrid={setShowGrid}
-            retainTrails={retainTrails} setRetainTrails={setRetainTrails}
-            showFormulas={showFormulas} setShowFormulas={setShowFormulas}
-            trailCount={trailCount ?? 0}
-            gravityKey={gravityKey} setGravityKey={setGravityKey}
-          />
-        </motion.div>
-      )}
+      <LeftPanel
+        isRunning={isRunning} isPaused={isPaused} status={telemetry.status}
+        onLaunch={handleLaunch} onPauseResume={handlePauseResume} onReset={handleReset}
+        onBack={() => navigate(-1)} embedded={embedded}
+        showVectors={showVectors} setShowVectors={setShowVectors}
+        showGrid={showGrid} setShowGrid={setShowGrid}
+        retainTrails={retainTrails} setRetainTrails={setRetainTrails}
+        showFormulas={showFormulas} setShowFormulas={setShowFormulas}
+        trailCount={trailCount ?? 0}
+        gravityKey={gravityKey} setGravityKey={setGravityKey}
+      />
 
       {/* CENTER — canvas + telemetry */}
-      <div className="flex flex-col flex-1 min-w-0 p-3 gap-3 relative">
-        {!workspaceFocus && (
-          <div
-            className="flex h-11 shrink-0 items-center justify-between rounded-xl border px-2 shadow-sm"
-            style={{ borderColor: CLR.border, background: CLR.panel }}
-          >
-            <span className="hidden pl-2 text-[10px] font-bold uppercase tracking-[0.12em] sm:block" style={{ color: CLR.muted }}>
-              Workspace layout
-            </span>
-            <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setLeftPanelOpen((value) => !value)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
-              style={{ color: leftPanelOpen ? CLR.accent : CLR.muted }}
-              title={leftPanelOpen ? "Hide actions panel" : "Show actions panel"}
-            >
-              {leftPanelOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
-            </button>
-            <button
-              type="button"
-              onClick={() => setCanvasFocus((value) => !value)}
-              className="flex h-8 items-center gap-2 rounded-lg px-3 text-[10px] font-bold transition-colors"
-              style={{ color: canvasFocus ? CLR.neon : CLR.text, background: canvasFocus ? `${CLR.neon}12` : "transparent" }}
-              title="Use the full lab width"
-            >
-              {canvasFocus ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-              {canvasFocus ? "Restore panels" : "Canvas focus"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setRightPanelOpen((value) => !value)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
-              style={{ color: rightPanelOpen ? CLR.accent : CLR.muted }}
-              title={rightPanelOpen ? "Hide controls panel" : "Show controls panel"}
-            >
-              {rightPanelOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
-            </button>
-            </div>
-          </div>
-        )}
+      <div className="flex flex-col flex-1 min-w-0 p-3 gap-2 relative">
         <FormulaOverlay
           type="motion"
-          position="dock"
           isOpen={showFormulas}
           onClose={() => setShowFormulas(false)}
           data={{ velocity, angle, height, gravity, telemetry }}
+          theme={isDark ? "dark" : "light"}
         />
         <CanvasViewport
           canvasRef={canvasRef} canvasSize={canvasSize}
@@ -271,7 +220,7 @@ export default function ProjectileMotion({ embedded = false, theme = true, works
       </div>
 
       {/* RIGHT — parameter controls */}
-      {!hideSidePanels && rightPanelOpen && <ControlsSidebar
+      <ControlsSidebar
         angle={angle}           setAngle={setAngle}
         velocity={velocity}     setVelocity={setVelocity}
         height={height}         setHeight={setHeight}
@@ -285,7 +234,7 @@ export default function ProjectileMotion({ embedded = false, theme = true, works
         showGrid={showGrid}         setShowGrid={setShowGrid}
         retainTrails={retainTrails} setRetainTrails={setRetainTrails}
         trailCount={trailCount ?? 0}
-      />}
+      />
     </div>
   );
 }

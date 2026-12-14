@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   UploadCloud, Loader2, Download, Plus, AlertCircle, Printer, KeyRound,
   X, Users, UserCheck, UserRoundX, Sparkles, ArrowRightLeft, Ban, CheckCircle2,
-  LogOut, Undo2,
+  LogOut, Undo2, FileSpreadsheet, TriangleAlert,
 } from 'lucide-react';
 import { api, ApiClientError } from '../../lib/api';
 import { printCredentialSlips } from '../../lib/printSlips';
@@ -48,6 +48,10 @@ const BASE = '/school-admin/students/directory';
 const inputCls =
   'w-full px-3 py-2 text-[13px] text-slate-800 bg-white border border-slate-300 rounded-lg outline-none transition-colors focus:border-slate-500 focus:ring-2 focus:ring-slate-100 placeholder:text-slate-400';
 const labelCls = 'block text-[12px] font-medium text-slate-600 mb-1';
+/* Class/section ranges offered by the login-sheet export. Same values the
+   Move-section dialog inlines further down. */
+const CLASS_OPTIONS = Array.from({ length: 10 }, (_, i) => i + 1);
+const SECTION_OPTIONS = ['A', 'B', 'C', 'D', 'E'];
 const selectCls =
   'px-3 py-2 text-[13px] text-slate-700 bg-white border border-slate-300 rounded-lg outline-none cursor-pointer focus:border-slate-500';
 const bulkBtnCls =
@@ -66,6 +70,11 @@ export const SchoolAdminStudents: React.FC = () => {
   const [showMove, setShowMove] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [importResult, setImportResult] = useState<ImportResult | null>(null);
+  // Login-sheet export: which class/section, and which download is in flight.
+  const [showSheet, setShowSheet] = useState(false);
+  const [sheetClass, setSheetClass] = useState('');
+  const [sheetSection, setSheetSection] = useState('');
+  const [sheetBusy, setSheetBusy] = useState<'issued' | 'class' | null>(null);
   const [scopeClass, setScopeClass] = useState<number | ''>('');
   const [scopeSection, setScopeSection] = useState('');
   const [newName, setNewName] = useState('');
@@ -264,6 +273,74 @@ export const SchoolAdminStudents: React.FC = () => {
     }
   };
 
+  const saveBlob = (blob: Blob, filename: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  /* The sheet for students whose credentials are on screen right now (a fresh
+     import, a single add, or a reset). Sends them to the server to be written
+     into a workbook rather than resetting again — the resetting endpoint would
+     replace the very passwords the admin is looking at. */
+  const downloadIssuedXlsx = async () => {
+    if (!importResult?.credentials.length) return;
+    setSheetBusy('issued');
+    setError('');
+    try {
+      const { blob, filename } = await api.downloadPost(
+        '/school-admin/students/credentials-sheet/format',
+        { credentials: importResult.credentials },
+      );
+      saveBlob(blob, filename ?? 'student-logins.xlsx');
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Could not build the login sheet');
+    } finally {
+      setSheetBusy(null);
+    }
+  };
+
+  /* The class/section export. There is no stored plaintext to read months
+     later, so this necessarily REISSUES every login it prints — which is why
+     it sits behind a confirmation that says so in as many words. */
+  const downloadClassSheet = async () => {
+    setSheetBusy('class');
+    setError('');
+    try {
+      const ids = await api.get<string[]>(`${BASE}/ids`, {
+        classNum: sheetClass || undefined,
+        section: sheetSection || undefined,
+        enrolment: 'current',
+      });
+      if (ids.length === 0) {
+        setError('No current students match that class and section.');
+        return;
+      }
+      const { blob, filename, headers } = await api.downloadPost(
+        '/school-admin/students/credentials-sheet',
+        { studentIds: ids },
+      );
+      saveBlob(blob, filename ?? 'student-logins.xlsx');
+      const failed = Number(headers.get('X-Reset-Failed') ?? '0');
+      setBanner({
+        tone: failed > 0 ? 'warn' : 'ok',
+        text:
+          `Downloaded ${headers.get('X-Reset-Succeeded') ?? ids.length} login${ids.length === 1 ? '' : 's'}.` +
+          (failed > 0 ? ` ${failed} could not be reissued.` : '') +
+          ' Their previous passwords no longer work.',
+      });
+      setShowSheet(false);
+      dir.reload();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Could not download the login sheet');
+    } finally {
+      setSheetBusy(null);
+    }
+  };
+
   const printSlips = (credentials: StudentCredential[]) =>
     printCredentialSlips(
       credentials.map((c) => ({
@@ -301,6 +378,18 @@ export const SchoolAdminStudents: React.FC = () => {
   const columns = useMemo<DataTableColumn<StudentDirectoryRow>[]>(() => [
     { key: 'name', header: 'Student', sortKey: 'name', render: (r) => <StudentNameCell row={r} /> },
     { key: 'class', header: 'Class', sortKey: 'class', render: (r) => <ClassCell row={r} /> },
+    /* The ID the child signs in with. Before this it was visible only on the
+       credential sheet handed out at creation, so an admin fielding "she has
+       lost her login" had to reset the password — invalidating a credential
+       that was never the problem — just to read the ID back. */
+    {
+      key: 'loginId', header: 'Login ID', hideOnMobile: true,
+      render: (r) => (
+        r.login_id
+          ? <span className="font-mono text-[12px] text-slate-600 select-all">{r.login_id}</span>
+          : <span className="text-slate-300">—</span>
+      ),
+    },
     { key: 'xp', header: 'XP', sortKey: 'xp', align: 'right', hideOnMobile: true, render: (r) => <span className="tabular-nums">{r.xp.toLocaleString('en-IN')}</span> },
     { key: 'streak', header: 'Streak', sortKey: 'streak', align: 'right', hideOnMobile: true, render: (r) => <span className="tabular-nums">{r.streak}</span> },
     { key: 'lastSeen', header: 'Last seen', sortKey: 'lastSeen', hideOnMobile: true, render: (r) => <span className="text-slate-500">{formatLastSeen(r.last_seen_at)}</span> },
@@ -369,6 +458,13 @@ export const SchoolAdminStudents: React.FC = () => {
               <button onClick={() => printSlips(importResult.credentials)} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-1.5 text-[12px] font-semibold text-emerald-700 hover:bg-emerald-100 cursor-pointer">
                 <Printer size={13} /> Print slips
               </button>
+              <button
+                onClick={() => void downloadIssuedXlsx()}
+                disabled={sheetBusy !== null}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-1.5 text-[12px] font-semibold text-emerald-700 hover:bg-emerald-100 cursor-pointer disabled:opacity-50"
+              >
+                {sheetBusy === 'issued' ? <Loader2 size={13} className="animate-spin" /> : <FileSpreadsheet size={13} />} Excel
+              </button>
               <button onClick={downloadCredentialsCsv} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-1.5 text-[12px] font-semibold text-emerald-700 hover:bg-emerald-100 cursor-pointer">
                 <Download size={13} /> CSV
               </button>
@@ -391,6 +487,21 @@ export const SchoolAdminStudents: React.FC = () => {
         showEnrolmentFilter
         onExport={() => downloadDirectoryCsv(`${BASE}/export`, dir.effectiveFilters, 'students.csv')}
       />
+
+      <div className="-mt-2 flex items-center justify-end">
+        <button
+          onClick={() => {
+            // Prefill from whatever the directory is already filtered to, so
+            // "showing Class 7-B" and "download Class 7-B" don't diverge.
+            setSheetClass(dir.filters.classNum);
+            setSheetSection(dir.filters.section);
+            setShowSheet(true);
+          }}
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[12.5px] font-semibold text-slate-600 transition hover:border-slate-400 hover:text-slate-900 cursor-pointer"
+        >
+          <FileSpreadsheet size={14} /> Download logins (Excel)
+        </button>
+      </div>
 
       <DataTable
         rows={dir.data.rows}
@@ -492,6 +603,72 @@ export const SchoolAdminStudents: React.FC = () => {
       )}
 
       {/* Move-section modal */}
+
+      {/* Login-sheet export.
+          Framed as a reissue rather than a download because that is what it is:
+          passwords are stored only as hashes, so a sheet for a class months
+          after enrolment can only be produced by generating new ones. Saying
+          "download" alone would let an admin lock out a working class without
+          realising it. */}
+      {showSheet && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 backdrop-blur-[2px]">
+          <div className="w-full max-w-lg rounded-xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+              <h2 className="text-[15px] font-semibold text-slate-800">Download student logins</h2>
+              <button onClick={() => setShowSheet(false)} className="cursor-pointer p-1.5 text-slate-400 hover:text-slate-600"><X size={17} /></button>
+            </div>
+
+            <div className="flex flex-col gap-4 p-6">
+              <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3">
+                <TriangleAlert size={15} className="mt-0.5 shrink-0 text-amber-600" />
+                <p className="text-[12.5px] leading-5 text-amber-900">
+                  This issues a <strong>new</strong> password for every student in the selection and
+                  downloads them as one Excel file. Their current passwords stop working immediately,
+                  and anyone signed in is logged out. Existing passwords cannot be exported — they are
+                  never stored in readable form.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className={labelCls}>Class</label>
+                  <select value={sheetClass} onChange={(e) => { setSheetClass(e.target.value); setSheetSection(''); }} className={inputCls}>
+                    <option value="">All classes</option>
+                    {CLASS_OPTIONS.map((c) => <option key={c} value={String(c)}>Class {c}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className={labelCls}>Section</label>
+                  <select value={sheetSection} onChange={(e) => setSheetSection(e.target.value)} className={inputCls}>
+                    <option value="">All sections</option>
+                    {SECTION_OPTIONS.map((sec) => <option key={sec} value={sec}>Section {sec}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <p className="text-[11.5px] text-slate-400">
+                {sheetClass
+                  ? `Class ${sheetClass}${sheetSection ? `-${sheetSection}` : ' (all sections)'}`
+                  : 'Every current student in the school'}
+                {' — only students still enrolled are included.'}
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-6 py-4">
+              <button onClick={() => setShowSheet(false)} className="cursor-pointer rounded-lg px-4 py-2 text-[13px] font-semibold text-slate-500 hover:text-slate-700">Cancel</button>
+              <button
+                onClick={() => void downloadClassSheet()}
+                disabled={sheetBusy !== null}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-slate-900 px-5 py-2 text-[13px] font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+              >
+                {sheetBusy === 'class' ? <Loader2 size={14} className="animate-spin" /> : <FileSpreadsheet size={14} />}
+                Reissue &amp; download
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showMove && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 backdrop-blur-[2px]">
           <div className="w-full max-w-md rounded-xl bg-white shadow-2xl">

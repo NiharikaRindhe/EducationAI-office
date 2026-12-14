@@ -27,6 +27,26 @@ const studentIds = z
 
 export const bulkIdsSchema = z.object({ studentIds });
 
+/* Credentials the server issued moments ago, sent back up purely to be written
+   into a workbook. Nothing here is persisted or trusted as identity — it is
+   echoed into a file the caller then downloads — but it is still validated and
+   capped so the endpoint cannot be used to generate an arbitrary large file. */
+export const credentialSheetFormatSchema = z.object({
+  credentials: z
+    .array(
+      z.object({
+        fullName: z.string().min(1).max(200),
+        classNum: z.number().int().min(1).max(12),
+        section: z.string().min(1).max(10),
+        username: z.string().min(1).max(320),
+        password: z.string().max(200).optional(),
+        pin: z.string().max(20).optional(),
+      }),
+    )
+    .min(1)
+    .max(2000),
+});
+
 export const bulkMoveSchema = z.object({
   studentIds,
   classNum: z.number().int().min(1).max(10),
