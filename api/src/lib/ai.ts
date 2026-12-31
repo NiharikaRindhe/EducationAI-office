@@ -1,5 +1,6 @@
 import { env } from './env.js';
 import { logger } from './logger.js';
+import { ApiError } from './errors.js';
 import { getPlatformSetting, modelSettingKey, featureSettingKey } from './platformSettings.js';
 import { logAiUsage, type AiUsageContext } from './aiUsage.js';
 
@@ -49,6 +50,14 @@ function envModelForTier(tier: ModelTier): string {
     default:
       return env.aiChatModel;
   }
+}
+
+/** Every provider failed or ran out of time. Say so, rather than letting a raw
+ *  network error reach the user as "Something went wrong". */
+function noProvider(err: unknown): never {
+  if (err instanceof ApiError || err instanceof StreamInterruptedError) throw err;
+  logger.error({ err }, 'No AI provider could answer');
+  throw new ApiError('AI_UNAVAILABLE', 'The AI is taking too long or is unavailable right now — please try again in a moment.');
 }
 
 /**
@@ -238,7 +247,7 @@ async function ollamaChatCompletion(messages: ChatMessage[], opts: ChatOpts): Pr
 export async function chatCompletion(messages: ChatMessage[], opts: ChatOpts = {}): Promise<string> {
   const tier = opts.tier ?? 'chat';
   if (!(await isTierEnabled(tier))) {
-    throw new Error(`The "${tier}" AI feature has been disabled by your platform administrator`);
+    throw new ApiError('AI_UNAVAILABLE', `The "${tier}" AI feature has been disabled by your platform administrator`);
   }
 
   if (cloudConfigured()) {
@@ -249,12 +258,12 @@ export async function chatCompletion(messages: ChatMessage[], opts: ChatOpts = {
       // still answer rather than the whole feature going dark.
       if (await isDaemonReachable()) {
         logger.warn({ err }, 'Cloud AI failed — falling back to local Ollama');
-        return ollamaChatCompletion(messages, opts);
+        return ollamaChatCompletion(messages, opts).catch(noProvider);
       }
-      throw err;
+      return noProvider(err);
     }
   }
-  return ollamaChatCompletion(messages, opts);
+  return ollamaChatCompletion(messages, opts).catch(noProvider);
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -505,7 +514,7 @@ async function ollamaChatCompletionStream(messages: ChatMessage[], opts: ChatOpt
 export async function chatCompletionStream(messages: ChatMessage[], opts: ChatOpts = {}, onChunk: StreamChunkHandler, signal?: AbortSignal): Promise<void> {
   const tier = opts.tier ?? 'chat';
   if (!(await isTierEnabled(tier))) {
-    throw new Error(`The "${tier}" AI feature has been disabled by your platform administrator`);
+    throw new ApiError('AI_UNAVAILABLE', `The "${tier}" AI feature has been disabled by your platform administrator`);
   }
 
   if (cloudConfigured()) {
@@ -516,12 +525,12 @@ export async function chatCompletionStream(messages: ChatMessage[], opts: ChatOp
       if (err instanceof StreamInterruptedError) throw err; // already shown the student something — don't retry elsewhere
       if (await isDaemonReachable()) {
         logger.warn({ err }, 'Cloud AI streaming failed — falling back to local Ollama');
-        return ollamaChatCompletionStream(messages, opts, onChunk, signal);
+        return ollamaChatCompletionStream(messages, opts, onChunk, signal).catch(noProvider);
       }
-      throw err;
+      return noProvider(err);
     }
   }
-  return ollamaChatCompletionStream(messages, opts, onChunk, signal);
+  return ollamaChatCompletionStream(messages, opts, onChunk, signal).catch(noProvider);
 }
 
 /** Embeddings always run locally (mxbai-embed-large, CPU) — see header comment. */
