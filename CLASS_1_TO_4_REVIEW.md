@@ -99,7 +99,7 @@ Three things to do before schools use it:
 | Voice on a real lab PC | **You need to check.** I cannot hear sound here. Windows needs an English voice installed |
 | Questions checked by a teacher | **Not done** |
 | Tried with real children | **Not done** |
-| Full lab of 30 to 40 children at once | **Not done** for Classes 1–4 |
+| 40 children log in and play at once | Done on the test computer: no errors, slowest login 4.9 seconds. Repeat it on the real server |
 | Improvements merged into `main` and live | **Not done.** They are on the branch `claude/quirky-feynman-lg3w8u` |
 
 ## How to change questions
