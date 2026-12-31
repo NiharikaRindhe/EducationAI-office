@@ -65,6 +65,7 @@ function parseLoose(s: string): number | null {
 function restyle(template: string, n: number): string {
   if (/x\s*=/i.test(template)) return `x = ${fmtInt(n)}`;
   if (/°C/.test(template)) return `${fmtInt(n)}°C`;
+  if (/°/.test(template)) return `${fmtInt(n)}°`;
   if (/^−-?\d/.test(template) || template.startsWith('−') || template.startsWith('-')) return fmtInt(n);
   if (template.startsWith('+')) return n >= 0 ? `+${Math.abs(n)}` : fmtInt(n);
   if (/\//.test(template) && Number.isInteger(n) === false) {
@@ -154,14 +155,6 @@ function finishShort(
   };
 }
 
-const NAMES = ['Riya', 'Kavya', 'Kabir', 'Ishaan', 'Ananya', 'Diya', 'Rohan', 'Aarav', 'Meera', 'Sara', 'Dev', 'Yash'];
-
-function swapNames(text: string): string {
-  return text.replace(/\b(?:Riya|Kavya|Kabir|Ishaan|Ananya|Diya|Rohan|Aarav|Meera|Sara|Dev|Yash|Anita|Naina|Gopal|Ravi|Maya|Ira|Nishad|Aanya|Zara|Algu|Imran|Jumman|Salim)\b/g, () =>
-    pick(NAMES),
-  );
-}
-
 function parseNumToken(raw: string): number {
   const t = raw.replace(/−/g, '-').replace(/\s+/g, '');
   const frac = t.match(/^([+-]?\d+)\/(\d+)$/);
@@ -169,81 +162,89 @@ function parseNumToken(raw: string): number {
   return Number(t);
 }
 
-function tryBinary(q: PracticeQuestion): PracticeQuestion | null {
-  if (/decimal equals|as a fraction|as a decimal|corresponding angles are/i.test(q.prompt)) return null;
-  const blob = q.prompt;
-  const m = blob.match(
-    /(?:Compute\s+)?([+\-−]?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)\s*([+\-−×*÷]|of|x|\/)\s*([+\-−]?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)/i,
-  );
-  if (!m) return null;
-  if (m[2] === '/' && !/\d\s+\/\s+\d/.test(m[0]) && !m[1].includes('/') && !m[3].includes('/')) return null;
-  if (m[2].toLowerCase() === 'x' && /[a-z]\s*=|[a-z]\s*[+\-−]|\d+[a-z]/i.test(q.prompt)) return null;
-  const opRaw = m[2].toLowerCase();
-  const isFrac = m[1].includes('/') || m[3].includes('/');
-  const isDec = m[1].includes('.') || m[3].includes('.');
+const NUMBER = String.raw`[+\-−]?\d+(?:\.\d+)?(?:\/\d+)?`;
 
-  for (let i = 0; i < 16; i += 1) {
-    let a: number;
-    let b: number;
-    let res: number;
-    let aTok: string;
-    let bTok: string;
-    let ans: string;
-    if (isFrac) {
-      const an = randInt(1, 7);
-      const ad = randInt(an + 1, 9);
-      const bn = randInt(1, 7);
-      const bd = randInt(bn + 1, 9);
-      a = an / ad;
-      b = bn / bd;
-      aTok = `${an}/${ad}`;
-      bTok = `${bn}/${bd}`;
-      if (opRaw === 'of' || opRaw === '×' || opRaw === 'x' || opRaw === '*') {
-        res = a * b;
-        ans = fracTok(an * bn, ad * bd);
-      } else if (opRaw === '÷' || opRaw === '/') {
-        res = a / b;
-        ans = fracTok(an * bd, ad * bn);
-      } else if (opRaw === '+') {
-        res = a + b;
-        ans = toFrac(res) ?? fmtDec(res);
-      } else {
-        res = a - b;
-        ans = toFrac(res) ?? fmtDec(res);
-      }
-    } else if (isDec) {
-      a = randInt(3, 19) / 2;
-      b = randInt(1, 9) / 2;
-      if (Number.isInteger(a)) a += 0.1;
-      if (Number.isInteger(b) || b === 0) b = 0.5;
-      aTok = fmtDec(a, 1);
-      bTok = fmtDec(b, 1);
-      if (opRaw === '×' || opRaw === 'x' || opRaw === '*') res = a * b;
-      else if (opRaw === '÷' || opRaw === '/') res = a / b;
-      else if (opRaw === '+') res = a + b;
-      else res = a - b;
-      ans = fmtDec(res);
-    } else {
-      a = randInt(opRaw === '+' || opRaw.includes('−') || opRaw === '-' ? -20 : 2, 20);
-      b = randInt(2, 12);
-      if (a === 0) a = randInt(2, 9);
-      aTok = fmtInt(a);
-      bTok = fmtInt(b);
-      if (opRaw === '×' || opRaw === 'x' || opRaw === '*') res = a * b;
-      else if (opRaw === '÷' || opRaw === '/') {
-        a = b * randInt(2, 12);
-        aTok = fmtInt(a);
-        res = a / b;
-      } else if (opRaw === '+') res = a + b;
-      else res = a - b;
-      ans = fmtInt(res);
-    }
-    const prompt = q.prompt.replace(m[1], aTok).replace(m[3], bTok);
-    const scene = q.scene ? q.scene.replace(m[1], aTok).replace(m[3], bTok) : undefined;
-    if (q.type === 'mcq') return finishMcq(q, prompt, scene, res, ans);
-    return finishShort(q, prompt, scene, ans, [fmtDec(res), ans.replace('−', '-')], `${aTok} ${m[2]} ${bTok} = ${ans}`);
+/** A question that is nothing but a sum: "Compute: 110 − 9", "What is 3/4 of 8?".
+ *  A sum inside a longer sentence is left alone — the sentence may be asking
+ *  something else about it ("7 + 0 = 7 shows which property of 0?"). */
+const BARE_SUM = new RegExp(
+  `^(\\s*(?:(?:compute|add|subtract|multiply|divide|solve|solve and simplify|simplify|evaluate|work out|what is)\\b\\s*:?\\s*)?)` +
+    `(${NUMBER})(\\s*)([+\\-−×*÷]|of)(\\s*)(${NUMBER})(\\s*(?:=|equals|is)?[\\s?.:_]*)$`,
+  'i',
+);
+
+function calculate(a: number, op: string, b: number): number {
+  switch (op) {
+    case '+': return a + b;
+    case '-': case '−': return a - b;
+    case '÷': return a / b;
+    default: return a * b;
   }
-  return null;
+}
+
+function tryBinary(q: PracticeQuestion): PracticeQuestion | null {
+  const m = q.prompt.match(BARE_SUM);
+  // A story with numbers of its own would no longer match the new sum.
+  if (!m || /\d/.test(q.scene ?? '')) return null;
+  const [, lead, aRaw, gap1, opRaw, gap2, bRaw, tail] = m;
+  const op = opRaw.toLowerCase();
+
+  // Only vary what we can prove we understand: our sum must give the answer
+  // the question was written with.
+  const stated = parseLoose(q.type === 'mcq' ? q.options[q.correctIdx] : q.answer);
+  if (stated === null || !almost(calculate(parseNumToken(aRaw), op, parseNumToken(bRaw)), stated)) return null;
+
+  const isFrac = aRaw.includes('/') || bRaw.includes('/');
+  const isDec = aRaw.includes('.') || bRaw.includes('.');
+  const signed = /^[-−]/.test(aRaw) || /^[-−]/.test(bRaw) || stated < 0;
+
+  let aTok: string;
+  let bTok: string;
+  let res: number;
+  let ans: string;
+  if (isFrac) {
+    // The wrong options would need believable fractions, not nearby decimals.
+    if (q.type === 'mcq') return null;
+    const bd = randInt(3, 9);
+    const bn = randInt(1, bd - 1);
+    const ad = randInt(3, 9);
+    const an = randInt(1, ad - 1);
+    if (op === '-' || op === '−') { if (an / ad <= bn / bd) return null; }
+    aTok = `${an}/${ad}`;
+    bTok = `${bn}/${bd}`;
+    res = calculate(an / ad, op, bn / bd);
+    if (op === '+') ans = fracTok(an * bd + bn * ad, ad * bd);
+    else if (op === '-' || op === '−') ans = fracTok(an * bd - bn * ad, ad * bd);
+    else if (op === '÷') ans = fracTok(an * bd, ad * bn);
+    else ans = fracTok(an * bn, ad * bd);
+    ans = ans.replace(/\/1$/, '');
+  } else if (isDec) {
+    if (op === '÷') return null; // rarely comes out even
+    const b = randInt(11, 49) / 10;
+    const a = Math.round((b + randInt(5, 60) / 10) * 10) / 10;
+    aTok = String(a);
+    bTok = String(b);
+    res = calculate(a, op, b);
+    ans = fmtDec(res);
+  } else {
+    let b = randInt(2, 12);
+    let a = randInt(b + 1, 24);
+    if (op === '÷') a = b * randInt(2, 12);
+    if (signed && op !== '÷') {
+      if (/^[-−]/.test(aRaw)) a = -a;
+      if (/^[-−]/.test(bRaw)) b = -b;
+      if (a > 0 && b > 0) [a, b] = [b, a]; // e.g. 5 − 12: keep the answer negative
+    }
+    aTok = fmtInt(a);
+    bTok = fmtInt(b);
+    res = calculate(a, op, b);
+    ans = fmtInt(res);
+  }
+
+  const prompt = `${lead}${aTok}${gap1}${opRaw}${gap2}${bTok}${tail}`;
+  const shown = `${aTok} ${opRaw} ${bTok} = ${ans}`;
+  if (q.type === 'mcq') return finishMcq(q, prompt, q.scene, res, ans, shown);
+  return finishShort(q, prompt, q.scene, ans, [], shown);
 }
 
 function tryLinearEquation(q: PracticeQuestion): PracticeQuestion | null {
@@ -389,7 +390,8 @@ function tryLinearEquation(q: PracticeQuestion): PracticeQuestion | null {
 function newList(kind: 'mean' | 'median' | 'mode' | 'range'): { values: number[]; answer: number } {
   if (kind === 'mode') {
     const mode = randInt(2, 12);
-    const extras = [randInt(1, 15), randInt(1, 15), randInt(1, 15)].map((n) => (n === mode ? n + 1 : n));
+    // All different, or three alike would make a second mode.
+    const extras = shuffle(Array.from({ length: 15 }, (_, i) => i + 1).filter((n) => n !== mode));
     return { values: shuffle([mode, mode, mode, extras[0], extras[1], extras[2]]), answer: mode };
   }
   if (kind === 'median') {
@@ -491,7 +493,7 @@ function tryStoryMath(q: PracticeQuestion): PracticeQuestion | null {
     return finishShort(q, prompt, scene, String(ans), [`+${ans}`, `Rs ${ans}`, `₹${ans}`]);
   }
 
-  const inv = q.prompt.match(/additive inverse of ([+\-−]?\d+)/i);
+  const inv = q.prompt.match(/additive inverse of ([+\-−]?\d+)(?![\d./])/i);
   if (inv) {
     const n = randInt(4, 20) * (Math.random() < 0.7 ? -1 : 1);
     const ans = -n;
@@ -525,7 +527,8 @@ function tryStoryMath(q: PracticeQuestion): PracticeQuestion | null {
     const a = randInt(30, 70);
     const b = randInt(30, 70);
     if (a + b < 170) {
-      const c = 180 - a - b;
+      // The exterior angle is the sum of the two; the third angle is the rest.
+      const c = /exterior/i.test(q.prompt) ? a + b : 180 - a - b;
       const prompt = q.prompt.replace(third[1], String(a)).replace(third[2], String(b));
       const scene = q.scene?.replace(third[1], String(a)).replace(third[2], String(b));
       if (q.type === 'mcq') return finishMcq(q, prompt, scene, c, `${c}°`);
@@ -612,6 +615,7 @@ function tryStoryMath(q: PracticeQuestion): PracticeQuestion | null {
       return { t: `${a}/${b} × ${c}/${d}`, v: (a / b) * (c / d) };
     };
     const opts = [make(), make(), make(), make()];
+    if (new Set(opts.map((o) => o.v.toFixed(6))).size < opts.length) return null; // a tie has no single answer
     const best = Math.max(...opts.map((o) => o.v));
     const correctIdx = opts.findIndex((o) => o.v === best);
     return { ...q, options: opts.map((o) => o.t), correctIdx };
@@ -637,134 +641,21 @@ function tryStoryMath(q: PracticeQuestion): PracticeQuestion | null {
   return null;
 }
 
-function extractNums(text: string): { raw: string; value: number }[] {
-  const out: { raw: string; value: number }[] = [];
-  const re = /[+\-−]?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text))) {
-    if (/:00/.test(text.slice(m.index, m.index + m[0].length + 3))) continue;
-    out.push({ raw: m[0], value: parseNumToken(m[0]) });
-  }
-  return out;
-}
-
-function replaceTokens(text: string, from: { raw: string }[], to: string[]): string {
-  let out = text;
-  from.forEach((tok, i) => {
-    out = out.replace(tok.raw, to[i] ?? tok.raw);
-  });
-  return out;
-}
-
-function tryInferred(q: PracticeQuestion): PracticeQuestion | null {
-  const answerRaw = q.type === 'mcq' ? q.options[q.correctIdx] : q.answer;
-  const answer = parseLoose(answerRaw);
-  if (answer === null) return null;
-  const tokens = extractNums(`${q.prompt} ${q.scene ?? ''}`);
-  const nums = tokens.map((t) => t.value);
-  if (nums.length < 1) return null;
-
-  type Formula = { sample: () => { next: number[]; result: number } | null };
-  const formulas: Formula[] = [];
-
-  if (nums.length === 1) {
-    const n = nums[0];
-    if (almost(answer, -n)) {
-      formulas.push({
-        sample: () => {
-          const a = randInt(4, 20) * (n < 0 ? -1 : 1);
-          return { next: [a], result: -a };
-        },
-      });
-    }
-    if (almost(answer, n)) {
-      formulas.push({
-        sample: () => {
-          const a = randInt(8, 80);
-          return { next: [a], result: a };
-        },
-      });
-    }
-  }
-
-  if (nums.length >= 2) {
-    const a = nums[0];
-    const b = nums[1];
-    const add = (fn: (x: number, y: number) => number, ok: boolean) => {
-      if (!ok) return;
-      formulas.push({
-        sample: () => {
-          const x = randInt(2, 24);
-          const y = randInt(2, 18);
-          return { next: [x, y], result: fn(x, y) };
-        },
-      });
-    };
-    add((x, y) => x + y, almost(answer, a + b));
-    add((x, y) => x - y, almost(answer, a - b));
-    add((x, y) => y - x, almost(answer, b - a));
-    add((x, y) => x * y, almost(answer, a * b));
-    add((x, y) => (y === 0 ? x : x / y), b !== 0 && almost(answer, a / b));
-    add((x, y) => (x === 0 ? y : y / x), a !== 0 && almost(answer, b / a));
-    add((x, y) => 2 * (x + y), almost(answer, 2 * (a + b)));
-    add((x, y) => (x / 100) * y, almost(answer, (a / 100) * b));
-  }
-
-  if (nums.length >= 3) {
-    const [a, b, c] = nums;
-    const add3 = (fn: (x: number, y: number, z: number) => number, ok: boolean) => {
-      if (!ok) return;
-      formulas.push({
-        sample: () => {
-          const x = randInt(4, 20);
-          const y = randInt(1, 6);
-          const z = randInt(2, 8);
-          return { next: [x, y, z], result: fn(x, y, z) };
-        },
-      });
-    };
-    add3((x, y, z) => x - y * z, almost(answer, a - b * c));
-    add3((x, y, z) => x + y * z, almost(answer, a + b * c));
-    add3((x, y, z) => x * y + z, almost(answer, a * b + c));
-    add3((x, y, z) => (x + y + z) / 3, almost(answer, (a + b + c) / 3));
-    add3((x, y, _z) => 180 - x - y, almost(answer, 180 - a - b));
-  }
-
-  for (const formula of formulas) {
-    for (let i = 0; i < 10; i += 1) {
-      const sampled = formula.sample();
-      if (!sampled) continue;
-      if (almost(sampled.result, answer)) continue;
-      const labels = sampled.next.map((n, idx) => (String(tokens[idx]?.raw ?? '').includes('.') ? fmtDec(n) : fmtInt(n)));
-      const prompt = replaceTokens(q.prompt, tokens, labels);
-      const scene = q.scene ? replaceTokens(q.scene, tokens, labels) : undefined;
-      const label = restyle(answerRaw, sampled.result);
-      if (q.type === 'mcq') return finishMcq(q, prompt, scene, sampled.result, label);
-      return finishShort(q, prompt, scene, Number.isInteger(sampled.result) ? String(sampled.result) : fmtDec(sampled.result), [label]);
-    }
-  }
-  return null;
-}
-
-function varyDecorative(q: PracticeQuestion): PracticeQuestion {
-  const rename = (s: string) => swapNames(s);
-  if (q.type === 'mcq') {
-    return shuffleMcq({
-      ...q,
-      prompt: rename(q.prompt),
-      scene: q.scene ? rename(q.scene) : undefined,
-      options: q.options.map(rename),
-    });
-  }
-  return {
-    ...q,
-    prompt: rename(q.prompt),
-    scene: q.scene ? rename(q.scene) : undefined,
-  };
+/** Last check before a changed question reaches a child. */
+function isSound(varied: PracticeQuestion, original: PracticeQuestion): boolean {
+  // New numbers in the question but not in the story that goes with it.
+  if (varied.prompt !== original.prompt && varied.scene === original.scene && /\d/.test(original.scene ?? '')) return false;
+  return varied.type !== 'mcq' || new Set(varied.options).size === varied.options.length;
 }
 
 function varyOne(q: PracticeQuestion): PracticeQuestion {
-  return tryBinary(q) ?? tryLinearEquation(q) ?? tryStats(q) ?? tryStoryMath(q) ?? tryInferred(q) ?? varyDecorative(q);
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const varied = tryBinary(q) ?? tryLinearEquation(q) ?? tryStats(q) ?? tryStoryMath(q);
+    if (varied && isSound(varied, q)) return varied;
+  }
+  // Anything else keeps its wording. Guessing new numbers for it, by whichever
+  // formula happened to fit, produced questions with wrong answers.
+  return q.type === 'mcq' ? shuffleMcq(q) : q;
 }
 
 /** New numbers (and a matching key) for the same chapter skills. */

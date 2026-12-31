@@ -317,7 +317,9 @@ function makeRound(gen: string, params: QuestParams, numChoices: number): Round 
     }
     case 'tally': {
       const max = params.max ?? 6;
-      const kinds = [pick(FRUIT), pick(['🐟', '🐦', '🐰'])];
+      const first = pick(FRUIT);
+      // Never the same picture twice, or "How many 🐟?" has two rows to count.
+      const kinds = [first, pick(['🐟', '🐦', '🐰'].filter((k) => k !== first))];
       const counts = kinds.map(() => 1 + ri(max));
       const askIdx = ri(kinds.length);
       const rows = kinds.map((k, i) => k.repeat(counts[i])).join('\n');
@@ -328,7 +330,9 @@ function makeRound(gen: string, params: QuestParams, numChoices: number): Round 
     case 'word-match': {
       const words: { w: string; e: string }[] = params.words ?? [{ w: 'sun', e: '☀️' }];
       const target = pick(words);
-      const wrongs = words.filter((x) => x.w !== target.w).sort(() => Math.random() - 0.5).slice(0, numChoices - 1);
+      // By word, because a chapter's list may name the same word twice.
+      const others = Array.from(new Map(words.map((x) => [x.w, x])).values()).filter((x) => x.w !== target.w);
+      const wrongs = others.sort(() => Math.random() - 0.5).slice(0, numChoices - 1);
       const { options, answer } = shuffleWithAnswer([target.w, ...wrongs.map((x) => x.w)], target.w);
       return { visual: { kind: 'big', e: target.e }, prompt: 'Which word is this?', options, answer };
     }

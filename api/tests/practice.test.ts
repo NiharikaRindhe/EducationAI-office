@@ -1,0 +1,68 @@
+import { describe, it, expect } from 'vitest';
+import { CLASS_5_TO_8_ACTIVITIES, type PracticeQuestion } from '../../src/data/activities/index';
+import { acceptedMatch } from '../../src/lib/answerMatch';
+import { varyRound } from '../../src/lib/practiceRound';
+
+/** Class 5–8 practice: marking, and the "play again" round. No database. */
+
+const all = CLASS_5_TO_8_ACTIVITIES.flatMap((a) => a.questions);
+const typed = all.filter((q): q is Extract<PracticeQuestion, { type: 'short_answer' }> => q.type === 'short_answer');
+
+describe('marking typed answers', () => {
+  it('accepts every answer the questions list as correct', () => {
+    const refused = typed.flatMap((q) => [q.answer, ...(q.accepted ?? [])].filter((a) => !acceptedMatch(a, q.answer, q.accepted)));
+    expect(refused).toEqual([]);
+  });
+
+  it('does not accept just the first letter or digit', () => {
+    const passed = typed.filter(
+      (q) => q.answer.length > 1 && acceptedMatch(q.answer[0]!, q.answer, q.accepted)
+        && !(q.accepted ?? []).some((a) => a.toLowerCase() === q.answer[0]!.toLowerCase()),
+    );
+    expect(passed.map((q) => q.answer)).toEqual([]);
+  });
+
+  it.each([
+    ['4,57,000', '457000', true], ['10 jugs', '10', true], ['x = 4', '4', true], ['3 / 4', '3/4', true],
+    ['the small intestine', 'small intestine', true], ['conductor', 'conductors', true], ['Photosynthesis.', 'photosynthesis', true],
+    ['4', '457000', false], ['110', '10', false], ['-4', '4', false], ['13/4', '3/4', false], ['4x+70', '4x+7', false],
+    ['non-renewable', 'renewable', false], ['not acidic', 'acidic', false], ['in', 'insulator', false], ['', 'water', false],
+  ])('%s for %s → %s', (given, answer, ok) => expect(acceptedMatch(given, answer)).toBe(ok));
+});
+
+describe('the "play again" round', () => {
+  const value = (s: string) => {
+    const t = s.replace(/−/g, '-').replace(/\s/g, '');
+    const f = t.match(/^([+-]?\d+)\/(\d+)$/);
+    return f ? Number(f[1]) / Number(f[2]) : Number(t);
+  };
+  const rounds = Array.from({ length: 25 }, () => CLASS_5_TO_8_ACTIVITIES.flatMap((a) => varyRound(a.questions))).flat();
+
+  it('always has one right option among different options', () => {
+    for (const q of rounds) {
+      if (q.type !== 'mcq') continue;
+      expect(q.options[q.correctIdx], q.prompt).toBeTruthy();
+      expect(new Set(q.options).size, q.prompt).toBe(q.options.length);
+    }
+  });
+
+  it('gives sums their real answer', () => {
+    let checked = 0;
+    for (const q of rounds) {
+      const m = q.prompt.match(/^(?:Compute|Add|Subtract|What is)?:?\s*([−-]?[\d./]+)\s*([+−×÷-]|of)\s*([−-]?[\d./]+?)\s*(?:=|equals|\.|\?)?\s*$/i);
+      if (!m) continue;
+      const [a, b] = [value(m[1]!), value(m[3]!)];
+      const want = m[2] === '+' ? a + b : m[2] === '÷' ? a / b : /[−-]/.test(m[2]!) ? a - b : a * b;
+      const got = value((q.type === 'mcq' ? q.options[q.correctIdx]! : q.answer).replace(/,/g, ''));
+      expect(got, q.prompt).toBeCloseTo(want, 5);
+      checked += 1;
+    }
+    expect(checked).toBeGreaterThan(100);
+  });
+
+  it('never puts new numbers in a question while its story keeps the old ones', () => {
+    const scenes = new Map(all.filter((q) => /\d/.test(q.scene ?? '')).map((q) => [q.scene, q.prompt]));
+    const originals = new Set(all.map((q) => q.prompt));
+    for (const q of rounds) if (q.scene && scenes.has(q.scene)) expect(originals.has(q.prompt), q.prompt).toBe(true);
+  });
+});

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronRight, Lightbulb, Pencil, Sparkles, Star, X } from 'lucide-react';
 import type { ChapterActivity, PracticeQuestion } from '../../data/activities';
+import { acceptedMatch } from '../../lib/answerMatch';
 import { varyRound } from '../../lib/practiceRound';
 
 interface Props {
@@ -16,17 +17,6 @@ function starsFor(correct: number, total: number): number {
   if (ratio >= 0.7) return 2;
   if (ratio >= 0.5) return 1;
   return 0;
-}
-
-function norm(s: string): string {
-  return s.trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ');
-}
-
-function acceptedMatch(given: string, answer: string, extra?: string[]): boolean {
-  const pool = [answer, ...(extra ?? [])].map(norm);
-  const g = norm(given);
-  if (pool.includes(g)) return true;
-  return pool.some((p) => p.length >= 3 && (g.includes(p) || p.includes(g)));
 }
 
 function isCorrect(q: PracticeQuestion, response: unknown): boolean {
