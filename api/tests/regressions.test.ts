@@ -246,3 +246,24 @@ describe('tasks and timetable', () => {
     expect(await res.text()).not.toMatch(/uuid|syntax/);
   });
 });
+
+describe('classroom sign-in list', () => {
+  it("offers the school's real sections, and never a deactivated child", async () => {
+    const add = async (fullName: string) => (await (await api(schoolAdmin, '/school-admin/students', {
+      method: 'POST', body: JSON.stringify({ fullName, classNum: 2, section: 'E' }),
+    })).json()) as { username: string };
+    await add('ZZ-ISO Zoya');
+    await add('ZZ-ISO Anu');
+    const gone = await add('ZZ-ISO Gone');
+    await sb.from('user_profiles').update({ is_active: false }).eq('login_id', gone.username);
+    await sb.from('live_sessions').update({ is_active: false }).eq('teacher_id', teacher.id);
+    await sb.from('live_sessions').insert({ teacher_id: teacher.id, school_id: f.schoolAId, class_num: 2, section: 'E' });
+
+    const { data: school } = await sb.from('schools').select('code').eq('id', f.schoolAId).single();
+    const get = (path: string) => fetch(`${API}/auth/${path}&schoolCode=${school!.code}&classNum=2`);
+    expect(await (await get('pin-sections?')).json()).toEqual(['E']);
+    const names = ((await (await get('pin-roster?section=E')).json()) as { fullName: string }[]).map((s) => s.fullName);
+    expect(names).toEqual(['ZZ-ISO Anu', 'ZZ-ISO Zoya']);
+    expect((await fetch(`${API}/auth/pin-sections?schoolCode=NOPE&classNum=2`)).status).toBeGreaterThanOrEqual(400);
+  });
+});

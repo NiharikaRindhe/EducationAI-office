@@ -21,10 +21,12 @@ export const loginSchema = z
   .refine((v) => Boolean(v.loginId || v.email), { message: 'Enter your login ID', path: ['loginId'] });
 
 export const pinRosterQuerySchema = z.object({
-  schoolCode: z.string().min(3),
+  schoolCode: z.string().trim().min(1), // a wrong code gets "Unknown school code"
   classNum: z.coerce.number().int().min(1).max(4), // PIN login is Batch 1 only
   section: z.string().min(1).max(4),
 });
+
+export const pinSectionsQuerySchema = pinRosterQuerySchema.omit({ section: true });
 
 export const pinLoginSchema = z.object({
   schoolCode: z.string().min(3),
@@ -40,6 +42,7 @@ export const changePasswordSchema = z.object({
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
+export type PinSectionsQuery = z.infer<typeof pinSectionsQuerySchema>;
 export type PinRosterQuery = z.infer<typeof pinRosterQuerySchema>;
 export type PinLoginInput = z.infer<typeof pinLoginSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

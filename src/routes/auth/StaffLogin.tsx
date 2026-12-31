@@ -33,6 +33,7 @@ export const StaffLogin: React.FC = () => {
 
   const handleSubmit = async (email: string, password: string) => {
     setError('');
+    if (!email.trim() || !password.trim()) { setError('Enter your login ID and password'); return; }
     setIsLoading(true);
     try {
       // Trimmed because these credentials are pasted from a printed slip or an

@@ -5,7 +5,8 @@ import { generatePassword } from '../lib/credentials.js';
 import { logger } from '../lib/logger.js';
 import { revokeUserSessions, revokeOtherUserSessions } from '../lib/sessions.js';
 import { writeAuditLog } from './auditLog.service.js';
-import type { LoginInput, PinLoginInput, PinRosterQuery } from '../schemas/auth.schema.js';
+import { currentAcademicYearForSchool } from '../lib/schoolAcademicYear.js';
+import type { LoginInput, PinLoginInput, PinRosterQuery, PinSectionsQuery } from '../schemas/auth.schema.js';
 import type { AuthUser, Role } from '../types/index.js';
 import { joinSession } from './liveSession.service.js';
 import { internalAuthEmail, normaliseLoginId } from '../lib/loginIds.js';
@@ -231,6 +232,21 @@ async function resolveSchoolId(schoolCode: string): Promise<string> {
   return data.id as string;
 }
 
+/** The sections a Class 1-4 sign-in can choose from. Labels only. */
+export async function getPinSections({ schoolCode, classNum }: PinSectionsQuery): Promise<string[]> {
+  const schoolId = await resolveSchoolId(schoolCode);
+  const { data, error } = await supabaseAdmin
+    .from('class_sections')
+    .select('section_label')
+    .eq('school_id', schoolId)
+    .eq('academic_year', await currentAcademicYearForSchool(schoolId))
+    .eq('class_num', classNum)
+    .eq('is_active', true)
+    .order('section_label');
+  if (error) throw new ApiError('INTERNAL_ERROR', 'Failed to load sections', error.message);
+  return (data ?? []).map((row) => row.section_label as string);
+}
+
 export async function getPinRoster({ schoolCode, classNum, section }: PinRosterQuery) {
   const schoolId = await resolveSchoolId(schoolCode);
   await requireActiveSessionFor(schoolId, classNum, section);
@@ -240,8 +256,12 @@ export async function getPinRoster({ schoolCode, classNum, section }: PinRosterQ
     .select('id, full_name, student_profiles!inner(class_num, section, avatar)')
     .eq('school_id', schoolId)
     .eq('role', 'student')
+    // Someone deactivated cannot sign in, so do not offer their name.
+    .eq('is_active', true)
     .eq('student_profiles.class_num', classNum)
-    .eq('student_profiles.section', section);
+    .eq('student_profiles.section', section)
+    // The same order every time, so a child finds their name in the same place.
+    .order('full_name');
 
   if (error) throw new ApiError('INTERNAL_ERROR', 'Failed to load class roster', error.message);
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { scrollToSection } from '../../lib/scrollToSection';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
@@ -61,7 +62,7 @@ export const Features: React.FC = () => {
 
         <div className="hidden md:flex items-center gap-8 font-sans text-sm font-semibold text-slate-500">
           <Link to="/" className="hover:text-indigo-600 transition-colors">Home</Link>
-          <a href="#details" className="text-indigo-600 font-bold">Features</a>
+          <a href="#details" onClick={scrollToSection('details')} className="text-indigo-600 font-bold">Features</a>
           <Link to="/pricing" className="hover:text-indigo-600 transition-colors">Pricing</Link>
           <Link to="/login" className="hover:text-indigo-600 transition-colors">Portals</Link>
         </div>
@@ -90,7 +91,7 @@ export const Features: React.FC = () => {
         </div>
 
         {/* Stats Bar */}
-        <div className="w-[90%] max-w-5xl bg-gradient-to-r from-indigo-600 to-violet-700 rounded-3xl p-6 py-8 shadow-xl shadow-indigo-600/10 text-white flex justify-around gap-6 text-center select-none">
+        <div className="w-[90%] max-w-5xl bg-gradient-to-r from-indigo-600 to-violet-700 rounded-3xl p-6 py-8 shadow-xl shadow-indigo-600/10 text-white grid grid-cols-2 sm:flex sm:justify-around gap-6 text-center select-none">
           {[
             { value: '50,000+', label: 'Active Students' },
             { value: '98%', label: 'CBSE Coverage' },
@@ -105,7 +106,7 @@ export const Features: React.FC = () => {
         </div>
 
         {/* Grid Features */}
-        <section id="details" className="w-[90%] max-w-6xl px-4 grid grid-cols-1 md:grid-cols-3 gap-8 pt-6">
+        <section id="details" className="scroll-mt-20 w-[90%] max-w-6xl px-4 grid grid-cols-1 md:grid-cols-3 gap-8 pt-6">
           {featuresList.map((feat, idx) => (
             <div key={idx} className="bento-card border border-slate-100 flex flex-col justify-between gap-5 p-7 card-interactive text-left">
               <div className="flex flex-col gap-3.5">

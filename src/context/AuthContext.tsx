@@ -144,5 +144,7 @@ export const useAuth = () => {
 
 export function friendlyAuthError(err: unknown): string {
   if (err instanceof ApiClientError) return err.message;
+  // fetch() itself failed: the request never reached the server.
+  if (err instanceof TypeError) return 'Could not reach the server — check your internet connection and try again.';
   return 'Something went wrong — please try again.';
 }

@@ -16,6 +16,9 @@ interface RosterStudent {
   avatar: string;
 }
 
+/** Shown until the school's own list is known. */
+const DEFAULT_SECTIONS = ['A', 'B', 'C', 'D'];
+
 type Mode = 'password' | 'pin-setup' | 'pin-roster' | 'pin-pad';
 type StudentPortal = 'student-pin' | 'student-email';
 
@@ -88,13 +91,33 @@ export const Login: React.FC = () => {
   const [schoolCode, setSchoolCode] = useState(remembered?.schoolCode ?? '');
   const [classNum, setClassNum] = useState(remembered?.classNum ?? 1);
   const [section, setSection] = useState(remembered?.section ?? 'A');
+  const [sectionOptions, setSectionOptions] = useState(DEFAULT_SECTIONS);
   const [roster, setRoster] = useState<RosterStudent[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<RosterStudent | null>(null);
   const [pin, setPin] = useState('');
   const [deviceSetupDone, setDeviceSetupDone] = useState(() => remembered !== null);
 
+  // Offer the sections this school really has for the class. A fixed A–D list
+  // left children in any other section with no way to sign in.
+  useEffect(() => {
+    if (mode !== 'pin-setup' || schoolCode.trim().length < 3) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      api.get<string[]>('/auth/pin-sections', { schoolCode: schoolCode.trim(), classNum })
+        .then((list) => {
+          if (cancelled) return;
+          const options = list.length > 0 ? list : DEFAULT_SECTIONS;
+          setSectionOptions(options);
+          setSection((current) => (options.includes(current) ? current : options[0]));
+        })
+        .catch(() => { /* keep the usual list — Continue reports any real problem */ });
+    }, 300);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [mode, schoolCode, classNum]);
+
   const handlePasswordSubmit = async (loginId: string, password: string) => {
     setError('');
+    if (!loginId.trim() || !password.trim()) { setError('Enter your login ID and password'); return; }
     setIsLoading(true);
     try {
       // Trimmed because these credentials are pasted from a printed slip or an
@@ -114,7 +137,7 @@ export const Login: React.FC = () => {
     setError('');
     setIsLoading(true);
     try {
-      const students = await api.get<RosterStudent[]>('/auth/pin-roster', { schoolCode, classNum, section });
+      const students = await api.get<RosterStudent[]>('/auth/pin-roster', { schoolCode: schoolCode.trim(), classNum, section });
       if (students.length === 0) {
         setError('No students found for that class right now — check with your teacher that class is live.');
       } else {
@@ -169,7 +192,7 @@ export const Login: React.FC = () => {
     setError('');
     setIsLoading(true);
     try {
-      const redirectPath = await pinLogin(schoolCode, selectedStudent.id, enteredPin);
+      const redirectPath = await pinLogin(schoolCode.trim(), selectedStudent.id, enteredPin);
       rememberPortal('student');
       navigate(redirectPath);
     } catch (err) {
@@ -303,7 +326,7 @@ export const Login: React.FC = () => {
               <div className="flex flex-col gap-2">
                 <label htmlFor="pin-section" className="text-[11px] font-bold text-[#4a5468]">Section</label>
                 <select id="pin-section" value={section} onChange={(e) => setSection(e.target.value)} className={inputClass}>
-                  {['A', 'B', 'C', 'D'].map((s) => (
+                  {(sectionOptions.includes(section) ? sectionOptions : [section, ...sectionOptions]).map((s) => (
                     <option key={s} value={s}>
                       Section {s}
                     </option>

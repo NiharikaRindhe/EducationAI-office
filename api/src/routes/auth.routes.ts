@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import {
-  loginController, refreshController, logoutController, meController, pinLoginController, pinRosterController, changePasswordController,
+  loginController, refreshController, logoutController, meController, pinLoginController, pinRosterController, pinSectionsController, changePasswordController,
 } from '../controllers/auth.controller.js';
 import { requireAuth } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
@@ -32,7 +32,9 @@ const passwordChangeLimiter = rateLimit({ windowMs: 60_000, max: 5, keyFn: (req)
 authRouter.post('/login', loginAddressLimiter, loginLimiter, loginController);
 authRouter.post('/refresh', refreshLimiter, refreshController);
 authRouter.post('/logout', requireAuth, logoutController);
-authRouter.get('/pin-roster', pinRosterController);
+const pinLookupLimiter = rateLimit({ windowMs: 60_000, max: 300, keyFn: (req) => `pin-lookup:${req.ip}` });
+authRouter.get('/pin-sections', pinLookupLimiter, pinSectionsController);
+authRouter.get('/pin-roster', pinLookupLimiter, pinRosterController);
 authRouter.post('/pin-login', pinLimiter, pinLoginController);
 authRouter.get('/me', requireAuth, meController);
 authRouter.patch('/password', requireAuth, passwordChangeLimiter, changePasswordController);

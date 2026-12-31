@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { loginSchema, pinLoginSchema, pinRosterQuerySchema, changePasswordSchema, refreshSchema } from '../schemas/auth.schema.js';
+import { loginSchema, pinLoginSchema, pinRosterQuerySchema, pinSectionsQuerySchema, changePasswordSchema, refreshSchema } from '../schemas/auth.schema.js';
 import * as authService from '../services/auth.service.js';
 import { ApiError } from '../lib/errors.js';
 import { supabaseAdmin } from '../lib/supabase.js';
@@ -50,6 +50,14 @@ export async function pinRosterController(req: Request, res: Response, next: Nex
   try {
     const query = pinRosterQuerySchema.parse(req.query);
     res.json(await authService.getPinRoster(query));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function pinSectionsController(req: Request, res: Response, next: NextFunction) {
+  try {
+    res.json(await authService.getPinSections(pinSectionsQuerySchema.parse(req.query)));
   } catch (err) {
     next(err);
   }

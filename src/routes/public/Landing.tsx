@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { scrollToSection } from '../../lib/scrollToSection';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -91,8 +92,8 @@ export const Landing: React.FC = () => {
           <span className="edu-school-tag">for schools</span>
         </Link>
         <div className="edu-nav-links">
-          <a href="#pathways">Learning paths</a>
-          <a href="#platform">Platform</a>
+          <a href="#pathways" onClick={scrollToSection('pathways')}>Learning paths</a>
+          <a href="#platform" onClick={scrollToSection('platform')}>Platform</a>
           <Link to="/pricing">Pricing</Link>
           <Link to="/login">Sign in</Link>
         </div>
@@ -102,8 +103,8 @@ export const Landing: React.FC = () => {
         </button>
         {menuOpen && (
           <div className="edu-mobile-menu">
-            <a href="#pathways" onClick={() => setMenuOpen(false)}>Learning paths</a>
-            <a href="#platform" onClick={() => setMenuOpen(false)}>Platform</a>
+            <a href="#pathways" onClick={(e) => { setMenuOpen(false); scrollToSection('pathways')(e); }}>Learning paths</a>
+            <a href="#platform" onClick={(e) => { setMenuOpen(false); scrollToSection('platform')(e); }}>Platform</a>
             <Link to="/pricing">Pricing</Link><Link to="/login">Sign in</Link><Link to="/register">Book a demo</Link>
           </div>
         )}
@@ -123,7 +124,7 @@ export const Landing: React.FC = () => {
             </motion.p>
             <motion.div className="edu-hero-actions" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .24 }}>
               <Link to="/register" className="edu-primary-btn">See EduAI for your school <ArrowRight size={18} /></Link>
-              <a href="#pathways" className="edu-text-btn">Explore student journeys <ChevronRight size={17} /></a>
+              <a href="#pathways" onClick={scrollToSection('pathways')} className="edu-text-btn">Explore student journeys <ChevronRight size={17} /></a>
             </motion.div>
             <motion.div className="edu-trust-row" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .4 }}>
               <span><Check size={14} /> NCERT aligned</span><span><Check size={14} /> Classes 1–10</span><span><Check size={14} /> Teacher controlled</span>
@@ -235,7 +236,7 @@ export const Landing: React.FC = () => {
       <footer className="edu-footer">
         <div className="edu-brand"><span className="edu-brand-mark"><Sparkles size={17}/></span><span>EduAI</span></div>
         <p>Learning technology that grows with every student.</p>
-        <div><a href="#pathways">Learning paths</a><Link to="/pricing">Pricing</Link><Link to="/login">Portals</Link></div>
+        <div><a href="#pathways" onClick={scrollToSection('pathways')}>Learning paths</a><Link to="/pricing">Pricing</Link><Link to="/login">Portals</Link></div>
         <span>© {new Date().getFullYear()} EduAI Learning Pvt. Ltd.</span>
       </footer>
     </div>

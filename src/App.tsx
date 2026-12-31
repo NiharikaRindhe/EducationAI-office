@@ -4,6 +4,7 @@ import { AppProvider } from './context/AppContext';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/shared/ProtectedRoute';
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
+import { ScrollToTop } from './components/shared/ScrollToTop';
 import { EnvironmentBanner } from './components/shared/EnvironmentBanner';
 
 // Import Auth/Public Pages
@@ -135,6 +136,7 @@ function App() {
       <AuthProvider>
         <AppProvider>
           <Router>
+          <ScrollToTop />
           <Routes>
             {/* Public Marketing Routes */}
             <Route path="/" element={<Landing />} />
