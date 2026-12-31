@@ -146,6 +146,17 @@ const METRIC_BIG_QS = [
   { q: 'The space inside a shape is its\u2026', o: ['\u{25FC}\u{FE0F} area', '\u{1F4CF} perimeter', '\u{2696}\u{FE0F} weight'], a: 0 },
   { q: '1500 metres is the same as\u2026', o: ['1 km 500 m', '15 km 0 m', '150 km 0 m'], a: 0 },
 ];
+/** Class 1 "Time: Before & After". The right answer is written first. */
+const DAYTIME_QS = [
+  { e: '\u{1F31E}', q: 'When do we see the sun?', o: ['\u{1F31E} day', '\u{1F319} night'] },
+  { e: '\u{1F319}', q: 'When do we see the moon and stars?', o: ['\u{1F319} night', '\u{1F31E} day'] },
+  { e: '\u{1F634}', q: 'When do we go to sleep?', o: ['\u{1F319} night', '\u{1F31E} day'] },
+  { e: '\u{1F3EB}', q: 'When do we go to school?', o: ['\u{1F31E} day', '\u{1F319} night'] },
+  { e: '\u{1FAA5}', q: 'What do we do BEFORE school?', o: ['\u{1FAA5} brush teeth', '\u{1F634} sleep at night'] },
+  { e: '\u{1F331}', q: 'What comes AFTER the little plant?', o: ['\u{1F333} tree', '\u{1FAA8} stone'] },
+  { e: '\u{1F95A}', q: 'What comes AFTER the egg?', o: ['\u{1F425} chick', '\u{1F41F} fish'] },
+  { e: '\u{1F9FC}', q: 'What do we do BEFORE eating?', o: ['\u{1F9FC} wash hands', '\u{1F634} sleep'] },
+];
 const LENGTH_PAIRS = [
   { long: '\u{1F68C} bus', short: '\u{270F}\u{FE0F} pencil' }, { long: '\u{1F682} train', short: '\u{1F6B2} cycle' },
   { long: '\u{1F40D} snake', short: '\u{1F41B} caterpillar' }, { long: '\u{1F309} bridge', short: '\u{1FA9C} ladder' },
@@ -277,6 +288,10 @@ function makeRound(gen: string, params: QuestParams, numChoices: number): Round 
       while (wrongSet.size < Math.min(numChoices, 4)) wrongSet.add(DAYS[ri(7)]);
       const { options, answer } = shuffleWithAnswer(Array.from(wrongSet), next);
       return { visual: { kind: 'big', e: '📅' }, prompt: `Which day comes after ${DAYS[i]}?`, options, answer };
+    }
+    case 'daytime': {
+      const q = pick(DAYTIME_QS);
+      return { visual: { kind: 'big', e: q.e }, prompt: q.q, ...shuffleWithAnswer(q.o, q.o[0]) };
     }
     case 'money': {
       const maxAmount = params.maxAmount ?? 10;

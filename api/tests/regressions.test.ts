@@ -267,3 +267,24 @@ describe('classroom sign-in list', () => {
     expect((await fetch(`${API}/auth/pin-sections?schoolCode=NOPE&classNum=2`)).status).toBeGreaterThanOrEqual(400);
   });
 });
+
+describe('games one class up', () => {
+  it('can be saved by a child they are offered to, and by nobody else', async () => {
+    const { data: child } = await sb.from('student_profiles').select('user_id').eq('user_id', f.studentA2.id).single();
+    await sb.from('student_profiles').update({ class_num: 1 }).eq('user_id', child!.user_id);
+    const kid = await login(f.studentA2.email, f.studentA2.password);
+    const { data: own } = await sb.from('games_catalog').select('game_id, skill_tag').eq('class_num', 1).eq('is_active', true);
+    const { data: up } = await sb.from('games_catalog').select('game_id, skill_tag').eq('class_num', 2).eq('is_active', true);
+    const mine = own!.find((g) => up!.some((u) => u.skill_tag === g.skill_tag))!;
+    const harder = up!.find((u) => u.skill_tag === mine.skill_tag)!;
+    const play = (id: string) => api(kid, `/student/games/${id}/attempts`, { method: 'POST', body: JSON.stringify({ stars: 3, score: 5 }) });
+
+    expect((await play(harder.game_id)).status).toBe(403);
+    expect((await play(mine.game_id)).ok).toBe(true);
+    const offered = (await (await api(kid, '/student/games')).json()) as { challengeGames: { gameId: string }[] };
+    expect(offered.challengeGames.map((g) => g.gameId)).toContain(harder.game_id);
+    expect((await play(harder.game_id)).ok).toBe(true);
+    const after = (await (await api(kid, '/student/games')).json()) as { challengeGames: { gameId: string; stars: number }[] };
+    expect(after.challengeGames.find((g) => g.gameId === harder.game_id)!.stars).toBe(3);
+  });
+});

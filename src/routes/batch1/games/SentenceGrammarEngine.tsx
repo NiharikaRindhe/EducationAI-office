@@ -40,7 +40,7 @@ const POS_STYLE: Record<Pos, { bg: string; text: string; light: string; label: s
 const FALLBACK_SENTENCES: GrammarSentence[] = [
   {
     slots: [{ id: 'subject', accepts: ['noun', 'pronoun'], label: 'SUBJECT' }, { id: 'verb', accepts: ['verb'], label: 'VERB' }],
-    wordBank: [{ word: 'Dogs', pos: 'noun' }, { word: 'She', pos: 'pronoun' }, { word: 'bark', pos: 'verb' }, { word: 'sing', pos: 'verb' }],
+    wordBank: [{ word: 'Dogs', pos: 'noun' }, { word: 'They', pos: 'pronoun' }, { word: 'bark', pos: 'verb' }, { word: 'sing', pos: 'verb' }],
     example: 'Dogs bark.',
   },
 ];

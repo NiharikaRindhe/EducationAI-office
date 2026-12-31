@@ -91,7 +91,8 @@ export const LetterTracingEngine: React.FC<Props> = ({ game, isPreReader, onFini
   React.useEffect(() => {
     if (svgRef.current) init(svgRef.current);
     loadLetter(currentLetter);
-  }, [currentLetter]);
+    // `done` too: the canvas is a new element after "Play Again".
+  }, [currentLetter, done]);
 
   const snapshot = getState() as EngineSnapshot;
   const strokes: StrokeRenderProps[] = (getAllStrokeRenderProps() ?? []) as StrokeRenderProps[];
@@ -136,6 +137,14 @@ export const LetterTracingEngine: React.FC<Props> = ({ game, isPreReader, onFini
     onFinish(game.gameId, stars, Math.round(mean));
   };
 
+  const playAgain = () => {
+    setScores([]);
+    setIndex(0);
+    setDone(false);
+    // Same first letter as last time when there is only one: load it by hand.
+    loadLetter(letters[0]);
+  };
+
   if (done) {
     const mean = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
     const stars = mean >= 85 ? 3 : mean >= 65 ? 2 : 1;
@@ -149,6 +158,7 @@ export const LetterTracingEngine: React.FC<Props> = ({ game, isPreReader, onFini
         <p className="text-sm font-medium" style={{ color: T.ink.muted }}>
           {letters.length} letter{letters.length === 1 ? '' : 's'} traced
         </p>
+        <Button tone="primary" onClick={playAgain}>🔄 Play Again</Button>
       </div>
     );
   }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
@@ -26,6 +26,10 @@ import { CrosswordEngine } from './games/CrosswordEngine';
 
 /* ───────────────────────── Types ───────────────────────── */
 
+type ContextPuzzle = { passage: string; emoji: string; options: string[]; correct: string; wrong?: Record<string, string> };
+type CrosswordClue = { id: string; answer: string; clue: string; emoji: string };
+type CrosswordPuzzle = { words: [CrosswordClue, CrosswordClue] };
+
 interface GameParams {
   max?: number;
   ops?: string[];
@@ -52,8 +56,8 @@ interface GameParams {
   quotientMax?: number;
   hasRemainder?: boolean;
   problems?: { a: { num: number; den: number }; b: { num: number; den: number } }[];
-  contextPuzzles?: { passage: string; emoji: string; options: string[]; correct: string; wrong?: Record<string, string> }[];
-  crosswordPuzzles?: { words: [{ id: string; answer: string; clue: string; emoji: string }, { id: string; answer: string; clue: string; emoji: string }] }[];
+  /** Shared by context-fill and crossword; each engine reads its own shape. */
+  puzzles?: unknown[];
   sentences?: {
     slots: { id: string; accepts: ('noun' | 'pronoun' | 'verb' | 'adjective' | 'adverb')[]; label: string }[];
     wordBank: { word: string; pos: 'noun' | 'pronoun' | 'verb' | 'adjective' | 'adverb' }[];
@@ -153,10 +157,15 @@ export const Batch1Games: React.FC = () => {
   const isPreReader = currentClass <= 2;
   const numChoices = isPreReader ? 3 : 4;
 
-  /* ── Auto-open game from chapter param ── */
+  /* ── Auto-open game from chapter param ──
+     Once per visit. `games` changes every time a result is saved, and
+     re-running this then pulled the child out of whatever they had moved on
+     to and back into the chapter they arrived from. */
+  const openedChapter = useRef<string | null>(null);
   useEffect(() => {
     const chapterRef = searchParams.get('chapter');
-    if (chapterRef && games.length > 0) {
+    if (chapterRef && games.length > 0 && openedChapter.current !== chapterRef) {
+      openedChapter.current = chapterRef;
       const gameForChapter = games.find((g) => g.chapterRef === chapterRef);
       if (gameForChapter) {
         setActiveGame(gameForChapter);
@@ -220,11 +229,23 @@ export const Batch1Games: React.FC = () => {
         }
 
         /* Update local star count */
-        setGames((prev) =>
-          prev.map((g) =>
+        const withResult = (list: GameItem[]) =>
+          list.map((g) =>
             g.gameId === gameId ? { ...g, stars: Math.max(g.stars, stars), bestScore: res.attempt.best_score } : g,
-          ),
-        );
+          );
+        setGames(withResult);
+        setChallengeGames(withResult);
+
+        /* Winning stars can unlock the next game. The server decides that, so
+           ask it — the padlock used to stay until the page was reopened. */
+        if (res.xpGained > 0) {
+          api.get<{ games: GameItem[]; challengeGames: GameItem[] }>('/student/games')
+            .then((fresh) => {
+              setGames(fresh.games);
+              setChallengeGames(fresh.challengeGames ?? []);
+            })
+            .catch(() => { /* the stars are saved; the list refreshes next visit */ });
+        }
       } catch (err) {
         /* The attempt never reached the server — no stars, no XP, no
            badges. Fabricating a local "success" here would tell the child
@@ -604,7 +625,7 @@ export const Batch1Games: React.FC = () => {
       case 'context-fill':
         return (
           <ContextFillEngine
-            game={{ gameId: activeGame.gameId, name: activeGame.name, icon: activeGame.icon, params: { puzzles: activeGame.params.contextPuzzles } }}
+            game={{ gameId: activeGame.gameId, name: activeGame.name, icon: activeGame.icon, params: { puzzles: activeGame.params.puzzles as ContextPuzzle[] | undefined } }}
             isPreReader={isPreReader}
             onFinish={submitAttempt}
           />
@@ -636,7 +657,7 @@ export const Batch1Games: React.FC = () => {
       case 'crossword':
         return (
           <CrosswordEngine
-            game={{ gameId: activeGame.gameId, name: activeGame.name, icon: activeGame.icon, params: { puzzles: activeGame.params.crosswordPuzzles } }}
+            game={{ gameId: activeGame.gameId, name: activeGame.name, icon: activeGame.icon, params: { puzzles: activeGame.params.puzzles as CrosswordPuzzle[] | undefined } }}
             isPreReader={isPreReader}
             onFinish={submitAttempt}
           />
@@ -977,6 +998,15 @@ const PhonicsPopEngine: React.FC<EngineProps> = ({ game, numChoices, isPreReader
       const target = pairs[pairIdx];
       setPromptPair(target);
 
+      /* Each balloon floats in its own column. Placed anywhere at random, one
+         could cover the right answer completely. */
+      const columns = Array.from({ length: numChoices }, (_, i) => i).sort(() => Math.random() - 0.5);
+      const slot = 84 / numChoices;
+      const place = (i: number) => ({
+        x: 3 + columns[i] * slot + Math.random() * Math.max(0, slot - 14),
+        y: 10 + Math.random() * 55,
+      });
+
       const allLetters = pairs.map((p) => p.letter);
       const pool = allLetters.filter((l) => l !== target.letter);
 
@@ -986,8 +1016,7 @@ const PhonicsPopEngine: React.FC<EngineProps> = ({ game, numChoices, isPreReader
       items.push({
         id: Date.now(),
         letter: target.letter,
-        x: 10 + Math.random() * 70,
-        y: 10 + Math.random() * 65,
+        ...place(0),
         color: BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)],
         popped: false,
         shake: false,
@@ -1000,8 +1029,7 @@ const PhonicsPopEngine: React.FC<EngineProps> = ({ game, numChoices, isPreReader
         items.push({
           id: Date.now() + i + 1,
           letter,
-          x: 10 + Math.random() * 70,
-          y: 10 + Math.random() * 65,
+          ...place(i + 1),
           color: BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)],
           popped: false,
           shake: false,

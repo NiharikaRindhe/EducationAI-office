@@ -104,6 +104,12 @@ export async function listGamesForStudent(studentId: string, filters: { subject?
       .eq('class_num', classNum + 1)
       .eq('is_active', true)
       .in('skill_tag', masteredSkillTags);
+    const { data: harderAttempts } = await supabaseAdmin
+      .from('game_attempts')
+      .select('game_id, stars, best_score')
+      .eq('student_id', studentId)
+      .in('game_id', [...(nextClassGames ?? []).map((g) => g.game_id as string), '__none__']);
+    const harder = new Map((harderAttempts ?? []).map((a) => [a.game_id, a]));
     challengeGames = (nextClassGames ?? []).map((g) => ({
       gameId: g.game_id,
       engine: g.engine,
@@ -115,8 +121,8 @@ export async function listGamesForStudent(studentId: string, filters: { subject?
       name: g.name,
       icon: g.icon,
       params: g.params,
-      stars: 0,
-      bestScore: null,
+      stars: harder.get(g.game_id)?.stars ?? 0,
+      bestScore: harder.get(g.game_id)?.best_score ?? null,
       locked: false,
     }));
   }
@@ -178,6 +184,18 @@ async function recomputeSubjectProgress(studentId: string, subject: string, clas
   );
 }
 
+async function hasMasteredSkill(studentId: string, classNum: number, skillTag: string): Promise<boolean> {
+  const { data } = await supabaseAdmin
+    .from('game_attempts')
+    .select('game_id, games_catalog!inner(skill_tag, class_num)')
+    .eq('student_id', studentId)
+    .gte('stars', 3)
+    .eq('games_catalog.skill_tag', skillTag)
+    .eq('games_catalog.class_num', classNum)
+    .limit(1);
+  return (data ?? []).length > 0;
+}
+
 export async function submitGameAttempt(studentId: string, gameId: string, input: SubmitGameAttemptInput) {
   const classNum = await getStudentClass(studentId);
 
@@ -188,8 +206,15 @@ export async function submitGameAttempt(studentId: string, gameId: string, input
     .single();
   if (gameError || !game) throw new ApiError('NOT_FOUND', 'Game not found');
   if (!game.is_active) throw new ApiError('NOT_FOUND', 'Game not found');
-  // Never trust the client to only ask for its own class's games.
-  if (game.class_num !== classNum) throw new ApiError('FORBIDDEN', 'This game is not available for your class');
+  // Never trust the client to only ask for its own class's games. The one
+  // exception is the game one class up that listGamesForStudent() offers as
+  // "Try something harder": it must be saveable by exactly the children it is
+  // offered to — those with 3 stars in that skill in their own class.
+  if (game.class_num !== classNum) {
+    const offered =
+      game.class_num === classNum + 1 && (await hasMasteredSkill(studentId, classNum, game.skill_tag as string));
+    if (!offered) throw new ApiError('FORBIDDEN', 'This game is not available for your class');
+  }
 
   const { data: existing } = await supabaseAdmin
     .from('game_attempts')
@@ -231,7 +256,7 @@ export async function submitGameAttempt(studentId: string, gameId: string, input
     await logStreakActivity(studentId, xpGained);
   }
 
-  if (newStars >= 1 && game.chapter_ref) {
+  if (newStars >= 1 && game.chapter_ref && game.class_num === classNum) {
     await recomputeSubjectProgress(studentId, game.subject, game.class_num);
   }
 

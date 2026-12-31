@@ -99,6 +99,8 @@ export const CrosswordEngine: React.FC<CrosswordEngineProps> = ({ game, isPreRea
   const [filled, setFilled] = useState<Record<string, string>>({});
   const [wrong, setWrong] = useState<Record<string, boolean>>({});
   const [used, setUsed] = useState<number[]>([]);
+  // Which tile sits in which square, so a wrong one can go back.
+  const [tileAt, setTileAt] = useState<Record<string, number>>({});
   const [pool, setPool] = useState<string[]>(() => buildPool(cells));
   const [activeId, setActiveId] = useState<string>(words[0].id);
   const [won, setWon] = useState(false);
@@ -116,6 +118,7 @@ export const CrosswordEngine: React.FC<CrosswordEngineProps> = ({ game, isPreRea
     setFilled({});
     setWrong({});
     setUsed([]);
+    setTileAt({});
     setPool(buildPool(nextCells));
     setActiveId(nextWords[0].id);
     setWon(false);
@@ -134,11 +137,26 @@ export const CrosswordEngine: React.FC<CrosswordEngineProps> = ({ game, isPreRea
     const newFilled = { ...filled, [k]: letter };
     setFilled(newFilled);
     setUsed([...used, poolIdx]);
+    setTileAt({ ...tileAt, [k]: poolIdx });
     setWrong({ ...wrong, [k]: !isCorrect });
     if (cells.every((c) => newFilled[cellKey(c.row, c.col)] === c.answer)) {
       setWon(true);
       confetti({ particleCount: 60, spread: 50, colors: ['#f59e0b', '#22c55e', '#6366f1'] });
     }
+  }
+
+  /** Tap a red letter to take it back. There was no way to undo a wrong
+   *  letter at all, so one slip left the puzzle impossible to finish. */
+  function tapCell(cell: Cell) {
+    const k = cellKey(cell.row, cell.col);
+    if (!wrong[k]) {
+      setActiveId(cell.wordIds[0]);
+      return;
+    }
+    setFilled((prev) => Object.fromEntries(Object.entries(prev).filter(([key]) => key !== k)));
+    setWrong((prev) => ({ ...prev, [k]: false }));
+    setUsed((prev) => prev.filter((i) => i !== tileAt[k]));
+    if (!cell.wordIds.includes(activeId)) setActiveId(cell.wordIds[0]);
   }
 
   function giveHint() {
@@ -225,7 +243,7 @@ export const CrosswordEngine: React.FC<CrosswordEngineProps> = ({ game, isPreRea
               <button
                 key={k}
                 type="button"
-                onClick={() => setActiveId(cell.wordIds[0])}
+                onClick={() => tapCell(cell)}
                 style={{ width: SIZE, height: SIZE, borderRadius: 12, border: `2px solid ${border}`, background: bg, color }}
                 className="relative flex items-center justify-center transition-all"
               >

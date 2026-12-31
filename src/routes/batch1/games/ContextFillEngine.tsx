@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { GameFinishScreen, GameOption, GameProgressDots, Pic, T } from '../ui';
 
@@ -46,6 +46,10 @@ const FALLBACK_PUZZLES: ContextFillPuzzle[] = [
   },
 ];
 
+function shuffled<T>(items: T[]): T[] {
+  return [...items].sort(() => Math.random() - 0.5);
+}
+
 function starsForContextFill(correct: number, total: number): number {
   if (correct >= total) return 3;
   if (correct >= total - 1) return 2;
@@ -63,6 +67,8 @@ export const ContextFillEngine: React.FC<ContextFillEngineProps> = ({ game, isPr
   const [finished, setFinished] = useState(false);
 
   const puzzle = puzzles[idx];
+  // The answer is written first in every question, so the choices are mixed.
+  const options = useMemo(() => shuffled(puzzle.options), [puzzle]);
   const parts = puzzle.passage.split('______');
   const before = parts[0];
   const after = parts[1] ?? '';
@@ -135,7 +141,7 @@ export const ContextFillEngine: React.FC<ContextFillEngineProps> = ({ game, isPr
       </div>
 
       <div className="w-full grid grid-cols-2 gap-3 sm:gap-4">
-        {puzzle.options.map((opt) => {
+        {options.map((opt) => {
           const isCorrect = opt === puzzle.correct;
           const isSelected = opt === selected;
           const state = result === null ? 'idle' : isCorrect ? 'correct' : isSelected ? 'wrong' : 'dimmed';

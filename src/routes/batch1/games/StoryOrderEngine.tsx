@@ -72,7 +72,10 @@ export const StoryOrderEngine: React.FC<StoryOrderEngineProps> = ({ game, isPreR
     if (result !== null) return;
     if (picked) {
       setSlots((prev) => prev.map((s, i) => (i === slotIdx ? picked : s)));
-      setPool((prev) => prev.filter((id) => id !== picked));
+      // Whatever was already there goes back to the pool. It used to vanish,
+      // leaving a story that could never be completed.
+      const replaced = slots[slotIdx];
+      setPool((prev) => [...prev.filter((id) => id !== picked), ...(replaced ? [replaced] : [])]);
       setPicked(null);
     } else if (slots[slotIdx]) {
       const id = slots[slotIdx]!;

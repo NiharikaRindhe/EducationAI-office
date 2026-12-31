@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Volume2, ChevronLeft, ChevronRight, Check, ArrowLeft, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -187,13 +187,32 @@ export const Batch1Stories: React.FC = () => {
     setCurrentQuizQuestion(0);
   };
 
-  const handleAudioSimulate = () => {
+  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
+
+  /** Reads the page with the computer's own voice. This button used to say
+   *  "Playing…" for four seconds without making a sound. */
+  const readAloud = () => {
+    if (!selectedStory || !canSpeak) return;
+    window.speechSynthesis.cancel();
+    const speech = new SpeechSynthesisUtterance(selectedStory.pages[currentPage]);
+    speech.lang = 'en-IN';
+    speech.rate = 0.85;
+    speech.onend = () => setIsPlayingAudio(false);
+    speech.onerror = () => setIsPlayingAudio(false);
     setIsPlayingAudio(true);
-    // Simulate audio narration playing
-    setTimeout(() => {
-      setIsPlayingAudio(false);
-    }, 4000);
+    window.speechSynthesis.speak(speech);
   };
+
+  // Turning the page, starting the quiz or leaving stops the voice.
+  useEffect(() => {
+    if (!canSpeak) return;
+    return () => {
+      window.speechSynthesis.cancel();
+      setIsPlayingAudio(false);
+    };
+  }, [canSpeak, selectedStory, currentPage, isQuizMode]);
+
+  const starReward = selectedStory ? Math.round(50 * (quizScore / selectedStory.quiz.length)) : 0;
 
   const handleNextPage = () => {
     if (!selectedStory) return;
@@ -228,7 +247,7 @@ export const Batch1Stories: React.FC = () => {
       // Stars scale with how many quiz questions were actually answered
       // correctly — this used to award the full 50 unconditionally, even on
       // a 0-correct attempt, which didn't reflect the child's performance.
-      incrementXP(Math.round(50 * (quizScore / selectedStory.quiz.length)));
+      incrementXP(starReward);
       // Mark story as completed
       if (selectedStory && !completedStories.includes(selectedStory.id)) {
         setCompletedStories(prev => [...prev, selectedStory.id]);
@@ -301,8 +320,8 @@ export const Batch1Stories: React.FC = () => {
                 >
                   <button
                     type="button"
-                    onClick={handleAudioSimulate}
-                    disabled={isPlayingAudio}
+                    onClick={readAloud}
+                    disabled={isPlayingAudio || !canSpeak}
                     className={`inline-flex items-center gap-2 px-4 font-display font-black text-xs ${isPlayingAudio ? 'animate-pulse' : PRESS}`}
                     style={{
                       height: 48, borderRadius: T.radius.sm,
@@ -413,7 +432,7 @@ export const Batch1Stories: React.FC = () => {
                       style={{ borderRadius: T.radius.sm, background: '#FFF3D6' }}
                     >
                       <span className="font-display font-black text-xs" style={{ color: '#96690A' }}>STAR REWARD</span>
-                      <span className="font-display font-black text-xs" style={{ color: '#96690A' }}>+50 ⭐</span>
+                      <span className="font-display font-black text-xs" style={{ color: '#96690A' }}>+{starReward} ⭐</span>
                     </div>
 
                     <Button tone="secondary" block onClick={() => setSelectedStory(null)}>
