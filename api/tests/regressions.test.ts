@@ -207,3 +207,42 @@ describe('exams', () => {
     expect((await mine()).result).not.toBeNull();
   });
 });
+
+describe('tasks and timetable', () => {
+  it('pays XP for a task once, however often it is re-ticked', async () => {
+    await api(teacher, '/teacher/tasks', {
+      method: 'POST',
+      body: JSON.stringify({ title: 'ZZ-ISO task', subject: 'English', xpReward: 20, assignTo: { mode: 'students', studentIds: [f.studentA1.id] } }),
+    });
+    const { data: row } = await sb.from('task_assignments').select('id').eq('student_id', f.studentA1.id).single();
+    const xp = async () => (await sb.from('student_profiles').select('xp').eq('user_id', f.studentA1.id).single()).data!.xp as number;
+    const before = await xp();
+    for (const status of ['completed', 'in_progress', 'completed']) {
+      await api(a1, `/student/tasks/${row!.id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+    }
+    expect((await xp()) - before).toBe(20);
+  });
+
+  it('refuses impossible times, and lists a slot back when the school year does not start in April', async () => {
+    const month = new Date().getMonth() + 1; // a school year that starts this month
+    await sb.from('schools').update({ academic_year_start_month: month }).eq('id', f.schoolAId);
+    const section = (await (await api(schoolAdmin, '/school-admin/class-sections', {
+      method: 'POST', body: JSON.stringify({ classNum: 8, section: 'A', sectionLabel: 'A' }),
+    })).json()) as { id: string };
+    const add = (startsAt: string, endsAt: string) => api(schoolAdmin, '/school-admin/timetable', {
+      method: 'POST',
+      body: JSON.stringify({ classSectionId: section.id, dayOfWeek: 1, periodNo: 1, startsAt, endsAt, subject: 'English' }),
+    });
+    expect((await add('25:99', '26:00')).status).toBe(422);
+    expect((await add('11:00', '10:00')).status).toBe(422);
+    expect((await add('09:00', '09:40')).status).toBe(201);
+    const listed = await (await api(schoolAdmin, `/school-admin/timetable?classSectionId=${section.id}`)).json();
+    expect(JSON.stringify(listed)).toContain('09:00');
+  });
+
+  it('treats a malformed id as not found, without database wording', async () => {
+    const res = await api(a1, '/student/notes/not-a-uuid', { method: 'DELETE' });
+    expect(res.status).toBe(404);
+    expect(await res.text()).not.toMatch(/uuid|syntax/);
+  });
+});

@@ -166,20 +166,28 @@ export async function cycleTaskStatus(studentId: string, taskAssignmentId: strin
 
   const becomingComplete = nextStatus === 'completed' && assignment.status !== 'completed';
   const task = Array.isArray(assignment.tasks) ? assignment.tasks[0] : assignment.tasks;
-  const xpReward = becomingComplete ? (task?.xp_reward ?? 0) : 0;
+  // Once per task. Un-ticking and re-ticking a finished task used to pay out
+  // again every time; xp_awarded stays on the row as the record that it did.
+  const xpReward = becomingComplete && assignment.xp_awarded === 0 ? (task?.xp_reward ?? 0) : 0;
 
   const { data: updated, error: updateError } = await supabaseAdmin
     .from('task_assignments')
     .update({
       status: nextStatus,
-      xp_awarded: becomingComplete ? xpReward : assignment.xp_awarded,
+      xp_awarded: assignment.xp_awarded + xpReward,
       completed_at: nextStatus === 'completed' ? new Date().toISOString() : null,
     })
     .eq('id', taskAssignmentId)
+    // Only from the state read above, so a double click cannot be paid twice.
+    .eq('status', assignment.status)
     .select()
-    .single();
+    .maybeSingle();
 
   if (updateError) throw new ApiError('INTERNAL_ERROR', 'Failed to update task status', updateError.message);
+  if (!updated) {
+    const { data: latest } = await supabaseAdmin.from('task_assignments').select().eq('id', taskAssignmentId).single();
+    return { assignment: latest, newBadges: [] };
+  }
 
   let newBadges: { id: string; name: string; icon: string | null }[] = [];
   if (becomingComplete && xpReward > 0) {

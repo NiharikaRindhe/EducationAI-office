@@ -12,6 +12,17 @@ const MULTER_ERROR_MESSAGES: Record<string, string> = {
 
 export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction) {
   if (err instanceof ApiError) {
+    if (err.status >= 500) {
+      // An id that is not even shaped like one matches nothing: not found, not
+      // a server fault.
+      if (/invalid input syntax for type uuid/.test(String(err.details))) {
+        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found', status: 404 } });
+      }
+      // `details` holds the database's own wording. It belongs in our log, not
+      // in the visitor's browser.
+      logger.error({ err, details: err.details, path: req.path, method: req.method }, err.message);
+      return res.status(err.status).json({ error: { code: err.code, message: err.message, status: err.status } });
+    }
     return res.status(err.status).json({
       error: { code: err.code, message: err.message, status: err.status, details: err.details },
     });

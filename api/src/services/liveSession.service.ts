@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
+import { currentAcademicYearForSchool } from '../lib/schoolAcademicYear.js';
 import { logStreakActivity } from './gamification.service.js';
 import type { StartSessionInput } from '../schemas/liveSession.schema.js';
 
@@ -121,6 +122,7 @@ async function scheduledEndForNow(
     .from('class_sections')
     .select('id')
     .eq('school_id', schoolId)
+    .eq('academic_year', await currentAcademicYearForSchool(schoolId))
     .eq('class_num', classNum)
     .ilike('section_label', section)
     .maybeSingle();

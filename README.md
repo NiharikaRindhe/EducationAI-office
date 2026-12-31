@@ -104,14 +104,15 @@ Chat/grading/vision can run against this same local daemon (`OLLAMA_CHAT_MODEL` 
 
 > ⚠️ **Local development only.** These accounts live in your local Supabase database and must never be reused in production. Change the super admin password after first login on any real deployment.
 
-| Role | Email | Password | Lands on |
+| Role | Sign in with | Password / PIN | Created by |
 |---|---|---|---|
-| Super Admin | `admin@eduai.local` | `ChangeMe-Now-1` | `/super-admin/schools` |
-| School Admin | `e2e-admin@eduai.local` | `Admin-Demo-2026` | `/school-admin/dashboard` |
-| Teacher (Mr. Rao) | `mr.rao.5d2a15@sps.delhi.01.eduai.local` | `Teacher-Demo-2026` | `/teacher/dashboard` |
-| Student (Dev Kumar) | `dev.kumar.c43f1a@sps.delhi.01.eduai.local` | `2uBUAVW3` | student batch home |
+| Super Admin | `admin@eduai.local` | `ChangeMe-Now-1` | `npm run seed:super-admin` |
+| School Admin | `schooladmin@eduai.local` | `ChangeMe-Now-1` | `npm run seed:school-admin -- --school-code DEMO-2024` |
+| Teacher | `teacher@demo.eduai.local` | `Teacher-Test-1` | `npm run seed:test-roster` |
+| Students, Class 1–4 | pick the name, then PIN | `1111`, `2222`, `3333`, `4444` | `npm run seed:test-roster` |
+| Students, Class 5–10 | `student5@demo.eduai.local` … `student10@…` | `Student5-Test-1` … `Student10-Test-1` | `npm run seed:test-roster` |
 
-The demo school code is **`SPS-DELHI-01`**. These are the values `seed:super-admin` / `seed:school-admin` set on a **fresh** database; schools, admins, teachers, and students beyond that are created through the app itself (Super Admin creates schools; School Admin imports teachers/students).
+Run those from `api/`, in that order. The demo school code is **`DEMO-2024`**; the school itself comes from `supabase/seed_demo.sql` on a fresh database. Everything else is created through the app (Super Admin creates schools; School Admin imports teachers and students).
 
 > **Passwords above not working?** `seed:super-admin` refuses to touch an account that already exists, so if you're running against a local database that's been used before, someone may have changed the password since (there's a self-service "change password" page). Either use whatever password was last set, or run `npx supabase db reset` for a genuinely clean slate that restores these exact values.
 
@@ -150,8 +151,8 @@ npm run start:worker # run the compiled worker (node dist/worker.js)
 npm run typecheck   # tsc --noEmit
 npm run lint        # eslint
 npm run seed:super-admin   # seed a Super Admin account (no-op if one already exists)
-npm run seed:school-admin  # seed a School Admin + demo school
-npm run seed:test-roster   # seed the demo teacher/student roster (Mr. Rao, Dev Kumar, etc.)
+npm run seed:school-admin -- --school-code DEMO-2024  # seed a School Admin for the demo school
+npm run seed:test-roster   # seed the demo teacher/student roster (one teacher, one student per class)
 npm run test         # vitest run — full suite (no DB needed for most files)
 npm run test:security # vitest run tests/security.test.ts — needs the local Supabase stack up
 npm run test:watch   # vitest, watch mode
@@ -174,6 +175,24 @@ npx tsx scripts/testPdfExtract.ts <path>  # sanity-check MuPDF text extraction o
 
 ## Production deployment
 
-A separate, fully containerized stack (Supabase + API + Ollama + Nginx) is defined in `docker-compose.yml` for deploying to a real school server — copy `.env.example` to `.env` at the repo root, fill in every value, then `docker compose up -d`. This is a different path from the local dev workflow above (which uses the Supabase CLI directly, not the bundled Supabase containers in `docker-compose.yml`).
+`docker-compose.yml` runs everything on one server: Supabase, the API, the worker, Redis, Ollama and Nginx. This is separate from the local workflow above.
 
-The frontend static build (`./dist`, mounted into Nginx) is produced separately with `npm run build` — before building for a real deployment, set a root `.env` with `VITE_API_URL=https://yourschool.example/api` and `VITE_SUPABASE_PUBLIC_URL=https://yourschool.example/supabase` (Nginx's `/supabase/` location proxies this straight to Kong) so the Class 9-10 lab diagrams and other Supabase Storage assets resolve correctly.
+1. **Settings.** Copy `.env.example` to `.env` at the repo root and fill it in. `SITE_URL` must be the exact address people will open, for example `https://eduai.yourschool.in`.
+2. **Build the website.** The two `VITE_` addresses are baked in at this step, so rebuild if the address changes:
+   ```bash
+   npm ci
+   VITE_API_URL=https://eduai.yourschool.in/api VITE_SUPABASE_PUBLIC_URL=https://eduai.yourschool.in/supabase npm run build
+   ```
+3. **Certificate.** Put `fullchain.pem` and `privkey.pem` in `nginx/certs/`. Without them the server starts with a temporary self-signed one, and browsers show a warning.
+4. **Start.** The first start downloads several GB of images and AI models:
+   ```bash
+   docker compose up -d --build
+   ```
+   The `migrate` service sets up the database, and applies new migrations on every later `up`.
+5. **Create the first Super Admin:**
+   ```bash
+   docker compose exec api node scripts/seedSuperAdmin.ts --email you@yourschool.in --password "a-strong-password"
+   ```
+6. **Lab diagrams.** The biology labs need the image files from `Virtual-LAB-master/public`, which are not in this repo. Upload them once with `npm run assets:upload-lab` (see the top of `api/scripts/uploadLabAssets.ts`).
+
+To check it: `docker compose ps -a` should show every service up, with `migrate`, `certs` and `ollama-pull` exited with code 0.

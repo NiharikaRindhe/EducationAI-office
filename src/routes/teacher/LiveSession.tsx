@@ -138,7 +138,9 @@ export const TeacherLiveSession: React.FC = () => {
       setMySections(sections);
       setSession(active);
       setLabs(labList.filter((l) => l.is_active));
-      if (sections.sections.length > 0 && !active) {
+      // Even when a class is already live: the form comes back when it ends, and
+      // with nothing chosen its Start button stayed disabled until a refresh.
+      if (sections.sections.length > 0) {
         setSelectedSectionId(sections.sections[0].classSectionId);
       }
     } catch (err) {

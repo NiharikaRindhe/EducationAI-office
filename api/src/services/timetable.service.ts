@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
-import { currentAcademicYear } from '../lib/academicYear.js';
+import { currentAcademicYearForSchool } from '../lib/schoolAcademicYear.js';
 import type { CreateSlotInput, UpdateSlotInput, CreateExceptionInput } from '../schemas/timetable.schema.js';
 
 const SLOT_SELECT =
@@ -113,7 +113,7 @@ async function assertTeacherFree(
     .select('id, class_sections(class_num, section_label)')
     .eq('school_id', schoolId)
     .eq('teacher_id', teacherId)
-    .eq('academic_year', currentAcademicYear())
+    .eq('academic_year', await currentAcademicYearForSchool(schoolId))
     .eq('day_of_week', dayOfWeek)
     .eq('period_no', periodNo)
     .limit(1);
@@ -174,7 +174,7 @@ export async function listTimetable(schoolId: string, classSectionId?: string) {
     .from('timetable_slots')
     .select(SLOT_SELECT)
     .eq('school_id', schoolId)
-    .eq('academic_year', currentAcademicYear())
+    .eq('academic_year', await currentAcademicYearForSchool(schoolId))
     .order('day_of_week')
     .order('period_no');
 
@@ -197,6 +197,8 @@ export async function createSlot(schoolId: string, input: CreateSlotInput) {
     .from('timetable_slots')
     .insert({
       school_id: schoolId,
+      // Not the column default, which assumes every school year starts in April.
+      academic_year: await currentAcademicYearForSchool(schoolId),
       class_section_id: input.classSectionId,
       day_of_week: input.dayOfWeek,
       period_no: input.periodNo,
@@ -211,6 +213,7 @@ export async function createSlot(schoolId: string, input: CreateSlotInput) {
 
   if (error) {
     if (error.code === '23505') throw friendlyConflictError(error.message);
+    if (error.code === '23514') throw new ApiError('VALIDATION_ERROR', 'End time must be after the start time');
     throw new ApiError('INTERNAL_ERROR', 'Failed to create timetable slot', error.message);
   }
   const warning = await capacityWarning(schoolId, input.classSectionId, input.labId);
@@ -257,6 +260,7 @@ export async function updateSlot(schoolId: string, slotId: string, patch: Update
 
   if (error) {
     if (error.code === '23505') throw friendlyConflictError(error.message);
+    if (error.code === '23514') throw new ApiError('VALIDATION_ERROR', 'End time must be after the start time');
     throw new ApiError('NOT_FOUND', 'Timetable slot not found');
   }
   const shaped = shapeSlot(data);
@@ -282,7 +286,7 @@ export async function listForTeacher(schoolId: string, teacherId: string) {
     .select(SLOT_SELECT)
     .eq('school_id', schoolId)
     .eq('teacher_id', teacherId)
-    .eq('academic_year', currentAcademicYear())
+    .eq('academic_year', await currentAcademicYearForSchool(schoolId))
     .order('day_of_week')
     .order('period_no');
 
@@ -302,7 +306,7 @@ async function getStudentSectionId(schoolId: string, studentId: string): Promise
     .from('class_sections')
     .select('id')
     .eq('school_id', schoolId)
-    .eq('academic_year', currentAcademicYear())
+    .eq('academic_year', await currentAcademicYearForSchool(schoolId))
     .eq('class_num', profile.class_num)
     .eq('section_label', profile.section)
     .maybeSingle();
@@ -415,7 +419,7 @@ export async function getOccurrences(
     .from('timetable_slots')
     .select(SLOT_SELECT)
     .eq('school_id', schoolId)
-    .eq('academic_year', currentAcademicYear());
+    .eq('academic_year', await currentAcademicYearForSchool(schoolId));
   if (filter.classSectionId) slotQuery = slotQuery.eq('class_section_id', filter.classSectionId);
   if (filter.teacherId) slotQuery = slotQuery.eq('teacher_id', filter.teacherId);
 
