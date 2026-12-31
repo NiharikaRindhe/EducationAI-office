@@ -51,6 +51,17 @@ function envModelForTier(tier: ModelTier): string {
   }
 }
 
+/**
+ * Which model to ask the local daemon for.
+ *
+ * When a cloud provider is configured, every tier's model name belongs to THAT
+ * provider. Reusing it for the local fallback asked Ollama for a model it has
+ * never heard of, so the fallback always failed with a 404.
+ */
+async function ollamaModelForTier(tier: ModelTier): Promise<string> {
+  return cloudConfigured() ? env.ollamaChatModel : modelForTier(tier);
+}
+
 async function modelForTier(tier: ModelTier): Promise<string> {
   const override = await getPlatformSetting<string>(modelSettingKey(tier));
   return override && override.trim() ? override : envModelForTier(tier);
@@ -190,7 +201,7 @@ async function ollamaChatCompletion(messages: ChatMessage[], opts: ChatOpts): Pr
   }
 
   const tier = opts.tier ?? 'chat';
-  const model = await modelForTier(tier);
+  const model = await ollamaModelForTier(tier);
 
   const response = await fetch(`${env.ollamaUrl}/api/chat`, {
     method: 'POST',
@@ -412,7 +423,7 @@ async function ollamaChatCompletionStream(messages: ChatMessage[], opts: ChatOpt
   }
 
   const tier = opts.tier ?? 'chat';
-  const model = await modelForTier(tier);
+  const model = await ollamaModelForTier(tier);
 
   const response = await fetch(`${env.ollamaUrl}/api/chat`, {
     method: 'POST',

@@ -63,12 +63,19 @@ export const TeacherExamReview: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [released, setReleased] = useState<boolean | null>(null);
+  const [isReleasing, setIsReleasing] = useState(false);
 
   const loadSubmissions = useCallback(async () => {
     if (!examId) return;
     setIsLoading(true);
     try {
-      setSubmissions(await api.get<SubmissionRow[]>(`/teacher/exams/${examId}/submissions`));
+      const [rows, exam] = await Promise.all([
+        api.get<SubmissionRow[]>(`/teacher/exams/${examId}/submissions`),
+        api.get<{ results_released_at: string | null }>(`/teacher/exams/${examId}`),
+      ]);
+      setSubmissions(rows);
+      setReleased(!!exam.results_released_at);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Failed to load submissions');
     } finally {
@@ -77,6 +84,21 @@ export const TeacherExamReview: React.FC = () => {
   }, [examId]);
 
   useEffect(() => { void loadSubmissions(); }, [loadSubmissions]);
+
+  const toggleReleased = async () => {
+    setError('');
+    setNotice('');
+    setIsReleasing(true);
+    try {
+      const res = await api.post<{ resultsReleased: boolean }>(`/teacher/exams/${examId}/results-released`, { released: !released });
+      setReleased(res.resultsReleased);
+      setNotice(res.resultsReleased ? 'Results released — students can now see their scores.' : 'Results hidden from students.');
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Failed to update results');
+    } finally {
+      setIsReleasing(false);
+    }
+  };
 
   const openDetail = async (submissionId: string) => {
     setError('');
@@ -128,6 +150,12 @@ export const TeacherExamReview: React.FC = () => {
             className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${tab === 'merit' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>
             <Trophy size={13} /> Merit List
           </button>
+          {released !== null && submissions.length > 0 && (
+            <button onClick={() => void toggleReleased()} disabled={isReleasing}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-slate-100 text-slate-500 hover:bg-slate-200 disabled:opacity-50">
+              <CheckCircle2 size={13} /> {released ? 'Hide Results' : 'Release Results'}
+            </button>
+          )}
         </div>
       </div>
 

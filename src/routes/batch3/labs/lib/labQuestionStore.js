@@ -14,6 +14,7 @@
  * TeacherQuestionBuilder.jsx call these exactly as they call Supabase there.
  */
 
+import { authorizedFetch } from "../../../../lib/api";
 import { TEACHER_LAB_CLASS_KEY } from "../../../../lib/labAccess";
 
 export const CUSTOM_QUESTIONS_KEY = "chem_lab_custom_questions";
@@ -34,15 +35,11 @@ const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:4000/api";
 const isTeacherPortal = () => window.location.hash.startsWith("#/teacher");
 
 const headers = () => {
-  const token = localStorage.getItem("eduai_access_token");
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
+  return { "Content-Type": "application/json" };
 };
 
 async function call(path, init = {}) {
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers: headers() });
+  const res = await authorizedFetch(`${API_BASE}${path}`, { ...init, headers: headers() });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     const message = body?.error?.message || `Server returned ${res.status}`;

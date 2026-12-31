@@ -13,7 +13,7 @@ import { GameFinishScreen, GameOption, GameOptionState, GameProgressDots, Pic, T
 
 type Visual =
   | { kind: 'emojis'; text: string }
-  | { kind: 'grid'; rows: number; cols: number; emoji: string }
+  | { kind: 'grid'; rows: number; cols: number; emoji: string; count?: number }
   | { kind: 'clock'; h: number; m: number }
   | { kind: 'coins'; values: number[] }
   | { kind: 'fraction'; num: number; den: number }
@@ -171,7 +171,7 @@ function makeRound(gen: string, params: QuestParams, numChoices: number): Round 
       const emoji = pick(FRUIT);
       const nums = numberDistractors(n, numChoices, 1);
       const { options, answer } = shuffleWithAnswer(nums, n);
-      return { visual: { kind: 'grid', rows: Math.ceil(n / 5), cols: Math.min(n, 5), emoji }, prompt: `How many ${emoji}?`, options, answer };
+      return { visual: { kind: 'grid', rows: Math.ceil(n / 5), cols: Math.min(n, 5), emoji, count: n }, prompt: `How many ${emoji}?`, options, answer };
     }
     case 'place-value': {
       const max = params.max ?? 99;
@@ -360,7 +360,7 @@ function makeRound(gen: string, params: QuestParams, numChoices: number): Round 
 function visualKey(v: Visual): string {
   switch (v.kind) {
     case 'emojis': return 'e:' + v.text;
-    case 'grid': return `g:${v.rows}x${v.cols}:${v.emoji}`;
+    case 'grid': return `g:${v.rows}x${v.cols}:${v.count ?? ''}:${v.emoji}`;
     case 'clock': return `c:${v.h}:${v.m}`;
     case 'coins': return 'o:' + v.values.join(',');
     // By value, not by label: 1/2 and 2/4 draw the same pie, so a deck that
@@ -451,7 +451,7 @@ const VisualView: React.FC<{ v: Visual }> = ({ v }) => {
     case 'grid':
       return (
         <div className="grid gap-1.5 justify-center" style={{ gridTemplateColumns: `repeat(${v.cols}, minmax(0,1fr))` }}>
-          {Array.from({ length: v.rows * v.cols }).map((_, i) => (
+          {Array.from({ length: v.count ?? v.rows * v.cols }).map((_, i) => (
             <Pic key={i} emoji={v.emoji} size={30} />
           ))}
         </div>

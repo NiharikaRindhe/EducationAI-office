@@ -18,6 +18,9 @@ export default defineConfig([
     // source. Excluded for the same reason, not because they are exempt.
     'src/routes/batch3/labs/**/*.jsx',
     'src/routes/batch3/labs/**/*.js',
+    // Same again: simulation templates ported unmodified from
+    // pdf-simulation-master. Their own tests run in the API suite.
+    'api/src/lib/simShared/templates/**/*.ts',
   ]),
   {
     files: ['**/*.{ts,tsx}'],

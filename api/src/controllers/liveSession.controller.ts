@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { startSessionSchema, joinByCodeSchema, markAttendanceSchema } from '../schemas/liveSession.schema.js';
 import * as liveSessionService from '../services/liveSession.service.js';
+import { requireSchoolId } from '../lib/httpParams.js';
 import { ApiError } from '../lib/errors.js';
 import { supabaseAdmin } from '../lib/supabase.js';
 
@@ -71,7 +72,7 @@ export async function joinSessionController(req: Request, res: Response, next: N
   try {
     const { sessionId } = req.body as { sessionId: string };
     if (!sessionId) throw new ApiError('VALIDATION_ERROR', 'sessionId is required');
-    res.status(201).json(await liveSessionService.joinSession(req.user!.id, sessionId));
+    res.status(201).json(await liveSessionService.joinSession(req.user!.id, requireSchoolId(req), sessionId));
   } catch (err) {
     next(err);
   }

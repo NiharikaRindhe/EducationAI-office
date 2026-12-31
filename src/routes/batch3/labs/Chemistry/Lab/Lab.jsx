@@ -1,3 +1,4 @@
+import { authorizedFetch } from "../../../../../lib/api";
 import { useState, useEffect, useMemo } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -33,11 +34,7 @@ const API = () =>
     window.location.hash.startsWith("#/teacher") ? "teacher" : "student"
   }/chemistry`;
 const authHeaders = () => {
-  const token = localStorage.getItem("eduai_access_token");
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
+  return { "Content-Type": "application/json" };
 };
 
 export default function Lab() {
@@ -337,7 +334,7 @@ export default function Lab() {
         const molPrefix = freeMoleculeCount > 1 ? freeMoleculeCount : "";
         return `${molPrefix}${atomPart}`;
       });
-      const res = await fetch(`${API()}/free_react`, {
+      const res = await authorizedFetch(`${API()}/free_react`, {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({ reactants }),
@@ -505,7 +502,7 @@ export default function Lab() {
       const elementNames = craftingBeaker.map(b => b.symbol || b.id);
       const attemptedFormula = buildFormulaString(craftingBeaker, moleculeCount);
 
-      const res = await fetch(`${API()}/craft_compound`, {
+      const res = await authorizedFetch(`${API()}/craft_compound`, {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({ elements: elementNames, attempted_formula: attemptedFormula }),

@@ -12,7 +12,7 @@ import type { Role } from '../types/index.js';
  * Twelve hours by default: longer than any school day, so it never interrupts
  * a lesson, but a session left behind on Monday cannot be picked up on Tuesday.
  */
-const MAX_SESSION_HOURS = Number(process.env.SESSION_ABSOLUTE_MAX_HOURS ?? 12);
+const MAX_SESSION_HOURS = Number(process.env.SESSION_ABSOLUTE_MAX_HOURS || 12);
 const MAX_SESSION_MS = MAX_SESSION_HOURS * 60 * 60_000;
 
 /**

@@ -1,5 +1,6 @@
 -- ═════════════════════════════════════════════════════════════
---  SEED DATA — class_subjects whitelist, badges, one demo school.
+--  SEED DATA — class_subjects whitelist and badges. Every install needs these,
+--  production included; the demo school is in seed_demo.sql.
 --  Applied after migrations on `supabase db reset` / first `supabase start`.
 --  The super_admin auth user is NOT created here (auth.users needs the
 --  Admin API, not raw SQL) — run `npm run seed:super-admin` in api/ instead.
@@ -44,10 +45,3 @@ insert into badges (name, description, icon, criteria_type, criteria_value) valu
   ('Task Hero', 'Complete 20 tasks', '✅', 'tasks_done', 20),
   ('Exam Ace', 'Score 90%+ on any exam', '🎯', 'exam_score', 90)
 on conflict (name) do nothing;
-
--- ─────────────────────────────────────────────────────────────
---  DEMO SCHOOL (for local dev / first pilot dry-run)
--- ─────────────────────────────────────────────────────────────
-insert into schools (id, name, code, city, state, board)
-values ('00000000-0000-0000-0000-000000000001', 'Demo Public School', 'DEMO-2024', 'New Delhi', 'Delhi', 'CBSE')
-on conflict (code) do nothing;

@@ -1,4 +1,4 @@
-import { supabaseAdmin } from '../lib/supabase.js';
+import { browserUrl, supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
 import { tryEmbedText } from '../lib/ai.js';
@@ -324,7 +324,7 @@ export async function getSuperAdminSignedPdfUrl(
   });
 
   return {
-    url: data.signedUrl,
+    url: browserUrl(data.signedUrl),
     expiresAt: new Date(Date.now() + SIGNED_URL_TTL_SECONDS * 1000).toISOString(),
   };
 }
@@ -648,7 +648,7 @@ export async function runIngestionPipeline(jobId: string) {
         chapter_num: fig.chapterNum,
         chapter_title: fig.chapterTitle,
         page_num: fig.pageNum,
-        image_url: urlData.publicUrl,
+        image_url: browserUrl(urlData.publicUrl),
         caption: fig.caption,
         embedding: captionEmbedding,
       });

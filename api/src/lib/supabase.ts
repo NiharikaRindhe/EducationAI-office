@@ -18,3 +18,8 @@ export function supabaseForToken(accessToken: string) {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }
+
+/** Rewrite a Storage link so a browser can open it — see env.supabasePublicUrl. */
+export function browserUrl(url: string): string {
+  return url.startsWith(env.supabaseUrl) ? env.supabasePublicUrl + url.slice(env.supabaseUrl.length) : url;
+}

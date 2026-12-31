@@ -31,6 +31,11 @@ export interface ImportError {
   reason: string;
 }
 
+/** A parsed row plus the line it came from, so an error raised later (while
+ *  creating the account) still points at the right line of the file even when
+ *  earlier rows were rejected during parsing. */
+export type SheetRow<T> = T & { sheetRow: number };
+
 export interface StudentCredential {
   fullName: string;
   classNum: number;
@@ -96,12 +101,23 @@ async function bufferToRecords(buffer: Buffer, filename: string): Promise<Record
     return records;
   }
 
-  return parse(buffer, {
-    columns: (header: string[]) => header.map(normalizeHeader),
-    skip_empty_lines: true,
-    trim: true,
-    bom: true,
-  });
+  try {
+    return parse(buffer, {
+      columns: (header: string[]) => header.map(normalizeHeader),
+      skip_empty_lines: true,
+      trim: true,
+      bom: true,
+    });
+  } catch (err) {
+    // A malformed file (stray quote, wrong number of columns) is the user's to
+    // fix, so name the line instead of failing as a generic server error.
+    const line = (err as { lines?: number }).lines;
+    throw new ApiError(
+      'VALIDATION_ERROR',
+      `Could not read this CSV${line ? ` — check line ${line}` : ''} for a stray quote mark or an extra or missing comma.`,
+      err instanceof Error ? err.message : undefined,
+    );
+  }
 }
 
 /** When `scope` is set (scoped per-section import), every row is pinned to
@@ -110,17 +126,17 @@ export async function parseStudentSheet(
   buffer: Buffer,
   filename: string,
   scope?: { classNum: number; section: string },
-): Promise<{ rows: StudentCsvRow[]; errors: ImportError[] }> {
+): Promise<{ rows: SheetRow<StudentCsvRow>[]; errors: ImportError[] }> {
   const rawRows = await bufferToRecords(buffer, filename);
 
-  const rows: StudentCsvRow[] = [];
+  const rows: SheetRow<StudentCsvRow>[] = [];
   const errors: ImportError[] = [];
 
   rawRows.forEach((raw, index) => {
     const candidate = scope ? { ...raw, class_num: String(scope.classNum), section: scope.section } : raw;
     const parsed = studentCsvRowSchema.safeParse(candidate);
     if (parsed.success) {
-      rows.push(parsed.data);
+      rows.push({ ...parsed.data, sheetRow: index + 2 });
     } else {
       errors.push({ row: index + 2, fullName: raw.full_name, reason: parsed.error.issues[0]?.message ?? 'Invalid row' });
     }
@@ -132,16 +148,16 @@ export async function parseStudentSheet(
 export async function parseTeacherSheet(
   buffer: Buffer,
   filename: string,
-): Promise<{ rows: TeacherCsvRow[]; errors: ImportError[] }> {
+): Promise<{ rows: SheetRow<TeacherCsvRow>[]; errors: ImportError[] }> {
   const rawRows = await bufferToRecords(buffer, filename);
 
-  const rows: TeacherCsvRow[] = [];
+  const rows: SheetRow<TeacherCsvRow>[] = [];
   const errors: ImportError[] = [];
 
   rawRows.forEach((raw, index) => {
     const parsed = teacherCsvRowSchema.safeParse(raw);
     if (parsed.success) {
-      rows.push(parsed.data);
+      rows.push({ ...parsed.data, sheetRow: index + 2 });
     } else {
       errors.push({ row: index + 2, fullName: raw.full_name, reason: parsed.error.issues[0]?.message ?? 'Invalid row' });
     }
@@ -154,12 +170,70 @@ export async function parseTeacherSheet(
 //  ONE STUDENT — the unit both CSV import and single-add share.
 //  Batch 1 (class 1-4) gets a PIN; Batch 2-3 (class 5-10) gets a password.
 // ─────────────────────────────────────────────────────────────
+
+/**
+ * Refuse a student who is already on the roster.
+ *
+ * Uploading the same file twice used to create every child a second time, with
+ * a second login. A roll number identifies one child within a section; where
+ * the school gave none, an identical name in the same section is treated as
+ * the same child, and the message says how to add a genuine namesake.
+ *
+ * Students who have left are ignored, so their roll number can be reused.
+ *
+ * @param exceptUserId student being edited, so they never clash with themselves.
+ */
+async function assertNotDuplicateStudent(
+  schoolId: string,
+  student: { fullName: string; classNum: number; section: string; rollNumber?: string | null },
+  exceptUserId?: string,
+): Promise<void> {
+  const { data, error } = await supabaseAdmin
+    .from('user_profiles')
+    .select('id, full_name, student_profiles!inner(class_num, section, roll_number)')
+    .eq('school_id', schoolId)
+    .eq('role', 'student')
+    .is('exited_at', null)
+    .eq('student_profiles.class_num', student.classNum)
+    .eq('student_profiles.section', student.section);
+  if (error) throw new ApiError('INTERNAL_ERROR', 'Failed to check for duplicate students', error.message);
+
+  const norm = (v: string | null | undefined) => (v ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const roll = norm(student.rollNumber);
+  const where = `Class ${student.classNum}-${student.section}`;
+
+  for (const other of data ?? []) {
+    if (other.id === exceptUserId) continue;
+    const sp = Array.isArray(other.student_profiles) ? other.student_profiles[0] : other.student_profiles;
+    if (roll && norm(sp?.roll_number) === roll) {
+      throw new ApiError(
+        'VALIDATION_ERROR',
+        `Roll number ${student.rollNumber} in ${where} already belongs to ${other.full_name}`,
+      );
+    }
+    if (!roll && norm(other.full_name) === norm(student.fullName)) {
+      throw new ApiError(
+        'VALIDATION_ERROR',
+        `${student.fullName} is already in ${where} — add a roll number if this is a different student`,
+      );
+    }
+  }
+}
+
 async function createOneStudent(
   schoolId: string,
   _schoolCode: string,
   row: StudentCsvRow,
 ): Promise<StudentCredential> {
   row.section = row.section.trim().toUpperCase();
+  row.roll_number = row.roll_number?.trim() || undefined;
+  // Before anything is written, so a rejected duplicate leaves nothing behind.
+  await assertNotDuplicateStudent(schoolId, {
+    fullName: row.full_name,
+    classNum: row.class_num,
+    section: row.section,
+    rollNumber: row.roll_number,
+  });
   // Importing students into a section registers that section automatically,
   // so class_sections never drifts out of sync with the roster.
   await ensureSectionExists(schoolId, row.class_num, row.section);
@@ -220,7 +294,7 @@ async function createOneStudent(
   };
 }
 
-export async function importStudents(schoolId: string, rows: StudentCsvRow[]) {
+export async function importStudents(schoolId: string, rows: SheetRow<StudentCsvRow>[]) {
   const schoolCode = await getSchoolCode(schoolId);
   const credentials: StudentCredential[] = [];
   const errors: ImportError[] = [];
@@ -231,7 +305,7 @@ export async function importStudents(schoolId: string, rows: StudentCsvRow[]) {
       credentials.push(await createOneStudent(schoolId, schoolCode, row));
     } catch (err) {
       errors.push({
-        row: i + 2,
+        row: row.sheetRow,
         fullName: row.full_name,
         reason: err instanceof ApiError ? err.message : 'Unknown error',
       });
@@ -343,7 +417,7 @@ async function createOneTeacher(
   return { fullName: row.full_name, username, password };
 }
 
-export async function importTeachers(schoolId: string, rows: TeacherCsvRow[]) {
+export async function importTeachers(schoolId: string, rows: SheetRow<TeacherCsvRow>[]) {
   const schoolCode = await getSchoolCode(schoolId);
   const credentials: TeacherCredential[] = [];
   const errors: ImportError[] = [];
@@ -354,7 +428,7 @@ export async function importTeachers(schoolId: string, rows: TeacherCsvRow[]) {
       credentials.push(await createOneTeacher(schoolId, schoolCode, row));
     } catch (err) {
       errors.push({
-        row: i + 2,
+        row: row.sheetRow,
         fullName: row.full_name,
         reason: err instanceof ApiError ? err.message : 'Unknown error',
       });
@@ -412,6 +486,23 @@ export async function updateStudentProfile(
   const before = await assertStudentInSchool(schoolId, studentId);
   const sp = Array.isArray(before.student_profiles) ? before.student_profiles[0] : before.student_profiles;
 
+  // Only a roll number can clash on an edit: renaming a child, or moving one
+  // who has no roll number, must stay possible.
+  const nextRoll = input.rollNumber !== undefined ? input.rollNumber?.trim() || null : (sp?.roll_number ?? null);
+  const moved = input.classNum !== undefined || input.section !== undefined || input.rollNumber !== undefined;
+  if (sp && moved && nextRoll) {
+    await assertNotDuplicateStudent(
+      schoolId,
+      {
+        fullName: input.fullName ?? (before.full_name as string),
+        classNum: input.classNum ?? sp.class_num,
+        section: (input.section ?? sp.section).trim().toUpperCase(),
+        rollNumber: nextRoll,
+      },
+      studentId,
+    );
+  }
+
   if (input.fullName !== undefined) {
     const { error } = await supabaseAdmin
       .from('user_profiles')
@@ -423,7 +514,7 @@ export async function updateStudentProfile(
   const profilePatch: Record<string, unknown> = {};
   if (input.classNum !== undefined) profilePatch.class_num = input.classNum;
   if (input.section !== undefined) profilePatch.section = input.section.trim().toUpperCase();
-  if (input.rollNumber !== undefined) profilePatch.roll_number = input.rollNumber;
+  if (input.rollNumber !== undefined) profilePatch.roll_number = nextRoll;
 
   if (Object.keys(profilePatch).length > 0) {
     // A section must exist before a student can be moved into it, or the

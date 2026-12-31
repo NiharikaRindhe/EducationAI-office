@@ -13,7 +13,7 @@
 // books, so this is consistent rather than an extra restriction layered on
 // top of what the UI already implies.
 
-import { supabaseAdmin } from '../lib/supabase.js';
+import { browserUrl, supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
 import { NCERT_BUCKET } from './superAdminContent.service.js';
 import { writeAuditLog } from './auditLog.service.js';
@@ -169,7 +169,7 @@ export async function getSignedPdfUrl(jobId: string, student: StudentIdentity): 
     entityId: jobId,
   });
 
-  return { url: data.signedUrl, expiresAt: new Date(Date.now() + SIGNED_URL_TTL_SECONDS * 1000).toISOString() };
+  return { url: browserUrl(data.signedUrl), expiresAt: new Date(Date.now() + SIGNED_URL_TTL_SECONDS * 1000).toISOString() };
 }
 
 export interface AnnotationSummary {

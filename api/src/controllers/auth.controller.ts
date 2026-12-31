@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { loginSchema, pinLoginSchema, pinRosterQuerySchema, changePasswordSchema } from '../schemas/auth.schema.js';
+import { loginSchema, pinLoginSchema, pinRosterQuerySchema, changePasswordSchema, refreshSchema } from '../schemas/auth.schema.js';
 import * as authService from '../services/auth.service.js';
 import { ApiError } from '../lib/errors.js';
 import { supabaseAdmin } from '../lib/supabase.js';
@@ -22,6 +22,25 @@ export async function loginController(req: Request, res: Response, next: NextFun
       // unless it is added here too.
       usingIssuedPassword: result.usingIssuedPassword ?? false,
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function refreshController(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { refreshToken } = refreshSchema.parse(req.body);
+    res.json(await authService.refreshSession(refreshToken));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function logoutController(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (!req.accessToken) throw new ApiError('UNAUTHORIZED', 'Not authenticated');
+    await authService.logout(req.accessToken);
+    res.status(204).end();
   } catch (err) {
     next(err);
   }

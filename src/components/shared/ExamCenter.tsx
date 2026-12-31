@@ -43,6 +43,8 @@ interface Paper {
   questions: PaperQuestion[];
   savedAnswers: { question_id: string; student_answer: string | null; selected_option_id: string | null }[];
   startedAt: string;
+  /** Time left by the server's clock. Null = no limit. */
+  secondsRemaining: number | null;
 }
 
 const fmt = (iso: string | null) =>
@@ -173,10 +175,17 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
   // silently failing, and finish() would mark the exam done regardless of
   // whether every answer had actually reached the server.
   const [unsavedIds, setUnsavedIds] = useState<Set<string>>(new Set());
-  const answersRef = useRef(answers);
-  useEffect(() => {
-    answersRef.current = answers;
-  }, [answers]);
+  // Latest answers, updated the moment something is typed rather than on the
+  // next render, so a save always sends what is really on screen.
+  const answersRef = useRef<Record<string, { studentAnswer?: string; selectedOptionId?: string }>>({});
+  // Typed but not yet sent, with the timer that will send it.
+  const typingTimers = useRef<Map<string, number>>(new Map());
+  // One save at a time per question: two overlapping saves could otherwise
+  // arrive out of order and leave the older text on the server.
+  const saveQueue = useRef<Map<string, Promise<void>>>(new Map());
+  // When time runs out, on the page's own steady clock. The server says how
+  // long is left; the computer's date and time are never consulted.
+  const endsAtRef = useRef<number | null>(null);
 
   // Load (or resume) the paper.
   useEffect(() => {
@@ -185,6 +194,7 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
       try {
         const data = await api.get<Paper>(`/student/exams/${examId}/paper`);
         if (cancelled) return;
+        endsAtRef.current = data.secondsRemaining === null ? null : performance.now() + data.secondsRemaining * 1000;
         setPaper(data);
         const restored: Record<string, { studentAnswer?: string; selectedOptionId?: string }> = {};
         for (const saved of data.savedAnswers) {
@@ -193,6 +203,7 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
             selectedOptionId: saved.selected_option_id ?? undefined,
           };
         }
+        answersRef.current = restored;
         setAnswers(restored);
       } catch (err) {
         if (!cancelled) setError(err instanceof ApiClientError ? err.message : 'Could not open the exam');
@@ -200,6 +211,39 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
     })();
     return () => { cancelled = true; };
   }, [examId]);
+
+  const submissionId = paper?.examSubmissionId;
+
+  /** Queue a save of this question's latest answer. */
+  const send = useCallback((questionId: string): Promise<void> => {
+    const timer = typingTimers.current.get(questionId);
+    if (timer !== undefined) window.clearTimeout(timer);
+    typingTimers.current.delete(questionId);
+
+    const next = (saveQueue.current.get(questionId) ?? Promise.resolve()).then(async () => {
+      const current = answersRef.current[questionId];
+      if (!submissionId || !current) return;
+      try {
+        await api.put(`/student/exam-submissions/${submissionId}/answer`, { questionId, ...current });
+        setUnsavedIds((prev) => {
+          if (!prev.has(questionId)) return prev;
+          const rest = new Set(prev);
+          rest.delete(questionId);
+          return rest;
+        });
+      } catch {
+        setUnsavedIds((prev) => new Set(prev).add(questionId));
+      }
+    });
+    saveQueue.current.set(questionId, next);
+    return next;
+  }, [submissionId]);
+
+  /** Send everything still waiting on its typing timer, and wait for it. */
+  const flushTyping = useCallback(async () => {
+    for (const questionId of [...typingTimers.current.keys()]) void send(questionId);
+    await Promise.all(saveQueue.current.values());
+  }, [send]);
 
   const finish = useCallback(async (auto = false) => {
     if (!paper || submittingRef.current) return;
@@ -209,16 +253,8 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
       // Best-effort final flush: give every currently-unsaved answer one more
       // attempt to reach the server before submitting, rather than silently
       // submitting whatever happened to be saved already.
-      if (unsavedIds.size > 0) {
-        await Promise.all(
-          [...unsavedIds].map((questionId) => {
-            const current = answersRef.current[questionId];
-            return current
-              ? api.put(`/student/exam-submissions/${paper.examSubmissionId}/answer`, { questionId, ...current }).catch(() => {})
-              : Promise.resolve();
-          }),
-        );
-      }
+      for (const questionId of unsavedIds) void send(questionId);
+      await flushTyping();
       if (!auto) await api.post(`/student/exam-submissions/${paper.examSubmissionId}/submit`);
       setIsDone(true);
     } catch (err) {
@@ -228,21 +264,23 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
     } finally {
       setIsSubmitting(false);
     }
-  }, [paper, unsavedIds]);
+  }, [paper, unsavedIds, send, flushTyping]);
 
-  // Countdown from startedAt + duration; auto-submit at zero.
+  // Countdown to the server's deadline; auto-submit at zero.
   useEffect(() => {
-    if (!paper || isDone) return;
-    const deadline = new Date(paper.startedAt).getTime() + paper.exam.durationMin * 60_000;
+    const endsAt = endsAtRef.current;
+    if (!paper || isDone || endsAt === null) return;
     const tick = () => {
-      const left = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+      const left = Math.max(0, Math.floor((endsAt - performance.now()) / 1000));
       setSecondsLeft(left);
+      // The server stops taking answers at zero, so send the last words before it.
+      if (left <= 2) void flushTyping();
       if (left === 0) void finish();
     };
     tick();
     const interval = window.setInterval(tick, 1000);
     return () => window.clearInterval(interval);
-  }, [paper, isDone, finish]);
+  }, [paper, isDone, finish, flushTyping]);
 
   // Tab-switch proctoring: report every hide; the server decides auto-submit.
   useEffect(() => {
@@ -251,6 +289,8 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
       if (!document.hidden) return;
       void (async () => {
         try {
+          // First, because this very report may close the paper.
+          await flushTyping();
           const result = await api.post<{ autoSubmitted: boolean; switchCount: number }>('/student/proctor-event', {
             examSubmissionId: paper.examSubmissionId,
             eventType: 'tab_switch',
@@ -265,22 +305,47 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [paper, isDone]);
+  }, [paper, isDone, flushTyping]);
 
-  const save = async (questionId: string, patch: { studentAnswer?: string; selectedOptionId?: string }) => {
-    if (!paper) return;
-    setAnswers((prev) => ({ ...prev, [questionId]: { ...prev[questionId], ...patch } }));
-    try {
-      await api.put(`/student/exam-submissions/${paper.examSubmissionId}/answer`, { questionId, ...patch });
-      setUnsavedIds((prev) => {
-        if (!prev.has(questionId)) return prev;
-        const next = new Set(prev);
-        next.delete(questionId);
-        return next;
-      });
-    } catch {
-      setUnsavedIds((prev) => new Set(prev).add(questionId));
-    }
+  // Refreshing, closing the tab or leaving this screen mid-sentence: send what
+  // was just typed in a request that outlives the page.
+  useEffect(() => {
+    if (!submissionId || isDone) return;
+    const timers = typingTimers.current;
+    const sendNow = () => {
+      for (const [questionId, timer] of timers) {
+        window.clearTimeout(timer);
+        const current = answersRef.current[questionId];
+        if (current) {
+          void api.put(`/student/exam-submissions/${submissionId}/answer`, { questionId, ...current }, { keepalive: true })
+            .catch(() => { /* the page is going away — nothing left to tell */ });
+        }
+      }
+      timers.clear();
+    };
+    window.addEventListener('pagehide', sendNow);
+    return () => {
+      window.removeEventListener('pagehide', sendNow);
+      sendNow();
+    };
+  }, [submissionId, isDone]);
+
+  const record = (questionId: string, patch: { studentAnswer?: string; selectedOptionId?: string }) => {
+    answersRef.current = { ...answersRef.current, [questionId]: { ...answersRef.current[questionId], ...patch } };
+    setAnswers(answersRef.current);
+  };
+
+  const save = (questionId: string, patch: { studentAnswer?: string; selectedOptionId?: string }) => {
+    record(questionId, patch);
+    return send(questionId);
+  };
+
+  /** Save shortly after typing pauses — leaving the box still saves at once. */
+  const saveSoon = (questionId: string, studentAnswer: string) => {
+    record(questionId, { studentAnswer });
+    const timer = typingTimers.current.get(questionId);
+    if (timer !== undefined) window.clearTimeout(timer);
+    typingTimers.current.set(questionId, window.setTimeout(() => void send(questionId), 800));
   };
 
   // Actually retries — a fixed interval re-attempts every answer currently
@@ -288,15 +353,10 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
   useEffect(() => {
     if (!paper || isDone) return;
     const interval = window.setInterval(() => {
-      for (const questionId of unsavedIds) {
-        const current = answersRef.current[questionId];
-        if (!current) continue;
-        void save(questionId, current);
-      }
+      for (const questionId of unsavedIds) void send(questionId);
     }, 5000);
     return () => window.clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paper, isDone, unsavedIds]);
+  }, [paper, isDone, unsavedIds, send]);
 
   const answeredCount = useMemo(
     () => (paper?.questions ?? []).filter((q) => {
@@ -399,6 +459,7 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
             {q.type === 'fill_blank' && (
               <input
                 defaultValue={ans?.studentAnswer ?? ''}
+                onChange={(e) => saveSoon(q.id, e.target.value)}
                 onBlur={(e) => void save(q.id, { studentAnswer: e.target.value })}
                 placeholder="Type your answer"
                 className="w-full md:w-96 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:border-slate-400"
@@ -408,6 +469,7 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
             {(q.type === 'short_answer' || q.type === 'long_answer') && (
               <textarea
                 defaultValue={ans?.studentAnswer ?? ''}
+                onChange={(e) => saveSoon(q.id, e.target.value)}
                 onBlur={(e) => void save(q.id, { studentAnswer: e.target.value })}
                 rows={q.type === 'long_answer' ? 6 : 3}
                 placeholder="Write your answer here — it saves when you click away"

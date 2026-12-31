@@ -40,6 +40,9 @@ supabase/.branches
 supabase/.temp
 supabase/logs
 
+# TLS certificate and private key (deploy/certs.sh or your own)
+nginx/certs/
+
 # Database dumps written by the db-backup service (docker-compose.yml).
 # Contains real student data — must never be committed.
 backups/

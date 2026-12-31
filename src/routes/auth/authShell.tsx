@@ -171,10 +171,11 @@ export const PasswordForm: React.FC<PasswordFormProps> = ({
       className="flex flex-col gap-4"
     >
       <div className="flex flex-col gap-2">
-        <label className="text-[11px] font-bold text-[#4a5468]">{idLabel}</label>
+        <label htmlFor="login-id" className="text-[11px] font-bold text-[#4a5468]">{idLabel}</label>
         <div className="relative">
           <UserRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a8adb8]" />
           <input
+            id="login-id"
             type="text"
             required
             value={email}
@@ -190,10 +191,11 @@ export const PasswordForm: React.FC<PasswordFormProps> = ({
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-[11px] font-bold text-[#4a5468]">Password</label>
+        <label htmlFor="login-password" className="text-[11px] font-bold text-[#4a5468]">Password</label>
         <div className="relative">
           <LockKeyhole size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a8adb8]" />
           <input
+            id="login-password"
             type={showPassword ? 'text' : 'password'}
             required
             value={password}

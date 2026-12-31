@@ -1,0 +1,209 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { admin, provisionFixtures, teardownFixtures, type Fixtures } from './fixtures.js';
+import { API, api, login, rest, type Actor } from './helpers.js';
+
+/**
+ * Bugs that reached a working build once. Each test fails on the code as it
+ * was before the fix.
+ */
+
+let f: Fixtures;
+let schoolAdmin: Actor;
+let teacher: Actor;
+let a1: Actor;
+const sb = admin();
+
+beforeAll(async () => {
+  f = await provisionFixtures();
+  schoolAdmin = await login(f.schoolAdminA.email, f.schoolAdminA.password);
+  teacher = await login(f.teacherA.email, f.teacherA.password);
+  a1 = await login(f.studentA1.email, f.studentA1.password);
+});
+
+afterAll(async () => {
+  if (!f) return;
+  // Accounts these tests created through the API.
+  const known = [f.schoolAdminA, f.studentA1, f.studentA2, f.teacherA].map((u) => u.id);
+  const { data } = await sb.from('user_profiles').select('id').eq('school_id', f.schoolAId);
+  for (const row of data ?? []) {
+    if (known.includes(row.id as string)) continue;
+    // The child who signed in by PIN has a register entry and a streak day.
+    for (const table of ['session_participants', 'streak_logs']) await sb.from(table).delete().eq('student_id', row.id);
+    await sb.auth.admin.deleteUser(row.id as string);
+  }
+  await teardownFixtures(f);
+});
+
+const post = (path: string, body: unknown) =>
+  fetch(`${API}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+async function importCsv(csv: string) {
+  const form = new FormData();
+  form.append('file', new Blob([csv], { type: 'text/csv' }), 'roster.csv');
+  const res = await fetch(`${API}/school-admin/students/import`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${schoolAdmin.token}` },
+    body: form,
+  });
+  return { status: res.status, body: await res.json() };
+}
+
+describe('sessions', () => {
+  it('renews an access token, and logging out ends the session on the server', async () => {
+    const first = (await (await post('/auth/login', { email: f.studentA2.email, password: f.studentA2.password })).json()) as {
+      accessToken: string;
+      refreshToken: string;
+    };
+    const res = await post('/auth/refresh', { refreshToken: first.refreshToken });
+    expect(res.status).toBe(200);
+    const next = (await res.json()) as { accessToken: string; refreshToken: string };
+
+    const me = () => fetch(`${API}/auth/me`, { headers: { Authorization: `Bearer ${next.accessToken}` } });
+    expect((await me()).status).toBe(200);
+
+    const out = await fetch(`${API}/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${next.accessToken}` } });
+    expect(out.status).toBe(204);
+    expect((await me()).status).toBe(401);
+    expect((await post('/auth/refresh', { refreshToken: next.refreshToken })).status).toBe(401);
+  });
+
+  it('rejects a made-up refresh token', async () => {
+    expect((await post('/auth/refresh', { refreshToken: 'nope' })).status).toBe(401);
+  });
+
+  it('guessing one account does not lock out everyone else at the same address', async () => {
+    const victim = `zz-victim-${Date.now()}`;
+    let last = 0;
+    for (let i = 0; i < 11; i++) last = (await post('/auth/login', { loginId: victim, password: 'x' })).status;
+    expect(last).toBe(429);
+    expect((await post('/auth/login', { loginId: `${victim}-other`, password: 'x' })).status).toBe(401);
+  });
+
+  it('a mistyped current password is not reported as a dead session', async () => {
+    const res = await api(teacher, '/auth/password', {
+      method: 'PATCH',
+      body: JSON.stringify({ currentPassword: 'wrong', newPassword: 'Something-Else-1' }),
+    });
+    expect(res.status).toBe(422);
+  });
+});
+
+describe('requests', () => {
+  it('answers malformed JSON with 400, not 500', async () => {
+    const res = await fetch(`${API}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{bad' });
+    expect(res.status).toBe(400);
+  });
+});
+
+describe('student import', () => {
+  it('importing the same file twice creates nobody the second time', async () => {
+    const csv = 'full_name,class_num,section,roll_number\nZZ-ISO Imp One,7,A,1\nZZ-ISO Imp Two,7,A,\n';
+    expect((await importCsv(csv)).body.created).toBe(2);
+    const again = await importCsv(csv);
+    expect(again.body.created).toBe(0);
+    expect(again.body.errors.map((e: { row: number }) => e.row)).toEqual([2, 3]);
+  });
+
+  it('allows a namesake who has their own roll number', async () => {
+    const { body } = await importCsv('full_name,class_num,section,roll_number\nZZ-ISO Imp One,7,A,2\n');
+    expect(body.created).toBe(1);
+  });
+
+  it('reports the real line of a clash even after an earlier bad line', async () => {
+    const { body } = await importCsv(
+      'full_name,class_num,section,roll_number\nZZ-ISO Bad,99,A,\n   ,7,A,\nZZ-ISO Someone,7,A,1\n',
+    );
+    expect(body.created).toBe(0);
+    expect(body.errors.map((e: { row: number }) => e.row).sort()).toEqual([2, 3, 4]);
+  });
+
+  it('names the problem line of an unreadable file', async () => {
+    const { status, body } = await importCsv('full_name,class_num,section\nZZ-ISO Ok,7,A\nZZ-ISO "Bad,7,A\n');
+    expect(status).toBe(422);
+    expect(body.error.message).toMatch(/line 3/);
+  });
+
+  it('refuses a blank name and a taken roll number when adding or editing one student', async () => {
+    const add = (body: unknown) => api(schoolAdmin, '/school-admin/students', { method: 'POST', body: JSON.stringify(body) });
+    expect((await add({ fullName: '    ', classNum: 7, section: 'A' })).status).toBe(422);
+    expect((await add({ fullName: 'ZZ-ISO New', classNum: 7, section: 'a', rollNumber: ' 1 ' })).status).toBe(422);
+
+    const edit = (body: unknown) =>
+      api(schoolAdmin, `/school-admin/students/${f.studentA1.id}`, { method: 'PATCH', body: JSON.stringify(body) });
+    expect((await edit({ classNum: 7, section: 'A', rollNumber: '1' })).status).toBe(422);
+    expect((await edit({ rollNumber: '55' })).status).toBe(200);
+    expect((await edit({ rollNumber: '55' })).status).toBe(200); // saving it unchanged is not a clash with itself
+  });
+});
+
+describe('live class', () => {
+  it('a Class 1-4 PIN sign-in puts the child on the register', async () => {
+    const added = await api(schoolAdmin, '/school-admin/students', {
+      method: 'POST',
+      body: JSON.stringify({ fullName: 'ZZ-ISO Little', classNum: 1, section: 'A' }),
+    });
+    const { pin, username } = (await added.json()) as { pin: string; username: string };
+    const { data: child } = await sb.from('user_profiles').select('id').eq('login_id', username).single();
+    const { data: school } = await sb.from('schools').select('code').eq('id', f.schoolAId).single();
+
+    const { data: live } = await sb
+      .from('live_sessions')
+      .insert({ teacher_id: teacher.id, school_id: f.schoolAId, class_num: 1, section: 'A' })
+      .select('id')
+      .single();
+
+    const res = await post('/auth/pin-login', { schoolCode: school!.code, studentId: child!.id, pin });
+    expect(res.status).toBe(200);
+    const list = (await (await api(teacher, `/teacher/sessions/${live!.id}/participants`)).json()) as { student_id: string }[];
+    expect(list.map((p) => p.student_id)).toContain(child!.id);
+  });
+
+  it("refuses to join another school's class by id", async () => {
+    const { data: live } = await sb
+      .from('live_sessions')
+      .insert({ teacher_id: teacher.id, school_id: f.schoolBId, class_num: 6, section: 'A' })
+      .select('id')
+      .single();
+    const res = live && (await api(a1, '/student/sessions/join', { method: 'POST', body: JSON.stringify({ sessionId: live.id }) }));
+    expect(live).not.toBeNull();
+    expect(res!.status).toBe(404);
+  });
+});
+
+describe('exams', () => {
+  it('gives time left by the server clock, and shows marks only once released', async () => {
+    const j = async (r: Response) => (await r.json()) as Record<string, never> & { id: string };
+    const exam = await j(await api(teacher, '/teacher/exams', {
+      method: 'POST',
+      body: JSON.stringify({ title: 'ZZ-ISO exam', subject: 'English', classNum: 6, durationMin: 30 }),
+    }));
+    await api(teacher, `/teacher/exams/${exam.id}/questions`, {
+      method: 'POST',
+      body: JSON.stringify({ type: 'true_false', text: 'Water is wet', correctAnswer: 'True', marks: 1 }),
+    });
+    const { data: section } = await sb.from('class_sections').select('id')
+      .eq('school_id', f.schoolAId).eq('class_num', 6).eq('section_label', 'A').single();
+    const published = await api(teacher, `/teacher/exams/${exam.id}/publish`, {
+      method: 'POST',
+      body: JSON.stringify({ assignTo: { mode: 'sections', sections: [{ sectionId: section!.id }] } }),
+    });
+    expect(published.ok).toBe(true);
+
+    const paper = (await (await api(a1, `/student/exams/${exam.id}/paper`)).json()) as { examSubmissionId: string; secondsRemaining: number };
+    expect(paper.secondsRemaining).toBeGreaterThan(1700);
+    expect(paper.secondsRemaining).toBeLessThanOrEqual(1800);
+
+    // The direct database path: allowed rows must be readable, not an error.
+    const direct = await rest(a1, '/exams?select=id');
+    expect(direct.status).toBe(200);
+    expect(((await direct.json()) as { id: string }[]).map((e) => e.id)).toEqual([exam.id]);
+    expect(await (await rest(a1, '/questions?select=id')).json()).toEqual([]);
+
+    await api(a1, `/student/exam-submissions/${paper.examSubmissionId}/submit`, { method: 'POST' });
+    const mine = async () =>
+      ((await (await api(a1, '/student/exams')).json()) as { id: string; result: unknown }[]).find((e) => e.id === exam.id)!;
+    expect((await mine()).result).toBeNull();
+    await api(teacher, `/teacher/exams/${exam.id}/results-released`, { method: 'POST', body: JSON.stringify({ released: true }) });
+    expect((await mine()).result).not.toBeNull();
+  });
+});

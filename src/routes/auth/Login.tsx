@@ -277,8 +277,9 @@ export const Login: React.FC = () => {
               </div>
             )}
             <div className="flex flex-col gap-2">
-              <label className="text-[11px] font-bold text-[#4a5468]">School code</label>
+              <label htmlFor="pin-school" className="text-[11px] font-bold text-[#4a5468]">School code</label>
               <input
+                id="pin-school"
                 type="text"
                 required
                 value={schoolCode}
@@ -290,8 +291,8 @@ export const Login: React.FC = () => {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
-                <label className="text-[11px] font-bold text-[#4a5468]">Class</label>
-                <select value={classNum} onChange={(e) => setClassNum(Number(e.target.value))} className={inputClass}>
+                <label htmlFor="pin-class" className="text-[11px] font-bold text-[#4a5468]">Class</label>
+                <select id="pin-class" value={classNum} onChange={(e) => setClassNum(Number(e.target.value))} className={inputClass}>
                   {[1, 2, 3, 4].map((c) => (
                     <option key={c} value={c}>
                       Class {c}
@@ -300,8 +301,8 @@ export const Login: React.FC = () => {
                 </select>
               </div>
               <div className="flex flex-col gap-2">
-                <label className="text-[11px] font-bold text-[#4a5468]">Section</label>
-                <select value={section} onChange={(e) => setSection(e.target.value)} className={inputClass}>
+                <label htmlFor="pin-section" className="text-[11px] font-bold text-[#4a5468]">Section</label>
+                <select id="pin-section" value={section} onChange={(e) => setSection(e.target.value)} className={inputClass}>
                   {['A', 'B', 'C', 'D'].map((s) => (
                     <option key={s} value={s}>
                       Section {s}

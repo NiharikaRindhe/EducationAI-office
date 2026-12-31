@@ -472,7 +472,7 @@ export const SchoolAdminStudents: React.FC = () => {
             </div>
           </div>
           {importResult.errors.length > 0 && (
-            <span className="text-[12px] text-rose-600">{importResult.errors.length} failed: {importResult.errors.map((e) => e.reason).join('; ')}</span>
+            <span className="text-[12px] text-rose-600">{importResult.errors.length} failed: {importResult.errors.map((e) => (e.row ? `Row ${e.row}: ${e.reason}` : e.reason)).join('; ')}</span>
           )}
         </div>
       )}

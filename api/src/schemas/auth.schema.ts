@@ -32,6 +32,8 @@ export const pinLoginSchema = z.object({
   pin: z.string().regex(/^\d{4}$/, 'PIN must be exactly 4 digits'),
 });
 
+export const refreshSchema = z.object({ refreshToken: z.string().min(1).max(4096) });
+
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1),
   newPassword: z.string().min(8, 'New password must be at least 8 characters'),

@@ -24,6 +24,9 @@ RUN addgroup -S eduai && adduser -S -G eduai eduai
 COPY --from=builder --chown=eduai:eduai /app/dist ./dist
 COPY --from=builder --chown=eduai:eduai /app/node_modules ./node_modules
 COPY --from=builder --chown=eduai:eduai /app/package.json ./
+# Creates the first Super Admin. Node runs the TypeScript directly, because the
+# dev tool that `npm run` uses for it is not in this image.
+COPY --chown=eduai:eduai scripts/seedSuperAdmin.ts ./scripts/
 
 USER eduai
 

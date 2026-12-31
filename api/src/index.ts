@@ -21,6 +21,7 @@ import { ticketRouter } from './routes/ticket.routes.js';
 // what makes it safe to run several API containers behind nginx.
 
 const app = express();
+app.set('trust proxy', env.trustProxyHops);
 
 app.use(helmet());
 /* exposedHeaders: a cross-origin response only hands JS the CORS-safelisted

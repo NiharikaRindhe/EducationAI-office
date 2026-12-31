@@ -53,6 +53,7 @@ export async function sendMessageController(req: Request, res: Response, next: N
         res.setHeader('Content-Type', 'text/event-stream');
         res.setHeader('Cache-Control', 'no-cache, no-transform');
         res.setHeader('Connection', 'keep-alive');
+        res.setHeader('X-Accel-Buffering', 'no'); // nginx: send each word as it arrives
         res.flushHeaders();
       }
       res.write(`data: ${JSON.stringify({ type: 'delta', text: delta })}\n\n`);

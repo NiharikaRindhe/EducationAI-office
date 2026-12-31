@@ -26,7 +26,10 @@ export interface ResolvedElement {
   id: string
   type: SimElement['type']
   role: SimElement['role']
-  props: Record<string, unknown>
+  // Values come from a validated SimSpec and go straight onto SVG attributes,
+  // which each expect a different type.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  props: Record<string, any>
   text?: string | number
 }
 
@@ -163,7 +166,7 @@ export function evalSpec(
 
     let resolvedText: string | number | undefined
     if (elem.text) {
-      resolvedText = evaluateProp(elem.text, scope)
+      resolvedText = evaluateProp(elem.text, scope) as string | number
     }
 
     return {

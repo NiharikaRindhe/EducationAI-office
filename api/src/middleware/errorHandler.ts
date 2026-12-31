@@ -42,6 +42,19 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     });
   }
 
+  // body-parser (malformed or oversized JSON) sets its own 4xx status. These are
+  // the caller's mistake, not a server fault.
+  const httpStatus = (err as { status?: unknown } | null)?.status;
+  if (err instanceof Error && 'expose' in err && typeof httpStatus === 'number' && httpStatus >= 400 && httpStatus < 500) {
+    return res.status(httpStatus).json({
+      error: {
+        code: 'BAD_REQUEST',
+        message: httpStatus === 413 ? 'That request is too large.' : 'The request could not be read.',
+        status: httpStatus,
+      },
+    });
+  }
+
   logger.error({ err, path: req.path, method: req.method }, 'Unhandled error');
   return res.status(500).json({
     error: { code: 'INTERNAL_ERROR', message: 'Something went wrong', status: 500 },

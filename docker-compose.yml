@@ -2,7 +2,7 @@
 #  EduAI — Production Docker Compose
 #  Brings up the full school-server stack on a single box:
 #    • Supabase self-hosted (Postgres + pgvector, GoTrue, PostgREST,
-#      Realtime, Storage, Studio)
+#      Storage, Studio)
 #    • EduAI Node API
 #    • Redis (shared tutor concurrency slots across API replicas)
 #    • Ollama (local LLM: mxbai-embed-large for embeddings,
@@ -11,43 +11,105 @@
 #
 #  Usage:
 #    1. Copy .env.example → .env and fill in secrets.
-#    2. docker compose up -d
-#    3. On first boot: docker compose exec api npm run seed:super-admin
-#    4. Access Studio at http://localhost:8000 to run migrations.
+#    2. npm ci && npm run build        (creates ./dist, which nginx serves)
+#    3. docker compose up -d           (the `migrate` service sets up the database)
+#    4. On first boot, create the Super Admin:
+#       docker compose exec api node scripts/seedSuperAdmin.ts --email you@school.in --password "..."
+#
+#  The Supabase images match the versions `supabase start` runs in development
+#  and CI, so the migrations and policies tested there are what runs here.
 #
 #  All data lives in named Docker volumes so it survives restarts.
 # ═════════════════════════════════════════════════════════════
 
 # ─── Shared environment loaded from .env ─────────────────────
-x-db-env: &db-env
-  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-  POSTGRES_DB: postgres
-  POSTGRES_USER: postgres
+# Settings the API and the worker both need. Optional ones may be left empty.
+x-app-env: &app-env
+  NODE_ENV: production
+  # Timetable periods are written in school time, so "now" must be too.
+  TZ: ${TZ:-Asia/Kolkata}
+  REDIS_URL: redis://redis:6379
+  SUPABASE_URL: http://kong:8000
+  # Where browsers reach Storage: nginx's /supabase/ route.
+  SUPABASE_PUBLIC_URL: ${SITE_URL}/supabase
+  SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+  SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY}
+  # env.ts requires SUPABASE_JWT_SECRET specifically and exits if it is absent.
+  SUPABASE_JWT_SECRET: ${JWT_SECRET}
+  FRONTEND_URL: ${SITE_URL}
+  APP_URL: ${APP_URL:-}
+  OLLAMA_URL: http://ollama:11434
+  OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-llama3.2}
+  OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-mxbai-embed-large}
+  CLOUD_AI_BASE_URL: ${CLOUD_AI_BASE_URL:-}
+  CLOUD_AI_API_KEY: ${CLOUD_AI_API_KEY:-}
+  AI_CHAT_MODEL: ${AI_CHAT_MODEL:-}
+  AI_GRADING_MODEL: ${AI_GRADING_MODEL:-}
+  AI_QGEN_MODEL: ${AI_QGEN_MODEL:-}
+  AI_VISION_MODEL: ${AI_VISION_MODEL:-}
+  AI_CHAT_MAX_GLOBAL: ${AI_CHAT_MAX_GLOBAL:-}
+  AI_CHAT_MAX_PER_SCHOOL: ${AI_CHAT_MAX_PER_SCHOOL:-}
+  AI_VISION_MAX_GLOBAL: ${AI_VISION_MAX_GLOBAL:-}
+  AI_VISION_MAX_PER_SCHOOL: ${AI_VISION_MAX_PER_SCHOOL:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  SMTP_FROM: ${SMTP_FROM:-}
+  SMTP_REPLY_TO: ${SMTP_REPLY_TO:-}
+  ENTITLEMENTS_FAILURE_MODE: ${ENTITLEMENTS_FAILURE_MODE:-}
+  SESSION_ABSOLUTE_MAX_HOURS: ${SESSION_ABSOLUTE_MAX_HOURS:-}
 
 services:
 
   # ── Postgres + pgvector ────────────────────────────────────
   db:
-    image: supabase/postgres:15.6.1.143
+    image: public.ecr.aws/supabase/postgres:17.12.0.012
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
+      # Over TCP: while the image is still creating its roles it listens only
+      # on a local socket, and must not be reported ready yet.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 30
     environment:
-      <<: *db-env
+      # No POSTGRES_USER: the image's own setup needs its default superuser.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
       POSTGRES_HOST: /var/run/postgresql
     volumes:
       - db_data:/var/lib/postgresql/data
-      # Mount migrations so Studio can apply them on first boot
-      - ./supabase/migrations:/docker-entrypoint-initdb.d:ro
+      # The image runs this last, on first boot only. Never mount anything over
+      # /docker-entrypoint-initdb.d itself: that hides the image's own setup.
+      - ./deploy/db-roles.sql:/etc/postgresql.schema.sql:ro
     ports:
       - "127.0.0.1:5432:5432"   # local-only; Nginx/API reach via internal network
     # Postgres is the one service that must never be OOM-killed — it holds
     # every school's data and the pgvector index RAG reads on every question.
     mem_limit: ${DB_MEM_LIMIT:-2g}
     shm_size: 256mb   # default 64m is tight for parallel/vector query workspaces
+
+  # ── Database migrations ────────────────────────────────────
+  # Runs on every `up`, applies whatever is new, and exits. Auth and Storage
+  # come first because some migrations build on the tables they create.
+  migrate:
+    image: public.ecr.aws/supabase/postgres:17.12.0.012
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./deploy/migrate.sh:/migrate.sh:ro
+      - ./supabase/migrations:/migrations:ro
+      - ./supabase/seed.sql:/seed.sql:ro
+    entrypoint: ["sh", "/migrate.sh"]
 
   # ── Nightly database backup ────────────────────────────────
   # Until now every school's data lived in one Docker volume with no copy
@@ -59,7 +121,7 @@ services:
   # store — a backup that a stray `down -v` deletes along with the database is
   # not a backup. Ship these off-box (rsync/S3/cron) for real durability.
   db-backup:
-    image: supabase/postgres:15.6.1.143
+    image: public.ecr.aws/supabase/postgres:17.12.0.012
     restart: unless-stopped
     depends_on:
       db:
@@ -85,7 +147,7 @@ services:
 
   # ── Supabase Auth (GoTrue) ─────────────────────────────────
   auth:
-    image: supabase/gotrue:v2.158.2
+    image: public.ecr.aws/supabase/gotrue:v2.200.0
     restart: unless-stopped
     depends_on:
       db:
@@ -108,14 +170,27 @@ services:
       GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
       GOTRUE_JWT_EXP: 3600
       GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      # Puts each user's role and school into their token. The database's
+      # access rules read them from there.
+      GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_ENABLED: "true"
+      GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_URI: pg-functions://postgres/public/custom_access_token_hook
+      # Every sign-in reaches Auth from the API's one address, so its own
+      # per-address limits would count the whole platform as a single visitor.
+      # The API does the per-visitor limiting (auth.routes.ts).
+      GOTRUE_RATE_LIMIT_TOKEN_REFRESH: 100000
       GOTRUE_MAILER_AUTOCONFIRM: "true"  # no real email in school lab
       API_EXTERNAL_URL: ${API_EXTERNAL_URL}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9999/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
     ports:
       - "127.0.0.1:9999:9999"
 
   # ── Supabase PostgREST ─────────────────────────────────────
   rest:
-    image: postgrest/postgrest:v12.2.3
+    image: public.ecr.aws/supabase/postgrest:v16.8
     restart: unless-stopped
     depends_on:
       db:
@@ -129,31 +204,9 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
 
-  # ── Supabase Realtime ──────────────────────────────────────
-  realtime:
-    image: supabase/realtime:v2.30.34
-    restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      PORT: 4000
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_USER: supabase_admin
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
-      DB_NAME: postgres
-      JWT_SECRET: ${JWT_SECRET}
-      REPLICATION_MODE: RLS
-      REPLICATION_POLL_INTERVAL: 100
-      SECURE_CHANNELS: "true"
-      SLOT_NAME: supabase_realtime_rls
-    ports:
-      - "127.0.0.1:4000:4000"
-
   # ── Supabase Storage ───────────────────────────────────────
   storage:
-    image: supabase/storage-api:v1.11.13
+    image: public.ecr.aws/supabase/storage-api:v1.112.34
     restart: unless-stopped
     depends_on:
       db:
@@ -161,8 +214,7 @@ services:
     environment:
       ANON_KEY: ${SUPABASE_ANON_KEY}
       SERVICE_KEY: ${SUPABASE_SERVICE_KEY}
-      POSTGREST_URL: http://rest:3000
-      PGRST_JWT_SECRET: ${JWT_SECRET}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
       DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
       # 150 MB — must match multer's limit (api/routes/superAdmin.routes.ts)
       # and nginx's client_max_body_size. When this was left at 50 MB a real
@@ -170,18 +222,23 @@ services:
       # multer, then failed here at the last step with an opaque storage error.
       FILE_SIZE_LIMIT: 157286400
       STORAGE_BACKEND: file
-      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      STORAGE_FILE_BACKEND_PATH: /var/lib/storage
       TENANT_ID: stub
-      REGION: local
-      GLOBAL_S3_BUCKET: stub
+      STORAGE_S3_REGION: local
+      STORAGE_S3_BUCKET: stub
     volumes:
       - storage_data:/var/lib/storage
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5000/status >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
     ports:
       - "127.0.0.1:5000:5000"
 
   # ── Supabase Studio (DB admin UI) ─────────────────────────
   studio:
-    image: supabase/studio:20240729-ce42139
+    image: public.ecr.aws/supabase/studio:2026.12.21-sha-0ceff90
     restart: unless-stopped
     depends_on:
       db:
@@ -199,20 +256,32 @@ services:
   kong:
     image: kong:2.8.1
     restart: unless-stopped
+    depends_on:
+      - auth
+      - rest
+      - storage
     environment:
       KONG_DATABASE: "off"
-      KONG_DECLARATIVE_CONFIG: /var/lib/kong/kong.yml
+      KONG_DECLARATIVE_CONFIG: /tmp/kong.yml
       KONG_DNS_ORDER: LAST,A,CNAME
-      KONG_PLUGINS: request-transformer,cors,key-auth,acl
+      KONG_PLUGINS: cors,key-auth
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY}
+    entrypoint: ["sh", "/deploy/kong.sh"]
     volumes:
-      - ./supabase/kong.yml:/var/lib/kong/kong.yml:ro
+      - ./deploy:/deploy:ro
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
     ports:
-      - "8000:8000"    # HTTP  — Studio + PostgREST + Auth accessible here
-      - "8443:8443"    # HTTPS (if TLS cert is mounted)
+      # Local only: browsers come in over HTTPS through nginx's /supabase/.
+      - "127.0.0.1:8000:8000"
 
   # ── pg-meta (Studio needs this) ──────────────────────────
   meta:
-    image: supabase/postgres-meta:v0.83.2
+    image: public.ecr.aws/supabase/postgres-meta:v1.1.2
     restart: unless-stopped
     depends_on:
       db:
@@ -251,26 +320,19 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     depends_on:
-      db:
+      migrate:
+        condition: service_completed_successfully
+      kong:
         condition: service_healthy
-      auth:
-        condition: service_started
       redis:
         condition: service_healthy
     environment:
-      NODE_ENV: production
+      <<: *app-env
       PORT: 3001
       HEALTH_PORT: 3001
-      REDIS_URL: redis://redis:6379
-      SUPABASE_URL: http://kong:8000
-      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
-      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY}
-      # env.ts requires SUPABASE_JWT_SECRET specifically and exits if it is
-      # absent — passing only JWT_SECRET meant the container never booted.
-      SUPABASE_JWT_SECRET: ${JWT_SECRET}
-      JWT_SECRET: ${JWT_SECRET}
-      FRONTEND_URL: ${SITE_URL}
-      OLLAMA_URL: http://ollama:11434
+      # nginx is the one proxy in front of this. Without it every visitor seems
+      # to come from nginx, and all schools share one login limit.
+      TRUST_PROXY_HOPS: 1
     ports:
       - "127.0.0.1:3001:3001"
     # SIGTERM → drain in-flight requests (src/index.ts) before the container
@@ -303,26 +365,16 @@ services:
     command: ["node", "dist/worker.js"]
     restart: unless-stopped
     depends_on:
-      db:
+      migrate:
+        condition: service_completed_successfully
+      kong:
         condition: service_healthy
-      auth:
-        condition: service_started
       redis:
         condition: service_healthy
     environment:
-      NODE_ENV: production
+      <<: *app-env
       WORKER_PORT: 3002
-      REDIS_URL: redis://redis:6379
       HEALTH_PORT: 3002
-      SUPABASE_URL: http://kong:8000
-      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
-      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY}
-      # env.ts requires SUPABASE_JWT_SECRET specifically and exits if it is
-      # absent — passing only JWT_SECRET meant the container never booted.
-      SUPABASE_JWT_SECRET: ${JWT_SECRET}
-      JWT_SECRET: ${JWT_SECRET}
-      FRONTEND_URL: ${SITE_URL}
-      OLLAMA_URL: http://ollama:11434
     # Long: finishes the book it's mid-way through rather than abandoning it
     # for the stale-lock sweep to restart from scratch 15 minutes later.
     stop_grace_period: 120s
@@ -382,13 +434,24 @@ services:
     entrypoint: >
       sh -c "
         sleep 5 &&
-        ollama pull mxbai-embed-large &&
-        ollama pull llama3.2
+        ollama pull ${OLLAMA_EMBED_MODEL:-mxbai-embed-large} &&
+        ollama pull ${OLLAMA_CHAT_MODEL:-llama3.2}
       "
     environment:
       OLLAMA_HOST: http://ollama:11434
     volumes:
       - ollama_data:/root/.ollama
+
+  # ── TLS certificate check ──────────────────────────────────
+  # Creates a temporary self-signed certificate if none is installed, then exits.
+  certs:
+    image: kong:2.8.1   # already in this stack, and includes openssl
+    user: root
+    restart: "no"
+    entrypoint: ["sh", "/certs.sh"]
+    volumes:
+      - ./deploy/certs.sh:/certs.sh:ro
+      - ./nginx/certs:/certs
 
   # ── Nginx (reverse proxy) ──────────────────────────────────
   nginx:
@@ -397,6 +460,8 @@ services:
     depends_on:
       api:
         condition: service_healthy
+      certs:
+        condition: service_completed_successfully
     ports:
       - "80:80"
       - "443:443"

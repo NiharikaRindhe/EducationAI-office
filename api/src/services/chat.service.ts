@@ -1,4 +1,4 @@
-import { supabaseAdmin } from '../lib/supabase.js';
+import { browserUrl, supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
 import { chatCompletion, chatCompletionStream, StreamInterruptedError, embedText, aiConfigured } from '../lib/ai.js';
 import { withAiSlot } from '../lib/aiSlots.js';
@@ -131,7 +131,7 @@ async function storeChatImage(sessionId: string, imageBase64: string): Promise<s
     .from('chat-uploads')
     .upload(path, Buffer.from(imageBase64, 'base64'), { contentType: 'image/jpeg' });
   if (error) return null; // history loses the thumbnail, the answer still works
-  return supabaseAdmin.storage.from('chat-uploads').getPublicUrl(path).data.publicUrl;
+  return browserUrl(supabaseAdmin.storage.from('chat-uploads').getPublicUrl(path).data.publicUrl);
 }
 
 /** Recent-turn window handed to the LLM alongside the system prompt, so a

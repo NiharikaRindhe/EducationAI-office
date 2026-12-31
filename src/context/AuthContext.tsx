@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { api, ApiClientError, setAccessToken, getAccessToken, setUnauthorizedHandler } from '../lib/api';
+import { api, ApiClientError, setSession, endSession, getAccessToken, setUnauthorizedHandler } from '../lib/api';
 
 export type Role = 'student' | 'teacher' | 'school_admin' | 'lab_incharge' | 'super_admin';
 
@@ -46,6 +46,7 @@ export interface AuthUser {
 
 interface LoginResponse {
   accessToken: string;
+  refreshToken: string;
   role: Role;
   schoolId: string | null;
   fullName: string;
@@ -78,10 +79,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const me = await api.get<AuthUser>('/auth/me');
       setUser(me);
-    } catch {
+    } catch (err) {
       // Token expired/invalid — a lab-period-scoped session naturally does
       // this; just drop back to logged-out rather than surfacing an error.
-      setAccessToken(null);
+      // A network blip is different: keep the session so a reload recovers it.
+      if (err instanceof ApiClientError && err.status < 500) setSession(null);
       setUser(null);
     }
   }, []);
@@ -102,20 +104,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = useCallback(async (loginId: string, password: string) => {
     const result = await api.post<LoginResponse>('/auth/login', { loginId, password }, { skipAuth: true });
-    setAccessToken(result.accessToken);
+    setSession(result);
     await refreshUser();
     return result.redirectPath;
   }, [refreshUser]);
 
   const pinLogin = useCallback(async (schoolCode: string, studentId: string, pin: string) => {
     const result = await api.post<LoginResponse>('/auth/pin-login', { schoolCode, studentId, pin }, { skipAuth: true });
-    setAccessToken(result.accessToken);
+    setSession(result);
     await refreshUser();
     return result.redirectPath;
   }, [refreshUser]);
 
   const logout = useCallback(() => {
-    setAccessToken(null);
+    endSession();
     setUser(null);
   }, []);
 

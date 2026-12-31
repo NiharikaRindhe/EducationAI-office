@@ -1,14 +1,14 @@
 import { z } from 'zod';
 
 export const studentCsvRowSchema = z.object({
-  full_name: z.string().min(2),
+  full_name: z.string().trim().min(2, 'Name must have at least 2 characters'),
   class_num: z.coerce.number().int().min(1).max(10),
   section: z.string().min(1).max(4).default('A'),
   roll_number: z.string().optional(),
 });
 
 export const teacherCsvRowSchema = z.object({
-  full_name: z.string().min(2),
+  full_name: z.string().trim().min(2, 'Name must have at least 2 characters'),
   employee_id: z.string().optional(),
   specialization: z.string().optional(),
   // Pipe-separated in the CSV, e.g. "6|7|8"
@@ -26,14 +26,14 @@ export const teacherCsvRowSchema = z.object({
 });
 
 export const addSingleStudentSchema = z.object({
-  fullName: z.string().min(2),
+  fullName: z.string().trim().min(2, 'Name must have at least 2 characters'),
   classNum: z.number().int().min(1).max(10),
   section: z.string().min(1).max(4).default('A'),
   rollNumber: z.string().optional(),
 });
 
 export const addSingleTeacherSchema = z.object({
-  fullName: z.string().min(2),
+  fullName: z.string().trim().min(2, 'Name must have at least 2 characters'),
   employeeId: z.string().optional(),
   specialization: z.string().optional(),
   classesTaught: z.array(z.number().int().min(1).max(10)).default([]),
@@ -53,7 +53,7 @@ export const addSingleTeacherSchema = z.object({
  */
 export const updateStudentProfileSchema = z
   .object({
-    fullName: z.string().min(2).max(120).optional(),
+    fullName: z.string().trim().min(2, 'Name must have at least 2 characters').max(120).optional(),
     classNum: z.number().int().min(1).max(10).optional(),
     section: z.string().min(1).max(4).optional(),
     rollNumber: z.string().max(20).nullable().optional(),
@@ -63,7 +63,7 @@ export const updateStudentProfileSchema = z
 /** Same reasoning as students: identity and assignment only, never credentials. */
 export const updateTeacherProfileSchema = z
   .object({
-    fullName: z.string().min(2).max(120).optional(),
+    fullName: z.string().trim().min(2, 'Name must have at least 2 characters').max(120).optional(),
     employeeId: z.string().max(40).nullable().optional(),
     specialization: z.string().max(80).nullable().optional(),
     classesTaught: z.array(z.number().int().min(1).max(10)).optional(),
@@ -76,7 +76,7 @@ export const setStaffActiveSchema = z.object({
 });
 
 export const addSingleLabInchargeSchema = z.object({
-  fullName: z.string().min(2),
+  fullName: z.string().trim().min(2, 'Name must have at least 2 characters'),
 });
 
 export const addSectionSchema = z.object({

@@ -1,0 +1,44 @@
+# API gateway in front of the Supabase services. {{…}} is filled in by kong.sh.
+_format_version: "2.1"
+
+consumers:
+  - username: anon
+    keyauth_credentials:
+      - key: "{{ANON_KEY}}"
+  - username: service_role
+    keyauth_credentials:
+      - key: "{{SERVICE_KEY}}"
+
+services:
+  - name: auth
+    url: http://auth:9999/
+    routes:
+      - name: auth
+        strip_path: true
+        paths: [/auth/v1/]
+    plugins:
+      - name: cors
+      - name: key-auth
+        config: { hide_credentials: false }
+
+  - name: rest
+    url: http://rest:3000/
+    routes:
+      - name: rest
+        strip_path: true
+        paths: [/rest/v1/]
+    plugins:
+      - name: cors
+      - name: key-auth
+        config: { hide_credentials: true }
+
+  # No key check: browsers open public images and signed textbook links
+  # directly. Storage enforces its own access rules on everything else.
+  - name: storage
+    url: http://storage:5000/
+    routes:
+      - name: storage
+        strip_path: true
+        paths: [/storage/v1/]
+    plugins:
+      - name: cors

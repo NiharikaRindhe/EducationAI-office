@@ -186,6 +186,12 @@ export async function getExamPaper(studentId: string, examId: string) {
     questions: sanitized,
     savedAnswers: existingAnswers ?? [],
     startedAt: submission.started_at,
+    // Time left by the SERVER's clock. The browser used to work this out from
+    // its own clock, so a lab PC set an hour fast submitted a blank paper.
+    // Null = no time limit.
+    secondsRemaining: submission.deadline_at
+      ? Math.max(0, Math.floor((new Date(submission.deadline_at as string).getTime() - Date.now()) / 1000))
+      : null,
   };
 }
 

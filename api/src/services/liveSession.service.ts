@@ -232,11 +232,13 @@ export async function getActiveSessionForStudent(schoolId: string, classNum: num
   return data?.[0] ?? null;
 }
 
-export async function joinSession(studentId: string, sessionId: string) {
+export async function joinSession(studentId: string, schoolId: string, sessionId: string) {
   const { data: session } = await supabaseAdmin
     .from('live_sessions')
     .select('id')
     .eq('id', sessionId)
+    // The id comes from the client: another school's class must not be joinable.
+    .eq('school_id', schoolId)
     .eq('is_active', true)
     .maybeSingle();
   if (!session) throw new ApiError('NOT_FOUND', 'No active session with that id');

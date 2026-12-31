@@ -13,12 +13,31 @@ export class ApiClientError extends Error {
   }
 }
 
-let accessToken: string | null = localStorage.getItem('eduai_access_token');
+const ACCESS_KEY = 'eduai_access_token';
+const REFRESH_KEY = 'eduai_refresh_token';
 
-export function setAccessToken(token: string | null) {
-  accessToken = token;
-  if (token) localStorage.setItem('eduai_access_token', token);
-  else localStorage.removeItem('eduai_access_token');
+let accessToken: string | null = localStorage.getItem(ACCESS_KEY);
+
+/** Store (or, with null, forget) the signed-in session. */
+export function setSession(session: { accessToken: string; refreshToken?: string } | null) {
+  accessToken = session?.accessToken ?? null;
+  if (session) localStorage.setItem(ACCESS_KEY, session.accessToken);
+  else localStorage.removeItem(ACCESS_KEY);
+  if (session?.refreshToken) localStorage.setItem(REFRESH_KEY, session.refreshToken);
+  else localStorage.removeItem(REFRESH_KEY);
+}
+
+/** Forget the session here and end it on the server, so a token copied off a
+ *  shared lab computer stops working. Signing out never waits on the network. */
+export function endSession() {
+  const token = accessToken;
+  setSession(null);
+  if (!token) return;
+  void fetch(`${API_URL}/auth/logout`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    keepalive: true,
+  }).catch(() => { /* offline — the session still expires on its own */ });
 }
 
 export function getAccessToken() {
@@ -41,8 +60,69 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null) {
 
 function handleSessionExpired() {
   sessionStorage.setItem('eduai_login_reason', 'token-expired');
-  setAccessToken(null);
+  setSession(null);
   onUnauthorized?.();
+}
+
+type RefreshOutcome = 'renewed' | 'dead' | 'unavailable';
+let refreshInFlight: Promise<RefreshOutcome> | null = null;
+
+/** Access tokens live for an hour. Swap the stored refresh token for a new one
+ *  so a lesson (or an exam) longer than that is not cut off. Requests that fail
+ *  together share one renewal. */
+function renewSession(failedToken: string): Promise<RefreshOutcome> {
+  // Another tab may already have renewed it.
+  const stored = localStorage.getItem(ACCESS_KEY);
+  if (stored && stored !== failedToken) {
+    accessToken = stored;
+    return Promise.resolve('renewed');
+  }
+  refreshInFlight ??= (async (): Promise<RefreshOutcome> => {
+    const refreshToken = localStorage.getItem(REFRESH_KEY);
+    if (!refreshToken) return 'dead';
+    try {
+      const res = await fetch(`${API_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      });
+      if (res.status === 401) return 'dead';
+      if (!res.ok) return 'unavailable';
+      const next = (await res.json()) as { accessToken: string; refreshToken: string };
+      // Signed out while this was in flight: do not sign them back in.
+      if (localStorage.getItem(REFRESH_KEY) !== refreshToken) return 'dead';
+      setSession(next);
+      return 'renewed';
+    } catch {
+      return 'unavailable';
+    }
+  })().finally(() => { refreshInFlight = null; });
+  return refreshInFlight;
+}
+
+/** fetch() with the signed-in user's token: renews an expired session once and
+ *  repeats the request, and drops back to login only when the session is
+ *  genuinely over. Every authenticated call in the app goes through this. */
+export async function authorizedFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const send = (token: string | null) => {
+    const headers = new Headers(init.headers);
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    return fetch(url, { ...init, headers });
+  };
+  const token = accessToken;
+  const res = await send(token);
+  if (res.status !== 401 || !token) return res;
+
+  const outcome = await renewSession(token);
+  if (outcome === 'unavailable') return res;
+  if (outcome === 'renewed') {
+    const retried = await send(accessToken);
+    if (retried.status !== 401) return retried;
+    handleSessionExpired();
+    return retried;
+  }
+  handleSessionExpired();
+  return res;
 }
 
 interface RequestOptions {
@@ -51,6 +131,8 @@ interface RequestOptions {
   query?: Record<string, string | number | boolean | undefined>;
   /** Skip attaching the Authorization header (login/pin-roster/pin-login are called before a token exists). */
   skipAuth?: boolean;
+  /** Let the request outlive the page (a last save while the tab closes). */
+  keepalive?: boolean;
 }
 
 function buildUrl(path: string, query?: RequestOptions['query']): string {
@@ -64,15 +146,17 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const wasAuthenticated = !options.skipAuth && Boolean(accessToken);
   const headers: Record<string, string> = {};
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
-  if (wasAuthenticated) headers.Authorization = `Bearer ${accessToken}`;
 
-  const res = await fetch(buildUrl(path, options.query), {
+  // skipAuth calls (login itself) return 401 for wrong credentials, which is a
+  // normal login-form error, not a reason to renew or end a session.
+  const send = options.skipAuth ? fetch : authorizedFetch;
+  const res = await send(buildUrl(path, options.query), {
     method: options.method ?? 'GET',
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    keepalive: options.keepalive,
   });
 
   if (res.status === 204) return undefined as T;
@@ -81,10 +165,6 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const payload = isJson ? await res.json().catch(() => null) : null;
 
   if (!res.ok) {
-    // Only a 401 on a request that WAS carrying a token means "your session
-    // died" — skipAuth calls (login itself) return 401 for wrong credentials,
-    // which is a normal login-form error, not a reason to log anyone out.
-    if (res.status === 401 && wasAuthenticated) handleSessionExpired();
     const err = payload?.error;
     throw new ApiClientError(err?.code ?? 'UNKNOWN', err?.message ?? res.statusText, res.status, err?.details);
   }
@@ -115,13 +195,14 @@ async function postStream<TSource = unknown, TImage = unknown>(
   onDelta: (delta: string) => void,
   signal?: AbortSignal,
 ): Promise<ChatStreamDone<TSource, TImage>> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-
-  const res = await fetch(buildUrl(path), { method: 'POST', headers, body: JSON.stringify(body), signal });
+  const res = await authorizedFetch(buildUrl(path), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
 
   if (!res.ok) {
-    if (res.status === 401 && accessToken) handleSessionExpired();
     const payload = await res.json().catch(() => null);
     const err = payload?.error;
     throw new ApiClientError(err?.code ?? 'UNKNOWN', err?.message ?? res.statusText, res.status, err?.details);
@@ -188,17 +269,15 @@ export const api = {
   post: <T>(path: string, body?: unknown, opts?: Partial<RequestOptions>) =>
     request<T>(path, { method: 'POST', body, ...opts }),
   postStream,
-  put: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PUT', body }),
+  put: <T>(path: string, body?: unknown, opts?: Partial<RequestOptions>) =>
+    request<T>(path, { method: 'PUT', body, ...opts }),
   patch: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PATCH', body }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
   /** For endpoints returning a binary blob (CSV export, etc.) rather than
    *  JSON. Takes a query so an export can carry the same filters the
    *  on-screen table is using. */
   async download(path: string, query?: RequestOptions['query']): Promise<Blob> {
-    const headers: Record<string, string> = {};
-    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-    const res = await fetch(buildUrl(path, query), { headers });
-    if (res.status === 401 && accessToken) handleSessionExpired();
+    const res = await authorizedFetch(buildUrl(path, query));
     if (!res.ok) throw new ApiClientError('DOWNLOAD_FAILED', res.statusText, res.status);
     return res.blob();
   },
@@ -210,10 +289,11 @@ export const api = {
     path: string,
     body: unknown,
   ): Promise<{ blob: Blob; filename: string | null; headers: Headers }> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-    const res = await fetch(buildUrl(path), { method: 'POST', headers, body: JSON.stringify(body) });
-    if (res.status === 401 && accessToken) handleSessionExpired();
+    const res = await authorizedFetch(buildUrl(path), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
     if (!res.ok) {
       let message = res.statusText;
       try {
@@ -241,10 +321,11 @@ export const api = {
       for (const [key, value] of Object.entries(fields)) formData.append(key, value);
     }
 
-    return new Promise<T>((resolve, reject) => {
+    const attempt = (canRenew: boolean): Promise<T> => new Promise<T>((resolve, reject) => {
+      const token = accessToken;
       const xhr = new XMLHttpRequest();
       xhr.open('POST', buildUrl(path));
-      if (accessToken) xhr.setRequestHeader('Authorization', `Bearer ${accessToken}`);
+      if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
 
       if (onProgress) {
         xhr.upload.addEventListener('progress', (e) => {
@@ -256,7 +337,15 @@ export const api = {
         const payload = (() => {
           try { return JSON.parse(xhr.responseText); } catch { return null; }
         })();
-        if (xhr.status === 401 && accessToken) handleSessionExpired();
+        if (xhr.status === 401 && token && canRenew) {
+          void renewSession(token).then((outcome) => {
+            if (outcome === 'renewed') return resolve(attempt(false));
+            if (outcome === 'dead') handleSessionExpired();
+            reject(new ApiClientError('UNAUTHORIZED', payload?.error?.message ?? 'Please sign in again', 401));
+          });
+          return;
+        }
+        if (xhr.status === 401 && token) handleSessionExpired();
         if (xhr.status >= 200 && xhr.status < 300) {
           resolve(payload as T);
           return;
@@ -269,5 +358,6 @@ export const api = {
 
       xhr.send(formData);
     });
+    return attempt(true);
   },
 };

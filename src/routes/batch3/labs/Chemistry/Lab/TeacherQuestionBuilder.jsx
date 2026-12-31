@@ -1,3 +1,4 @@
+import { authorizedFetch } from "../../../../../lib/api";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -24,11 +25,7 @@ import {
 // calls the teacher route, with the bearer token every platform route needs.
 const API = `${import.meta.env.VITE_API_URL ?? "http://localhost:4000/api"}/teacher/chemistry`;
 const authHeaders = () => {
-  const token = localStorage.getItem("eduai_access_token");
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
+  return { "Content-Type": "application/json" };
 };
 
 // Helper to extract chemical element symbols from formula string
@@ -647,7 +644,7 @@ export default function TeacherQuestionBuilder() {
 
     try {
       const parsedElements = extractElementsFromFormula(rawFormula);
-      const res = await fetch(`${API}/craft_compound`, {
+      const res = await authorizedFetch(`${API}/craft_compound`, {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({

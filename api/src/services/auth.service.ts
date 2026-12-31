@@ -7,6 +7,7 @@ import { revokeUserSessions, revokeOtherUserSessions } from '../lib/sessions.js'
 import { writeAuditLog } from './auditLog.service.js';
 import type { LoginInput, PinLoginInput, PinRosterQuery } from '../schemas/auth.schema.js';
 import type { AuthUser, Role } from '../types/index.js';
+import { joinSession } from './liveSession.service.js';
 import { internalAuthEmail, normaliseLoginId } from '../lib/loginIds.js';
 
 /** Fire-and-forget — powers the School/Super Admin "active logins" panels.
@@ -168,12 +169,37 @@ export async function login({ loginId, email: rawEmail, password }: LoginInput):
   };
 }
 
+/**
+ * Swap a refresh token for a new access token, so a lesson longer than the
+ * access token's one-hour life is not cut off. This never extends the absolute
+ * session limit: requireAuth measures that from when the session started.
+ */
+export async function refreshSession(refreshToken: string) {
+  const { data, error } = await supabaseAnon.auth.refreshSession({ refresh_token: refreshToken });
+  if (error || !data.session) {
+    // A refused token is 4xx. Anything else is an outage, and must not be
+    // reported as a dead session or the browser would sign everyone out.
+    if (error && !(error.status && error.status >= 400 && error.status < 500 && error.status !== 429)) {
+      throw new ApiError('SERVICE_UNAVAILABLE', 'Sign-in is temporarily unavailable — please try again shortly.', error.message);
+    }
+    throw new ApiError('UNAUTHORIZED', 'Session expired — please sign in again');
+  }
+  return { accessToken: data.session.access_token, refreshToken: data.session.refresh_token };
+}
+
+/** End this one session on the server. Clearing the browser's copy alone left
+ *  the token usable by anyone who had copied it off a shared computer. */
+export async function logout(accessToken: string): Promise<void> {
+  const { error } = await supabaseAdmin.auth.admin.signOut(accessToken, 'local');
+  if (error) logger.warn({ err: error.message }, 'Failed to end session on logout');
+}
+
 // ─────────────────────────────────────────────────────────────
 //  BATCH 1 — name-pick + PIN login. Only surfaces students (and only
 //  succeeds) while a live session is running for their class/section:
 //  outside class time there is nothing to log into.
 // ─────────────────────────────────────────────────────────────
-async function requireActiveSessionFor(schoolId: string, classNum: number, section: string) {
+async function requireActiveSessionFor(schoolId: string, classNum: number, section: string): Promise<string> {
   // .limit(1) rather than .maybeSingle() — see liveSession.service.ts
   // getActiveSessionForStudent for why: this gate must degrade to "found a
   // live session" rather than hard-error the moment more than one row ever
@@ -187,11 +213,13 @@ async function requireActiveSessionFor(schoolId: string, classNum: number, secti
     .eq('class_num', classNum)
     .eq('section', section)
     .eq('is_active', true)
+    .order('started_at', { ascending: false })
     .limit(1);
 
   if (!data || data.length === 0) {
     throw new ApiError('FORBIDDEN', 'No class is live right now — ask your teacher to start the session');
   }
+  return data[0]!.id as string;
 }
 
 async function resolveSchoolId(schoolCode: string): Promise<string> {
@@ -240,7 +268,7 @@ export async function pinLogin({ schoolCode, studentId, pin }: PinLoginInput): P
   const sp = Array.isArray(profile.student_profiles) ? profile.student_profiles[0] : profile.student_profiles;
   if (!sp?.pin_hash) throw new ApiError('UNAUTHORIZED', 'This student has no PIN set');
 
-  await requireActiveSessionFor(schoolId, sp.class_num, sp.section);
+  const liveSessionId = await requireActiveSessionFor(schoolId, sp.class_num, sp.section);
 
   const pinMatches = await bcrypt.compare(pin, sp.pin_hash);
   if (!pinMatches) throw new ApiError('UNAUTHORIZED', 'Incorrect PIN');
@@ -277,6 +305,13 @@ export async function pinLogin({ schoolCode, studentId, pin }: PinLoginInput): P
   }
 
   recordLoginEvent(studentId, schoolId, 'student', 'pin');
+
+  // Classes 1-4 can only sign in while their class is live, and their home
+  // screen has no join button, so signing in IS joining. Without this the
+  // teacher's register showed nobody. Never allowed to fail the login.
+  await joinSession(studentId, schoolId, liveSessionId).catch((err: unknown) => {
+    logger.warn({ err: err instanceof Error ? err.message : String(err) }, 'Could not add student to the live class');
+  });
 
   await revokeOtherUserSessions(studentId, 'pin_login_single_session', {
     actorId: studentId,
@@ -319,7 +354,8 @@ export async function changeOwnPassword(
   });
   if (verifyError) {
     if (isCredentialRejection(verifyError)) {
-      throw new ApiError('UNAUTHORIZED', 'Current password is incorrect');
+      // Not a 401: the session is fine, and the browser signs out on a 401.
+      throw new ApiError('VALIDATION_ERROR', 'Current password is incorrect');
     }
     throw new ApiError('SERVICE_UNAVAILABLE', 'Could not verify your current password — please try again shortly.', verifyError.message);
   }

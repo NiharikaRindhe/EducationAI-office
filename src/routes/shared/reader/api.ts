@@ -39,7 +39,7 @@
 //    from the bearer token. There is no localStorage fallback: a note
 //    write failure is a real error now, not a silent local-only save.
 
-import { getAccessToken } from '../../../lib/api.js'
+import { authorizedFetch } from '../../../lib/api.js'
 import { resolveSimBrief, type SimBrief, type SimSpec } from '@sim/shared'
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api'
@@ -186,12 +186,10 @@ function simBase(): string {
 /** Rewrites the portal-agnostic `/sim/...` paths below onto the caller's
  *  own router prefix. */
 async function authedFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  const token = getAccessToken()
   const headers = new Headers(init.headers)
   if (!headers.has('Content-Type') && init.body) headers.set('Content-Type', 'application/json')
-  if (token) headers.set('Authorization', `Bearer ${token}`)
   const resolved = path.startsWith('/sim/') ? `${simBase()}${path}` : path
-  return fetch(`${API_URL}${resolved}`, { ...init, headers })
+  return authorizedFetch(`${API_URL}${resolved}`, { ...init, headers })
 }
 
 async function readJson<T>(res: Response, fallbackMessage: string): Promise<T> {
