@@ -269,7 +269,7 @@ export async function getStudentCurriculum(studentId: string) {
   // 1. Fetch all curriculum chapters for this class
   const { data: chapters, error: chError } = await supabaseAdmin
     .from('curriculum_chapters')
-    .select('chapter_ref, subject, chapter_num, title')
+    .select('chapter_ref, subject, chapter_num, title, book')
     .eq('class_num', classNum)
     .order('subject')
     .order('chapter_num');
@@ -319,6 +319,7 @@ export async function getStudentCurriculum(studentId: string) {
       subject: ch.subject,
       chapterNum: ch.chapter_num,
       title: ch.title,
+      book: ch.book as string | null,
       games: chGames,
       stars: maxStars,
       completed: chGames.length > 0 && chGames.every(g => g.stars >= 2)

@@ -321,7 +321,7 @@ export const NumberHopEngine: React.FC<NumberHopEngineProps> = ({ game, isPreRea
 
       {/* Problem card */}
       <div className="w-full px-6 py-4 text-center" style={{ borderRadius: T.radius.md, background: T.surface.sunk }}>
-        {!isPreReader && <p className="text-xs font-black tracking-widest mb-1" style={{ color: '#DB9A00' }}>{LEVEL_CONFIGS[levelIdx].label}</p>}
+        {!isPreReader && <p className="text-sm font-black tracking-wide mb-1" style={{ color: '#DB9A00' }}>{LEVEL_CONFIGS[levelIdx].label}</p>}
         <p className="font-display font-black text-2xl" style={{ color: T.ink.strong }}>{problemStr}</p>
       </div>
 
@@ -339,7 +339,7 @@ export const NumberHopEngine: React.FC<NumberHopEngineProps> = ({ game, isPreRea
           onClick={undo}
           disabled={hops.length === 0}
           aria-label="Undo last hop"
-          className="font-display font-black text-xs transition-all"
+          className="font-display font-black text-sm transition-all"
           style={{
             width: 64, height: 56, borderRadius: T.radius.sm,
             background: hops.length > 0 ? '#FDEDEC' : T.surface.sunk,
@@ -356,7 +356,7 @@ export const NumberHopEngine: React.FC<NumberHopEngineProps> = ({ game, isPreRea
       {/* Answer choices */}
       {!checked && (
         <div className="w-full flex flex-col items-center gap-3">
-          <p className="text-xs font-bold text-center" style={{ color: T.ink.faint }}>
+          <p className="text-sm font-bold text-center" style={{ color: T.ink.faint }}>
             {hops.length === 0
               ? 'Hop the frog, then pick your answer.'
               : puzzle.type === 'missing'

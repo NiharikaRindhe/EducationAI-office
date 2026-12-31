@@ -33,9 +33,9 @@ export const T = {
     /** Body and heading text on light surfaces. */
     strong: '#17425F',
     /** Secondary text — labels, captions, counts. */
-    muted: '#6E93AC',
-    /** Tertiary — only for text that may be missed without harm. */
-    faint: '#9DB8CA',
+    muted: '#4A6F87',
+    /** Tertiary. Still 4.5:1 on white: old lab monitors wash out anything paler. */
+    faint: '#52778F',
   },
   surface: {
     card: '#FFFFFF',
@@ -147,7 +147,7 @@ export const SectionTitle: React.FC<{
         {title}
       </h2>
       {hint && (
-        <p className="text-xs sm:text-sm font-semibold mt-0.5" style={{ color: T.ink.muted }}>
+        <p className="text-sm font-semibold mt-0.5" style={{ color: T.ink.muted }}>
           {hint}
         </p>
       )}
@@ -293,7 +293,7 @@ export const ActionTile: React.FC<{
     {/* A couple of sparkles in the tile's own colour, so a soft panel still
         reads as somewhere to go rather than a plain swatch. */}
     <span aria-hidden="true" className="absolute top-4 left-4 text-sm select-none" style={{ color: accent, opacity: 0.4 }}>✦</span>
-    <span aria-hidden="true" className="absolute top-9 right-5 text-xs select-none" style={{ color: accent, opacity: 0.3 }}>✦</span>
+    <span aria-hidden="true" className="absolute top-9 right-5 text-sm select-none" style={{ color: accent, opacity: 0.3 }}>✦</span>
 
     {/* Count of things waiting behind this door — only when there are any. */}
     {badge !== undefined && badge > 0 && (
@@ -320,7 +320,7 @@ export const ActionTile: React.FC<{
     </span>
 
     {subtitle && (
-      <span className="font-bold text-xs leading-snug mt-1 px-1" style={{ color: T.ink.muted }}>
+      <span className="font-bold text-sm leading-snug mt-1 px-1" style={{ color: T.ink.muted }}>
         {subtitle}
       </span>
     )}
@@ -343,14 +343,14 @@ export const ActionTile: React.FC<{
             }}
           />
         </span>
-        <span className="font-display font-black text-[11px] whitespace-nowrap" style={{ color: accent }}>
+        <span className="font-display font-black text-sm whitespace-nowrap" style={{ color: T.ink.strong }}>
           {meter.readout ?? `${meter.value}/${meter.max}`}
         </span>
       </span>
     ) : caption ? (
       <span
-        className="mt-3 px-3 py-1.5 font-display font-black text-[11px]"
-        style={{ borderRadius: 999, background: '#FFFFFF', color: accent, border: `1px solid color-mix(in srgb, ${accent} 24%, white)` }}
+        className="mt-3 px-3 py-1.5 font-display font-black text-sm"
+        style={{ borderRadius: 999, background: '#FFFFFF', color: T.ink.strong, border: `1px solid color-mix(in srgb, ${accent} 24%, white)` }}
       >
         {caption}
       </span>
@@ -370,7 +370,7 @@ export const StatChip: React.FC<{ emoji: string; artKey?: string; label: string;
   >
     <Pic emoji={emoji} name={artKey} size={22} />
     <span className="leading-none">
-      <span className="block text-[9px] font-black tracking-[.14em] mb-0.5" style={{ color: T.ink.faint }}>
+      <span className="block text-sm font-black tracking-[.14em] mb-0.5" style={{ color: T.ink.faint }}>
         {label}
       </span>
       <span className="block font-display font-black text-base" style={{ color: T.ink.strong }}>

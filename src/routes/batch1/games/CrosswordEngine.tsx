@@ -218,8 +218,8 @@ export const CrosswordEngine: React.FC<CrosswordEngineProps> = ({ game, isPreRea
             >
               <Pic emoji={word.emoji} size={30} />
               <div>
-                {!isPreReader && <p className="text-xs" style={{ color: T.ink.muted }}>{word.clue}</p>}
-                {isActive && <p className="text-xs font-display font-black mt-0.5 tracking-widest" style={{ color: '#DB9A00' }}>{word.answer.split('').join(' · ')}</p>}
+                {!isPreReader && <p className="text-sm" style={{ color: T.ink.muted }}>{word.clue}</p>}
+                {isActive && <p className="text-sm font-display font-black mt-0.5 tracking-wide" style={{ color: '#DB9A00' }}>{word.answer.split('').join(' · ')}</p>}
               </div>
             </button>
           );
@@ -267,7 +267,7 @@ export const CrosswordEngine: React.FC<CrosswordEngineProps> = ({ game, isPreRea
       {!won && (
         <>
           {!isPreReader && (
-            <Button tone="quiet" onClick={giveHint} className="text-xs px-5" icon={<Lightbulb size={14} style={{ color: '#DB9A00' }} />}>
+            <Button tone="quiet" onClick={giveHint} className="text-sm px-5" icon={<Lightbulb size={14} style={{ color: '#DB9A00' }} />}>
               Hint
             </Button>
           )}

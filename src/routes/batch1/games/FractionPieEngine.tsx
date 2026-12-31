@@ -164,7 +164,7 @@ export const FractionPieEngine: React.FC<FractionPieEngineProps> = ({ game, isPr
 
       {/* Target */}
       <div className="flex flex-col items-center gap-1 px-8 py-4" style={{ borderRadius: T.radius.md, background: T.surface.sunk }}>
-        {!isPreReader && <span className="text-[10px] font-black tracking-widest uppercase" style={{ color: '#DB9A00' }}>Build this fraction</span>}
+        {!isPreReader && <span className="text-sm font-black tracking-wide uppercase" style={{ color: '#DB9A00' }}>Build this fraction</span>}
         <div className="text-3xl font-display font-black flex flex-col items-center leading-none" style={{ color: T.ink.strong }}>
           <span className="border-b-2 px-2 pb-1" style={{ borderColor: T.ink.strong }}>{num}</span>
           <span className="px-2 pt-1">{den}</span>
@@ -175,7 +175,7 @@ export const FractionPieEngine: React.FC<FractionPieEngineProps> = ({ game, isPr
         {/* Controls */}
         <div className="flex flex-col gap-3 w-full lg:w-64 shrink-0">
           <div className="bg-white p-4" style={{ borderRadius: T.radius.sm, boxShadow: T.shadow.card }}>
-            <p className="text-[10px] font-black tracking-widest uppercase mb-1" style={{ color: T.ink.faint }}>Your build</p>
+            <p className="text-sm font-black tracking-wide uppercase mb-1" style={{ color: T.ink.faint }}>Your build</p>
             <div className="text-2xl font-display font-black flex flex-col items-center leading-none w-fit" style={{ color: T.ink.strong }}>
               <span className="border-b-2 px-2 pb-0.5" style={{ borderColor: T.ink.strong }}>{totalShaded}</span>
               <span className="px-2 pt-0.5">{slices}</span>
@@ -183,15 +183,15 @@ export const FractionPieEngine: React.FC<FractionPieEngineProps> = ({ game, isPr
           </div>
 
           <div className="p-4" style={{ borderRadius: T.radius.sm, background: T.surface.sunk }}>
-            <p className="text-[10px] font-black tracking-widest uppercase mb-2" style={{ color: T.ink.muted }}>Slices (denominator)</p>
+            <p className="text-sm font-black tracking-wide uppercase mb-2" style={{ color: T.ink.muted }}>Slices (denominator)</p>
             <input type="range" min={2} max={8} value={slices} onChange={onSliderChange} className="w-full accent-amber-500 cursor-pointer" />
           </div>
 
           <div className="flex gap-2">
-            <Button tone="quiet" onClick={() => reset()} className="flex-1 text-xs px-3" icon={<RotateCcw size={13} />}>
+            <Button tone="quiet" onClick={() => reset()} className="flex-1 text-sm px-3" icon={<RotateCcw size={13} />}>
               Reset
             </Button>
-            <Button tone="primary" onClick={checkAnswer} className="flex-1 text-xs px-3" icon={<Check size={13} />}>
+            <Button tone="primary" onClick={checkAnswer} className="flex-1 text-sm px-3" icon={<Check size={13} />}>
               Check
             </Button>
           </div>
@@ -200,7 +200,7 @@ export const FractionPieEngine: React.FC<FractionPieEngineProps> = ({ game, isPr
             <div className="px-4 py-3 text-center anim-fade-up" style={{ borderRadius: T.radius.sm, background: '#EAFBF0', border: '2px solid #A8E8BC' }}>
               <p className="font-display font-black text-sm" style={{ color: '#1B7F41' }}>🎉 Correct!</p>
               <div className="mt-2 flex justify-center">
-                <Button tone="amber" onClick={nextChallenge} className="text-xs px-4">
+                <Button tone="amber" onClick={nextChallenge} className="text-sm px-4">
                   {isLast ? 'Finish' : 'Next →'}
                 </Button>
               </div>
@@ -209,9 +209,9 @@ export const FractionPieEngine: React.FC<FractionPieEngineProps> = ({ game, isPr
           {result === 'wrong' && (
             <div className="px-4 py-3 text-center anim-fade-up" style={{ borderRadius: T.radius.sm, background: '#FDEDEC', border: '2px solid #F5B3AD' }}>
               <p className="font-display font-black text-sm" style={{ color: '#B23930' }}>Not quite!</p>
-              <p className="text-[11px] mt-1" style={{ color: '#C0362E' }}>{slices !== den ? `Slider should be at ${den}.` : `You shaded ${totalShaded} — need ${num}.`}</p>
+              <p className="text-sm mt-1" style={{ color: '#C0362E' }}>{slices !== den ? `Slider should be at ${den}.` : `You shaded ${totalShaded} — need ${num}.`}</p>
               <div className="mt-2 flex justify-center">
-                <Button tone="quiet" onClick={() => reset()} className="text-xs px-4">Try Again</Button>
+                <Button tone="quiet" onClick={() => reset()} className="text-sm px-4">Try Again</Button>
               </div>
             </div>
           )}
@@ -248,7 +248,7 @@ export const FractionPieEngine: React.FC<FractionPieEngineProps> = ({ game, isPr
                   </button>
                 )}
               </div>
-              <span className="text-[11px] font-semibold" style={{ color: T.ink.faint }}>
+              <span className="text-sm font-semibold" style={{ color: T.ink.faint }}>
                 {pie.shaded.size}/{slices}
               </span>
             </div>
@@ -257,7 +257,7 @@ export const FractionPieEngine: React.FC<FractionPieEngineProps> = ({ game, isPr
             <button
               type="button"
               onClick={addPie}
-              className="w-[140px] h-[140px] flex flex-col items-center justify-center gap-1.5 font-display font-bold text-xs"
+              className="w-[140px] h-[140px] flex flex-col items-center justify-center gap-1.5 font-display font-bold text-sm"
               style={{ borderRadius: '50%', border: '2px dashed #FCD9A8', background: '#FFF8EE', color: '#DB9A00' }}
             >
               <Plus size={22} />

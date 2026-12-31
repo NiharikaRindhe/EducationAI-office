@@ -162,7 +162,7 @@ export const GridSplitterEngine: React.FC<GridSplitterEngineProps> = ({ game, is
 
       <div className="w-full px-6 py-4 text-center" style={{ borderRadius: T.radius.md, background: T.surface.sunk }}>
         <p className="font-display font-black text-2xl" style={{ color: T.ink.strong }}>{cols} × {rows} = ?</p>
-        {!isPreReader && <p className="text-xs mt-1" style={{ color: T.ink.faint }}>Split the grid to make it easier!</p>}
+        {!isPreReader && <p className="text-sm mt-1" style={{ color: T.ink.faint }}>Split the grid to make it easier!</p>}
       </div>
 
       <div className="bg-white p-4 flex flex-col items-center gap-2" style={{ borderRadius: T.radius.md, boxShadow: T.shadow.card }}>
@@ -195,12 +195,12 @@ export const GridSplitterEngine: React.FC<GridSplitterEngineProps> = ({ game, is
 
       <div className="w-full flex items-center gap-3">
         <div className="flex-1 bg-white px-4 py-3 flex flex-col gap-0.5" style={{ borderRadius: T.radius.sm, border: `2px solid ${LEFT_COLOR.border}`, boxShadow: T.shadow.card }}>
-          <span className="text-[9px] font-display font-black uppercase" style={{ color: LEFT_COLOR.bg }}>Left</span>
+          <span className="text-sm font-display font-black uppercase" style={{ color: LEFT_COLOR.bg }}>Left</span>
           <span className="font-display font-black text-lg" style={{ color: LEFT_COLOR.text }}>{leftCols} × {rows} = {leftProd}</span>
         </div>
         <div className="w-8 h-8 rounded-full flex items-center justify-center font-black shrink-0" style={{ background: T.surface.sunk, color: T.ink.faint }}>+</div>
         <div className="flex-1 bg-white px-4 py-3 flex flex-col gap-0.5" style={{ borderRadius: T.radius.sm, border: `2px solid ${RIGHT_COLOR.border}`, boxShadow: T.shadow.card }}>
-          <span className="text-[9px] font-display font-black uppercase" style={{ color: RIGHT_COLOR.bg }}>Right</span>
+          <span className="text-sm font-display font-black uppercase" style={{ color: RIGHT_COLOR.bg }}>Right</span>
           <span className="font-display font-black text-lg" style={{ color: RIGHT_COLOR.text }}>{rightCols} × {rows} = {rightProd}</span>
         </div>
       </div>

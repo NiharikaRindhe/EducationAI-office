@@ -1,53 +1,20 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { GameFinishScreen, GameOption, GameOptionState, GameProgressDots, Pic, T } from './ui';
+import { Button, GameFinishScreen, GameOption, GameOptionState, GameProgressDots, Pic, T } from './ui';
+import { buildDeck, DEFAULT_ROUNDS } from './questRounds';
+import type { LineKind, QuestParams, Round, ScenePlace, ShapeName, Visual } from './questTypes';
+import { SpeakButton } from './SpeakButton';
+import { toSpeech, useReadAloud } from './voice';
 
 /**
- * QuestEngine — one visual-MCQ engine, many mechanics.
- * `params.generator` picks the round generator (counting, place-value,
- * times-table, equal-share, patterns, measure, clock, calendar, daytime,
- * money, fractions, tally, skip-count, word-match, picture-quiz), so a
- * single component covers every chapter in the catalog. Silent-lab rules:
- * every prompt is picture-first, feedback is motion + color, never text walls.
+ * QuestEngine — one picture-question engine for every chapter.
+ *
+ * `params.generator` picks the kind of question (see questRounds.ts and
+ * questMaths.ts); `mix` lets one chapter's game ask several kinds in turn.
+ * Classes 1–2 hear every question. After a wrong answer the game waits, shows
+ * the right one and says why, and moves on only when the child presses Next —
+ * it used to disappear after 1.8 seconds with no reason given.
  */
-
-type Visual =
-  | { kind: 'emojis'; text: string }
-  | { kind: 'grid'; rows: number; cols: number; emoji: string; count?: number }
-  | { kind: 'clock'; h: number; m: number }
-  | { kind: 'coins'; values: number[] }
-  | { kind: 'fraction'; num: number; den: number }
-  | { kind: 'big'; e: string }
-  | { kind: 'text'; text: string }
-  | { kind: 'none' };
-
-interface Round {
-  visual: Visual;
-  prompt: string;
-  options: string[];
-  answer: number; // index into options
-}
-
-/**
- * Tuning knobs read from `games_catalog.params` (a JSONB column), so every key
- * is optional and each generator below reads only the ones it understands.
- * `level` is deliberately `number | string`: the pattern generator grades
- * difficulty numerically while the clock generator uses it as a mode flag.
- */
-export interface QuestParams {
-  generator?: string;
-  max?: number;
-  steps?: number[];
-  tables?: number[];
-  divisorMax?: number;
-  maxItems?: number;
-  level?: number | string;
-  mode?: string;
-  maxAmount?: number;
-  parts?: number[];
-  words?: { w: string; e: string }[];
-  questions?: { q: string; o: string[]; a: number }[];
-}
 
 interface QuestGame {
   gameId: string;
@@ -62,11 +29,6 @@ interface QuestProps {
   isPreReader: boolean;
   onFinish: (gameId: string, stars: number, score: number) => void;
 }
-
-const TOTAL_ROUNDS = 5;
-const ri = (n: number) => Math.floor(Math.random() * n);
-const pick = <T,>(arr: T[]): T => arr[ri(arr.length)];
-const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 
 const PICTURE_NAMES: Record<string, string> = {
   '🔴': 'red circle', '🔵': 'blue circle', '🔺': 'red triangle', '🟨': 'yellow square',
@@ -97,326 +59,6 @@ function splitOptionPicture(option: string): { emoji: string; label: string } | 
   const isPicture = /^(?:\p{Extended_Pictographic}|[\u2190-\u2BFF])(?:\uFE0F|\u200D|\p{Emoji_Modifier}|\p{Extended_Pictographic}|[\u2190-\u2BFF])*$/u.test(first);
   if (!isPicture) return null;
   return { emoji: first, label: rest.join(' ') || PICTURE_NAMES[first] || 'picture' };
-}
-
-function shuffleWithAnswer(options: (string | number)[], answerValue: string | number): { options: string[]; answer: number } {
-  const strs = options.map(String);
-  const shuffled = [...strs].sort(() => Math.random() - 0.5);
-  return { options: shuffled, answer: shuffled.indexOf(String(answerValue)) };
-}
-
-function numberDistractors(correct: number, count: number, min = 0): number[] {
-  const set = new Set<number>([correct]);
-  let guard = 0;
-  while (set.size < count && guard++ < 60) {
-    const offset = ri(7) - 3 || 1;
-    const cand = correct + offset;
-    if (cand >= min) set.add(cand);
-  }
-  let extra = 1;
-  while (set.size < count) set.add(correct + count + extra++);
-  return Array.from(set);
-}
-
-/* ── Round generators ─────────────────────────────────────── */
-
-const FRUIT = ['🍎', '🍌', '⭐', '🐟', '🐥', '🌸', '🧁', '⚽'];
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const METRIC_QS = [
-  { q: '1 metre = ? centimetres', o: ['100', '10', '1000'], a: 0 },
-  { q: '1 kilogram = ? grams', o: ['1000', '100', '10'], a: 0 },
-  { q: 'Which is used to measure milk?', o: ['\u{1F95B} litres', '\u{1F4CF} metres', '\u{2696}\u{FE0F} kilograms'], a: 0 },
-  { q: 'Which is heavier?', o: ['\u{1F418} elephant', '\u{1F431} cat', '\u{1F41C} ant'], a: 0 },
-  { q: 'Which unit measures your height?', o: ['\u{1F4CF} cm', '\u{1F95B} litres', '\u{1F550} hours'], a: 0 },
-  { q: 'Which is used to measure rice?', o: ['\u{2696}\u{FE0F} kilograms', '\u{1F4CF} metres', '\u{1F550} hours'], a: 0 },
-  { q: '100 centimetres = ? metre', o: ['1', '10', '100'], a: 0 },
-  { q: 'Which is lighter?', o: ['\u{1FAB6} feather', '\u{1F9F1} brick', '\u{1FAB5} log'], a: 0 },
-  { q: 'Half a kilogram = ? grams', o: ['500', '50', '5'], a: 0 },
-  { q: 'We weigh vegetables using a\u2026', o: ['\u{2696}\u{FE0F} balance', '\u{1F4CF} ruler', '\u{1F550} clock'], a: 0 },
-];
-const METRIC_BIG_QS = [
-  { q: '1 kilometre = ? metres', o: ['1000', '100', '10'], a: 0 },
-  { q: '1 litre = ? millilitres', o: ['1000', '100', '10'], a: 0 },
-  { q: 'The distance between cities is measured in\u2026', o: ['\u{1F6E3}\u{FE0F} kilometres', '\u{1F4CF} centimetres', '\u{1F944} millilitres'], a: 0 },
-  { q: 'A fence around a field measures its\u2026', o: ['\u{1F532} perimeter', '\u{1F3A8} colour', '\u{2696}\u{FE0F} weight'], a: 0 },
-  { q: 'Half of 1 litre is ? mL', o: ['500', '50', '5'], a: 0 },
-  { q: '2 kilometres = ? metres', o: ['2000', '200', '20'], a: 0 },
-  { q: 'A medicine spoon holds about\u2026', o: ['\u{1F944} 5 mL', '\u{1F95B} 5 litres', '\u{1FAA3} 5 buckets'], a: 0 },
-  { q: 'Which would you measure in kilometres?', o: ['\u{1F68C} a bus journey', '\u{270F}\u{FE0F} a pencil', '\u{1F4D6} a book'], a: 0 },
-  { q: 'The space inside a shape is its\u2026', o: ['\u{25FC}\u{FE0F} area', '\u{1F4CF} perimeter', '\u{2696}\u{FE0F} weight'], a: 0 },
-  { q: '1500 metres is the same as\u2026', o: ['1 km 500 m', '15 km 0 m', '150 km 0 m'], a: 0 },
-];
-/** Class 1 "Time: Before & After". The right answer is written first. */
-const DAYTIME_QS = [
-  { e: '\u{1F31E}', q: 'When do we see the sun?', o: ['\u{1F31E} day', '\u{1F319} night'] },
-  { e: '\u{1F319}', q: 'When do we see the moon and stars?', o: ['\u{1F319} night', '\u{1F31E} day'] },
-  { e: '\u{1F634}', q: 'When do we go to sleep?', o: ['\u{1F319} night', '\u{1F31E} day'] },
-  { e: '\u{1F3EB}', q: 'When do we go to school?', o: ['\u{1F31E} day', '\u{1F319} night'] },
-  { e: '\u{1FAA5}', q: 'What do we do BEFORE school?', o: ['\u{1FAA5} brush teeth', '\u{1F634} sleep at night'] },
-  { e: '\u{1F331}', q: 'What comes AFTER the little plant?', o: ['\u{1F333} tree', '\u{1FAA8} stone'] },
-  { e: '\u{1F95A}', q: 'What comes AFTER the egg?', o: ['\u{1F425} chick', '\u{1F41F} fish'] },
-  { e: '\u{1F9FC}', q: 'What do we do BEFORE eating?', o: ['\u{1F9FC} wash hands', '\u{1F634} sleep'] },
-];
-const LENGTH_PAIRS = [
-  { long: '\u{1F68C} bus', short: '\u{270F}\u{FE0F} pencil' }, { long: '\u{1F682} train', short: '\u{1F6B2} cycle' },
-  { long: '\u{1F40D} snake', short: '\u{1F41B} caterpillar' }, { long: '\u{1F309} bridge', short: '\u{1FA9C} ladder' },
-  { long: '\u{1F992} giraffe', short: '\u{1F430} rabbit' }, { long: '\u{1F334} palm tree', short: '\u{1F33F} small plant' },
-  { long: '\u{1F6E3}\u{FE0F} road', short: '\u{1F9F5} thread' }, { long: '\u{1F3E2} tall building', short: '\u{1F3E0} hut' },
-  { long: '\u{1F40B} whale', short: '\u{1F41F} fish' },
-];
-const CAPACITY_SETS = [
-  { most: '\u{1FAA3} bucket', rest: ['\u{1F95B} glass', '\u{1F944} spoon'] },
-  { most: '\u{1F6C1} bathtub', rest: ['\u{1FAA3} bucket', '\u{1F95B} glass'] },
-  { most: '\u{1FAD9} jug', rest: ['\u{1F964} cup', '\u{1F944} spoon'] },
-  { most: '\u{1F6A2} water tanker', rest: ['\u{1FAD9} jug', '\u{1F37C} bottle'] },
-  { most: '\u{1F37C} bottle', rest: ['\u{1F944} spoon', '\u{1F48A} cap'] },
-  { most: '\u{1F958} big pot', rest: ['\u{1F963} bowl', '\u{1F944} spoon'] },
-  { most: '\u{1F30A} lake', rest: ['\u{1FAA3} bucket', '\u{1F95B} glass'] },
-];
-
-function makeRound(gen: string, params: QuestParams, numChoices: number): Round {
-  switch (gen) {
-    case 'counting': {
-      const max = Math.min(params.max ?? 10, 20);
-      const n = 1 + ri(max);
-      const emoji = pick(FRUIT);
-      const nums = numberDistractors(n, numChoices, 1);
-      const { options, answer } = shuffleWithAnswer(nums, n);
-      return { visual: { kind: 'grid', rows: Math.ceil(n / 5), cols: Math.min(n, 5), emoji, count: n }, prompt: `How many ${emoji}?`, options, answer };
-    }
-    case 'place-value': {
-      const max = params.max ?? 99;
-      if (max <= 99) {
-        const v = 10 + ri(max - 9);
-        const tens = Math.floor(v / 10);
-        const ones = v % 10;
-        const nums = numberDistractors(v, numChoices, 1);
-        const { options, answer } = shuffleWithAnswer(nums, v);
-        return {
-          visual: { kind: 'emojis', text: '🔟'.repeat(tens) + (ones ? ' ' + '🔵'.repeat(ones) : '') },
-          prompt: `${tens} tens and ${ones} ones make…`,
-          options, answer,
-        };
-      }
-      const a = 100 + ri(max - 99);
-      let b = 100 + ri(max - 99);
-      if (b === a) b = a + 1 + ri(50);
-      const bigger = Math.max(a, b);
-      const { options, answer } = shuffleWithAnswer([a, b], bigger);
-      return { visual: { kind: 'text', text: `${a}   ${b}` }, prompt: 'Tap the BIGGER number!', options, answer };
-    }
-    case 'skip-count': {
-      const step = pick<number>(params.steps ?? [2, 5, 10]);
-      const start = step * (1 + ri(3));
-      const seq = [start, start + step, start + step * 2];
-      const next = start + step * 3;
-      const nums = numberDistractors(next, numChoices, 1);
-      const { options, answer } = shuffleWithAnswer(nums, next);
-      return { visual: { kind: 'text', text: seq.join(',  ') + ',  ?' }, prompt: 'What comes next?', options, answer };
-    }
-    case 'times-table': {
-      const a = pick<number>(params.tables ?? [2, 3, 4, 5]);
-      const b = 2 + ri(8);
-      const prod = a * b;
-      const nums = numberDistractors(prod, numChoices, 1);
-      const { options, answer } = shuffleWithAnswer(nums, prod);
-      const visual: Visual = a <= 5 && b <= 6 ? { kind: 'grid', rows: a, cols: b, emoji: '⭐' } : { kind: 'text', text: `${a} × ${b} = ?` };
-      return { visual, prompt: `${a} × ${b} = ?`, options, answer };
-    }
-    case 'equal-share': {
-      const d = 2 + ri((params.divisorMax ?? 5) - 1);
-      const each = 1 + ri(Math.max(1, Math.min(Math.floor((params.maxItems ?? 20) / d), 9)));
-      const total = d * each;
-      const nums = numberDistractors(each, numChoices, 1);
-      const { options, answer } = shuffleWithAnswer(nums, each);
-      const visual: Visual = total <= 15 ? { kind: 'emojis', text: '🍪'.repeat(total) } : { kind: 'text', text: `${total} ÷ ${d} = ?` };
-      return { visual, prompt: `${total} 🍪 shared by ${d} 🧒 — each gets?`, options, answer };
-    }
-    case 'patterns': {
-      const pools = [['🔴', '🔵'], ['🔺', '🟨'], ['🌸', '🍀'], ['⭐', '🌙'], ['🟦', '🟧', '🟩']];
-      const pool = pick(pools);
-      // `level` is shared with the clock generator, which stores a string —
-      // guard rather than trusting the JSONB column to hold a number here.
-      const level: number = typeof params.level === 'number' ? params.level : 1;
-      const unit = level >= 3 && pool.length > 2 ? pool : pool.slice(0, 2);
-      const patternTypes = level === 1 ? ['AB'] : level === 2 ? ['AB', 'AAB'] : ['AB', 'AAB', 'ABB', 'ABC'];
-      const type = pick(patternTypes);
-      const seqUnit = type === 'AB' ? [unit[0], unit[1]]
-        : type === 'AAB' ? [unit[0], unit[0], unit[1]]
-        : type === 'ABB' ? [unit[0], unit[1], unit[1]]
-        : [unit[0], unit[1], unit[2] ?? unit[0]];
-      const seq: string[] = [];
-      while (seq.length < 6) seq.push(seqUnit[seq.length % seqUnit.length]);
-      const next = seqUnit[seq.length % seqUnit.length];
-      const distinct = Array.from(new Set([...unit, ...pick(pools)])).slice(0, Math.max(numChoices, 2));
-      if (!distinct.includes(next)) distinct[0] = next;
-      const { options, answer } = shuffleWithAnswer(distinct, next);
-      return { visual: { kind: 'text', text: seq.join(' ') + '  ?' }, prompt: 'What comes next?', options, answer };
-    }
-    case 'measure': {
-      const mode = params.mode ?? 'length';
-      if (mode === 'metric') { const q = pick(METRIC_QS); return { visual: { kind: 'none' }, prompt: q.q, ...shuffleWithAnswer(q.o, q.o[q.a]) }; }
-      if (mode === 'metric-big') { const q = pick(METRIC_BIG_QS); return { visual: { kind: 'none' }, prompt: q.q, ...shuffleWithAnswer(q.o, q.o[q.a]) }; }
-      if (mode === 'capacity') {
-        const s = pick(CAPACITY_SETS);
-        const { options, answer } = shuffleWithAnswer([s.most, ...s.rest], s.most);
-        return { visual: { kind: 'none' }, prompt: 'Which holds the MOST water? 💧', options, answer };
-      }
-      const p = pick(LENGTH_PAIRS);
-      const askLong = Math.random() < 0.5;
-      const { options, answer } = shuffleWithAnswer([p.long, p.short], askLong ? p.long : p.short);
-      return { visual: { kind: 'none' }, prompt: askLong ? 'Which is LONGER? 📏' : 'Which is SHORTER? 📏', options, answer };
-    }
-    case 'clock': {
-      const h = 1 + ri(12);
-      const m = params.level === 'minutes' ? pick([0, 15, 30, 45]) : 0;
-      const label = `${h}:${m.toString().padStart(2, '0')}`;
-      const wrongs = new Set<string>([label]);
-      let guard = 0;
-      while (wrongs.size < numChoices && guard++ < 40) {
-        const wh = 1 + ri(12);
-        const wm = params.level === 'minutes' ? pick([0, 15, 30, 45]) : 0;
-        wrongs.add(`${wh}:${wm.toString().padStart(2, '0')}`);
-      }
-      const { options, answer } = shuffleWithAnswer(Array.from(wrongs), label);
-      return { visual: { kind: 'clock', h, m }, prompt: 'What time is it? 🕐', options, answer };
-    }
-    case 'calendar': {
-      const i = ri(7);
-      const next = DAYS[(i + 1) % 7];
-      const wrongSet = new Set<string>([next]);
-      while (wrongSet.size < Math.min(numChoices, 4)) wrongSet.add(DAYS[ri(7)]);
-      const { options, answer } = shuffleWithAnswer(Array.from(wrongSet), next);
-      return { visual: { kind: 'big', e: '📅' }, prompt: `Which day comes after ${DAYS[i]}?`, options, answer };
-    }
-    case 'daytime': {
-      const q = pick(DAYTIME_QS);
-      return { visual: { kind: 'big', e: q.e }, prompt: q.q, ...shuffleWithAnswer(q.o, q.o[0]) };
-    }
-    case 'money': {
-      const maxAmount = params.maxAmount ?? 10;
-      const coinSet = maxAmount <= 10 ? [1, 2, 5] : maxAmount <= 100 ? [2, 5, 10, 20] : [10, 20, 50, 100];
-      const count = 2 + ri(2);
-      const values: number[] = [];
-      for (let i = 0; i < count; i++) values.push(pick(coinSet));
-      const total = values.reduce((a, b) => a + b, 0);
-      const nums = numberDistractors(total, numChoices, 1);
-      const { options, answer } = shuffleWithAnswer(nums.map((n) => `₹${n}`), `₹${total}`);
-      return { visual: { kind: 'coins', values }, prompt: 'How many rupees in all? 💰', options, answer };
-    }
-    case 'fractions': {
-      const den = pick<number>(params.parts ?? [2, 4]);
-      const num = 1 + ri(den - 1);
-      const value = num / den;
-      // The pie still shows the slices it was built from (2 of 4 quarters), but
-      // the answer is always in lowest terms. Accepting "2/4" as the answer for
-      // a half-shaded pie is unteachable when "1/2" is sitting in the options.
-      const g = gcd(num, den);
-      const label = `${num / g}/${den / g}`;
-      // Options are chosen by VALUE, not by label. Half a pie shaded is exactly
-      // what 2/4 looks like, so 1/2 and 2/4 must never appear together: as
-      // answer + distractor that asks a child to choose between two correct
-      // answers, and as two distractors it shows the same amount twice.
-      const taken = new Set<number>([value]);
-      const all = ['1/2', '1/4', '3/4', '1/3', '2/3', '2/4', '1/6', '5/6', '2/6', '3/6', '3/8', '5/8']
-        .sort(() => Math.random() - 0.5)
-        .filter((f) => {
-          const [n, d] = f.split('/').map(Number);
-          if (taken.has(n / d)) return false;
-          taken.add(n / d);
-          return true;
-        });
-      const opts = [label, ...all.slice(0, numChoices - 1)];
-      const { options, answer } = shuffleWithAnswer(opts, label);
-      return { visual: { kind: 'fraction', num, den }, prompt: 'How much is colored? 🎨', options, answer };
-    }
-    case 'tally': {
-      const max = params.max ?? 6;
-      const first = pick(FRUIT);
-      // Never the same picture twice, or "How many 🐟?" has two rows to count.
-      const kinds = [first, pick(['🐟', '🐦', '🐰'].filter((k) => k !== first))];
-      const counts = kinds.map(() => 1 + ri(max));
-      const askIdx = ri(kinds.length);
-      const rows = kinds.map((k, i) => k.repeat(counts[i])).join('\n');
-      const nums = numberDistractors(counts[askIdx], numChoices, 0);
-      const { options, answer } = shuffleWithAnswer(nums, counts[askIdx]);
-      return { visual: { kind: 'emojis', text: rows }, prompt: `How many ${kinds[askIdx]}?`, options, answer };
-    }
-    case 'word-match': {
-      const words: { w: string; e: string }[] = params.words ?? [{ w: 'sun', e: '☀️' }];
-      const target = pick(words);
-      // By word, because a chapter's list may name the same word twice.
-      const others = Array.from(new Map(words.map((x) => [x.w, x])).values()).filter((x) => x.w !== target.w);
-      const wrongs = others.sort(() => Math.random() - 0.5).slice(0, numChoices - 1);
-      const { options, answer } = shuffleWithAnswer([target.w, ...wrongs.map((x) => x.w)], target.w);
-      return { visual: { kind: 'big', e: target.e }, prompt: 'Which word is this?', options, answer };
-    }
-    case 'picture-quiz': {
-      const qs: { q: string; o: string[]; a: number }[] = params.questions ?? [];
-      const q = qs.length > 0 ? pick(qs) : { q: 'Which one is a star?', o: ['⭐', '🐟', '🍎'], a: 0 };
-      const { options, answer } = shuffleWithAnswer(q.o, q.o[q.a]);
-      return { visual: { kind: 'none' }, prompt: q.q, options, answer };
-    }
-    default: {
-      const n = 1 + ri(9);
-      const { options, answer } = shuffleWithAnswer(numberDistractors(n, numChoices, 1), n);
-      return { visual: { kind: 'emojis', text: '⭐'.repeat(n) }, prompt: 'How many ⭐?', options, answer };
-    }
-  }
-}
-
-/* -- Session deck: five DIFFERENT questions ---------------------------- */
-
-/* Every generator used to be called fresh each round with no memory of what
-   it had already asked, and `pick()` samples with replacement — so a game
-   drawing 5 rounds from a 4-question pool repeated itself every single time,
-   and even the 5-question pools repeated in 96% of sessions.
-
-   A round is "the same question" when the child sees the same picture, is
-   asked the same thing, and the same option is correct. buildDeck generates
-   with rejection on that signature, so a session never asks twice. */
-
-function visualKey(v: Visual): string {
-  switch (v.kind) {
-    case 'emojis': return 'e:' + v.text;
-    case 'grid': return `g:${v.rows}x${v.cols}:${v.count ?? ''}:${v.emoji}`;
-    case 'clock': return `c:${v.h}:${v.m}`;
-    case 'coins': return 'o:' + v.values.join(',');
-    // By value, not by label: 1/2 and 2/4 draw the same pie, so a deck that
-    // told them apart would show a child the same picture twice.
-    case 'fraction': return `f:${v.num / v.den}`;
-    case 'big': return 'b:' + v.e;
-    case 'text': return 't:' + v.text;
-    default: return 'n';
-  }
-}
-
-const roundKey = (r: Round) => `${r.prompt}|${r.options[r.answer]}|${visualKey(r.visual)}`;
-
-/** Never fewer than this many rounds — a one-question game reads as broken
- *  even when the pool honestly holds only one question. */
-const MIN_ROUNDS = 3;
-
-export function buildDeck(gen: string, params: QuestParams, numChoices: number, wanted: number): Round[] {
-  const deck: Round[] = [];
-  const seen = new Set<string>();
-
-  // Rejection sampling. The budget is generous because a rejected round costs
-  // only a few object allocations, and small pools need many tries to finish.
-  for (let attempt = 0; deck.length < wanted && attempt < wanted * 60; attempt++) {
-    const r = makeRound(gen, params, numChoices);
-    const key = roundKey(r);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    deck.push(r);
-  }
-
-  // The pool is genuinely smaller than a full game. Play a SHORTER game rather
-  // than asking the same question twice — stars scale to the deck, so a
-  // 4-round game is still winnable at 3 stars.
-  if (deck.length >= MIN_ROUNDS || deck.length === 0) return deck;
-  while (deck.length < MIN_ROUNDS) deck.push(makeRound(gen, params, numChoices));
-  return deck;
 }
 
 /* ── Visual renderer ──────────────────────────────────────── */
@@ -463,6 +105,124 @@ const EmojiText: React.FC<{ text: string }> = ({ text }) => (
   </div>
 );
 
+/** A sum set out in columns, the way it is written in the notebook. */
+const ColumnSum: React.FC<{ a: number; b: number; op: string }> = ({ a, b, op }) => {
+  const width = Math.max(String(a).length, String(b).length);
+  const row = (n: number) => String(n).padStart(width, ' ').split('');
+  const cell = 'w-11 text-center font-display font-black text-4xl';
+  return (
+    <div className="inline-flex flex-col items-end bg-white px-6 py-4" style={{ borderRadius: T.radius.sm, color: T.ink.strong }} role="img" aria-label={`${a} ${op === '+' ? 'plus' : 'minus'} ${b}`}>
+      <span className="flex">{row(a).map((d, i) => <span key={i} className={cell}>{d}</span>)}</span>
+      <span className="flex pb-2" style={{ borderBottom: `4px solid ${T.ink.strong}` }}>
+        <span className={cell} style={{ color: '#DB9A00' }}>{op}</span>
+        {row(b).map((d, i) => <span key={i} className={cell}>{d}</span>)}
+      </span>
+      <span className="font-display font-black text-4xl pt-1 pr-2" style={{ color: '#DB9A00' }}>?</span>
+    </div>
+  );
+};
+
+const INK = '#17425F';
+const FILL = '#FFD166';
+const SIDE = '#F2B136';
+const TOP = '#FFE3A1';
+
+const ShapePicture: React.FC<{ shape: ShapeName }> = ({ shape }) => {
+  const poly = (n: number, turn = -90) => Array.from({ length: n }, (_, i) => {
+    const a = ((turn + (360 / n) * i) * Math.PI) / 180;
+    return `${60 + 46 * Math.cos(a)},${60 + 46 * Math.sin(a)}`;
+  }).join(' ');
+  const line = { stroke: INK, strokeWidth: 3.5, strokeLinejoin: 'round' as const };
+  const draw: Record<ShapeName, React.ReactNode> = {
+    circle: <circle cx="60" cy="60" r="45" fill={FILL} {...line} />,
+    oval: <ellipse cx="60" cy="60" rx="50" ry="32" fill={FILL} {...line} />,
+    square: <rect x="18" y="18" width="84" height="84" fill={FILL} {...line} />,
+    rectangle: <rect x="8" y="30" width="104" height="60" fill={FILL} {...line} />,
+    triangle: <polygon points="60,14 108,102 12,102" fill={FILL} {...line} />,
+    pentagon: <polygon points={poly(5)} fill={FILL} {...line} />,
+    hexagon: <polygon points={poly(6, 0)} fill={FILL} {...line} />,
+    cube: <><polygon points="16,44 44,20 104,20 76,44" fill={TOP} {...line} /><polygon points="76,44 104,20 104,80 76,104" fill={SIDE} {...line} /><rect x="16" y="44" width="60" height="60" fill={FILL} {...line} /></>,
+    cuboid: <><polygon points="6,58 28,38 114,38 92,58" fill={TOP} {...line} /><polygon points="92,58 114,38 114,72 92,92" fill={SIDE} {...line} /><rect x="6" y="58" width="86" height="34" fill={FILL} {...line} /></>,
+    cone: <><path d="M60 10 L100 92 A40 13 0 0 1 20 92 Z" fill={FILL} {...line} /><path d="M20 92 A40 13 0 0 1 100 92" fill="none" stroke={INK} strokeWidth="2.5" strokeDasharray="5 5" /></>,
+    cylinder: <><path d="M22 26 V94 A38 13 0 0 0 98 94 V26" fill={FILL} {...line} /><ellipse cx="60" cy="26" rx="38" ry="13" fill={TOP} {...line} /></>,
+    sphere: <><circle cx="60" cy="60" r="46" fill={FILL} {...line} /><ellipse cx="60" cy="60" rx="46" ry="14" fill="none" stroke={INK} strokeWidth="2.5" strokeDasharray="5 5" /><circle cx="44" cy="40" r="9" fill={TOP} /></>,
+  };
+  return <svg width="170" height="170" viewBox="0 0 120 120" role="img" aria-label="A shape">{draw[shape]}</svg>;
+};
+
+/** The furry cat, and where it is. The box and the cat never touch unless the
+ *  answer says they do. */
+const CatScene: React.FC<{ place: ScenePlace }> = ({ place }) => {
+  const table = place === 'under';
+  const cat: Record<ScenePlace, [number, number, number]> = {
+    inside: [118, 62, 54], on: [118, 14, 58], under: [122, 88, 56], near: [196, 88, 56], far: [330, 88, 56],
+  };
+  const [x, y, size] = cat[place];
+  return (
+    <svg width="420" height="170" viewBox="0 0 420 170" className="max-w-full h-auto" role="img" aria-label="A cat and a box">
+      <rect x="0" y="146" width="420" height="8" rx="4" fill="#8CCB6B" />
+      {table ? (
+        <g fill="#B97A45" stroke="#7A4A22" strokeWidth="3"><rect x="70" y="60" width="160" height="16" rx="5" /><rect x="82" y="76" width="12" height="70" /><rect x="206" y="76" width="12" height="70" /></g>
+      ) : (
+        <g stroke="#7A4A22" strokeWidth="3"><rect x="100" y="76" width="90" height="70" fill="#D9A066" /></g>
+      )}
+      <foreignObject x={x} y={y} width={size} height={size}><Pic emoji="🐱" size={size} /></foreignObject>
+      {place === 'inside' && <rect x="100" y="104" width="90" height="42" fill="#D9A066" stroke="#7A4A22" strokeWidth="3" />}
+    </svg>
+  );
+};
+
+const LinePicture: React.FC<{ line: LineKind }> = ({ line }) => {
+  const d: Record<LineKind, string> = { standing: 'M90 16 V144', sleeping: 'M16 80 H164', slanting: 'M34 138 L146 22', curved: 'M16 100 C50 10, 110 10, 104 80 S150 150, 166 60' };
+  return <svg width="200" height="178" viewBox="0 0 180 160" role="img" aria-label="A line"><path d={d[line]} fill="none" stroke="#F0554C" strokeWidth="9" strokeLinecap="round" /></svg>;
+};
+
+const BAR_COLOURS = ['#3B7DDE', '#F2A03D', '#3FA84B', '#7C4FE0'];
+const BarChart: React.FC<{ title: string; labels: string[]; values: number[]; step: number }> = ({ title, labels, values, step }) => {
+  const top = Math.max(...values) + step;
+  const lines = Math.round(top / step);
+  const H = 190;
+  const y = (n: number) => 20 + H - (n / top) * H;
+  return (
+    <svg width="380" height="216" viewBox="0 0 460 262" className="max-w-full h-auto" role="img" aria-label={`Bar chart. ${title}. ${labels.map((l, i) => `${l} ${values[i]}`).join(', ')}`}>
+      <text x="250" y="13" textAnchor="middle" fontSize="15" fontWeight="800" fill={INK}>{title}</text>
+      {Array.from({ length: lines + 1 }).map((_, i) => (
+        <g key={i}>
+          <line x1="48" x2="450" y1={y(i * step)} y2={y(i * step)} stroke={i === 0 ? INK : '#D5E3EC'} strokeWidth={i === 0 ? 3 : 1.5} />
+          <text x="40" y={y(i * step) + 5} textAnchor="end" fontSize="14" fontWeight="700" fill={INK}>{i * step}</text>
+        </g>
+      ))}
+      <line x1="48" x2="48" y1="20" y2={20 + H} stroke={INK} strokeWidth="3" />
+      {labels.map((l, i) => {
+        const slot = 402 / labels.length;
+        const x = 48 + slot * i + slot * 0.22;
+        return (
+          <g key={l}>
+            <rect x={x} y={y(values[i])} width={slot * 0.56} height={y(0) - y(values[i])} rx="4" fill={BAR_COLOURS[i % BAR_COLOURS.length]} />
+            <text x={x + slot * 0.28} y={20 + H + 23} textAnchor="middle" fontSize="16" fontWeight="800" fill={INK}>{l}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+const Field: React.FC<{ w: number; h: number; unit: string }> = ({ w, h, unit }) => {
+  const k = Math.min(220 / w, 110 / h);
+  const W = w * k;
+  const H = h * k;
+  const label = { fontSize: 17, fontWeight: 800, fill: INK };
+  return (
+    <svg width={W + 120} height={H + 66} role="img" aria-label={`A field ${w} ${unit} long and ${h} ${unit} wide`}>
+      <rect x="60" y="30" width={W} height={H} fill="#BFE6A8" stroke="#7A4A22" strokeWidth="5" strokeDasharray="12 5" />
+      <text x={60 + W / 2} y="20" textAnchor="middle" {...label}>{w} {unit}</text>
+      <text x={60 + W / 2} y={H + 54} textAnchor="middle" {...label}>{w} {unit}</text>
+      <text x="50" y={36 + H / 2} textAnchor="end" {...label}>{h} {unit}</text>
+      <text x={70 + W} y={36 + H / 2} {...label}>{h} {unit}</text>
+    </svg>
+  );
+};
+
 const VisualView: React.FC<{ v: Visual }> = ({ v }) => {
   switch (v.kind) {
     case 'emojis':
@@ -501,7 +261,55 @@ const VisualView: React.FC<{ v: Visual }> = ({ v }) => {
       );
     }
     case 'big':
-      return <div className="text-7xl text-center anim-bob">{v.e}</div>;
+      return <Pic emoji={v.e} size={120} className="anim-bob" />;
+    case 'ten-frame':
+      return (
+        <div className="grid grid-cols-5 gap-1.5 p-2" style={{ borderRadius: 14, background: '#17425F' }} role="img" aria-label={`${v.filled} of 10 filled`}>
+          {Array.from({ length: 10 }).map((_, i) => (
+            <span key={i} className="flex items-center justify-center bg-white" style={{ width: 58, height: 58, borderRadius: 8 }}>
+              {i < v.filled && <span className="rounded-full" style={{ width: 38, height: 38, background: 'radial-gradient(circle at 35% 30%, #FF9A8F, #F0554C 75%)' }} />}
+            </span>
+          ))}
+        </div>
+      );
+    case 'groups':
+      return (
+        <div className="flex flex-wrap gap-3 justify-center">
+          {Array.from({ length: v.groups }).map((_, g) => (
+            <span key={g} className="flex flex-wrap items-center justify-center gap-1 bg-white p-3" style={{ borderRadius: 22, border: `3px solid ${T.surface.line}`, maxWidth: 150 }}>
+              {Array.from({ length: v.size }).map((__, i) => <Pic key={i} emoji={v.emoji} size={34} />)}
+            </span>
+          ))}
+        </div>
+      );
+    case 'take-away':
+      return (
+        <div className="grid grid-cols-10 gap-2" role="img" aria-label={`${v.total} things, ${v.gone} crossed out`}>
+          {Array.from({ length: v.total }).map((_, i) => {
+            const gone = i >= v.total - v.gone;
+            return (
+              <span key={i} className="relative inline-flex">
+                <Pic emoji={v.emoji} size={40} className={gone ? 'opacity-30' : ''} />
+                {gone && <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-black text-3xl" style={{ color: '#D2453F' }}>✕</span>}
+              </span>
+            );
+          })}
+        </div>
+      );
+    case 'column':
+      return <ColumnSum a={v.a} b={v.b} op={v.op} />;
+    case 'shape':
+      return <ShapePicture shape={v.shape} />;
+    case 'scene':
+      return <CatScene place={v.place} />;
+    case 'shadow':
+      return <span style={{ filter: 'brightness(0) opacity(.82)' }}><Pic emoji={v.emoji} size={130} /></span>;
+    case 'line':
+      return <LinePicture line={v.line} />;
+    case 'bars':
+      return <BarChart title={v.title} labels={v.labels} values={v.values} step={v.step} />;
+    case 'field':
+      return <Field w={v.w} h={v.h} unit={v.unit} />;
     case 'text':
       return <div className="font-display font-black text-3xl text-center tracking-wider" style={{ color: '#17425F' }}>{v.text}</div>;
     default:
@@ -516,10 +324,11 @@ export const QuestEngine: React.FC<QuestProps> = ({ game, numChoices, isPreReade
 
   const [round, setRound] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
+  const wanted = game.params.rounds ?? DEFAULT_ROUNDS;
   // One deck per session, dealt up front. Holding the whole deck (rather than
   // generating each round on demand) is what lets a question be excluded
   // because an EARLIER round already asked it.
-  const [deck, setDeck] = useState<Round[]>(() => buildDeck(gen, game.params, numChoices, TOTAL_ROUNDS));
+  const [deck, setDeck] = useState<Round[]>(() => buildDeck(gen, game.params, numChoices, wanted));
   const [selected, setSelected] = useState<number | null>(null);
   const [finished, setFinished] = useState(false);
 
@@ -530,10 +339,8 @@ export const QuestEngine: React.FC<QuestProps> = ({ game, numChoices, isPreReade
     setSelected(null);
     setRound(0);
     setCorrectCount(0);
-    setDeck(buildDeck(gen, game.params, numChoices, TOTAL_ROUNDS));
-  }, [gen, game.params, numChoices]);
-
-  useEffect(() => { deal(); /* new game -> fresh deck */ }, [game.gameId]); // eslint-disable-line react-hooks/exhaustive-deps
+    setDeck(buildDeck(gen, game.params, numChoices, wanted));
+  }, [gen, game.params, numChoices, wanted]);
 
   /* Stars scale to the deck, because a small pool deals a shorter game:
      every question right = 3, four fifths = 2, three fifths = 1. On a full
@@ -542,6 +349,29 @@ export const QuestEngine: React.FC<QuestProps> = ({ game, numChoices, isPreReade
     const pct = correct / totalRounds;
     return pct >= 1 ? 3 : pct >= 0.8 ? 2 : pct >= 0.6 ? 1 : 0;
   };
+
+  const goOn = useCallback((correct: number) => {
+    if (round + 1 >= totalRounds) {
+      const pct = correct / totalRounds;
+      const earned = pct >= 1 ? 3 : pct >= 0.8 ? 2 : pct >= 0.6 ? 1 : 0;
+      setFinished(true);
+      onFinish(game.gameId, earned, correct);
+      if (earned >= 2) confetti({ particleCount: 80, spread: 60, colors: ['#FFC800', '#55C400', '#1CA5F1'] });
+    } else {
+      setSelected(null);
+      setRound((r) => r + 1);
+    }
+  }, [round, totalRounds, onFinish, game.gameId]);
+
+  // Leaving mid-game must not finish it a second later.
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const wrongPicked = selected !== null && selected !== current.answer;
+  const spokenOptions = current.readOptions ? `. ${current.options.map((o) => toSpeech(o) || PICTURE_NAMES[o]).filter(Boolean).join(', or ')}?` : '';
+  const question = finished ? '' : current.prompt + spokenOptions;
+  // Classes 1–2 hear the question, then the reason when they get it wrong.
+  useReadAloud(wrongPicked ? (current.why ?? '') : selected === null ? question : '', isPreReader);
 
   const handleSelect = (idx: number) => {
     if (selected !== null) return;
@@ -552,18 +382,13 @@ export const QuestEngine: React.FC<QuestProps> = ({ game, numChoices, isPreReade
       setCorrectCount(newCorrect);
       confetti({ particleCount: 25, spread: 30, origin: { y: 0.7 } });
     }
-    setTimeout(() => {
-      if (round + 1 >= totalRounds) {
-        const earned = starsFor(newCorrect);
-        setFinished(true);
-        onFinish(game.gameId, earned, newCorrect);
-        if (earned >= 2) confetti({ particleCount: 80, spread: 60, colors: ['#FFC800', '#55C400', '#1CA5F1'] });
-      } else {
-        setSelected(null);
-        setRound((r) => r + 1);
-      }
-    }, isRight ? 1200 : 1800);
+    if (isRight) timer.current = window.setTimeout(() => goOn(newCorrect), 1200);
   };
+
+  // One size for all the choices. Sized one by one, a short word came out
+  // bigger than the rest and looked like the answer.
+  const long = current.options.some((o) => o.length > 5);
+  const wordsOnly = current.visual.kind === 'none' && !current.options.some(splitOptionPicture);
 
   const handlePlayAgain = () => {
     setFinished(false);
@@ -582,23 +407,26 @@ export const QuestEngine: React.FC<QuestProps> = ({ game, numChoices, isPreReade
   }
 
   return (
-    <div className="flex flex-col items-center gap-6 max-w-lg mx-auto anim-fade-up">
+    <div className="flex flex-col items-center gap-5 max-w-3xl mx-auto anim-fade-up">
       <GameProgressDots total={totalRounds} current={round} />
 
       {/* Prompt bubble */}
-      <div className="px-6 py-3 text-center" style={{ borderRadius: T.radius.md, background: '#FFF7E0', border: '2px solid #FFE9A8' }}>
-        <span className="font-display font-black text-lg" style={{ color: '#8A5B00' }}>{current.prompt}</span>
+      <div className="flex items-center gap-3">
+        <SpeakButton text={question} />
+        <h2 className="px-6 py-3 text-center font-display font-black text-xl sm:text-2xl leading-snug" style={{ borderRadius: T.radius.md, background: '#FFF7E0', border: '2px solid #FFE9A8', color: '#8A5B00' }}>
+          {current.prompt}
+        </h2>
       </div>
 
       {/* Visual */}
       {current.visual.kind !== 'none' && (
-        <div className="w-full flex items-center justify-center min-h-[120px] p-6" style={{ borderRadius: T.radius.md, background: T.surface.sunk }}>
+        <div className="w-full flex items-center justify-center min-h-[150px] p-5" style={{ borderRadius: T.radius.md, background: T.surface.sunk }}>
           <VisualView v={current.visual} />
         </div>
       )}
 
       {/* Options */}
-      <div className="flex gap-4 flex-wrap justify-center">
+      <div className={wordsOnly ? 'grid grid-cols-2 gap-4 w-full max-w-2xl mt-2' : 'flex gap-4 flex-wrap justify-center'}>
         {current.options.map((opt, idx) => {
           const isAnswer = idx === current.answer;
           const isSelected = selected === idx;
@@ -611,7 +439,6 @@ export const QuestEngine: React.FC<QuestProps> = ({ game, numChoices, isPreReade
             if (isAnswer && selected !== current.answer) extra += ' animate-pulse-hint';
           }
           const picture = splitOptionPicture(opt);
-          const long = opt.length > 4;
           const picturePalette = PICTURE_LABEL_PALETTE[state];
           return (
             <GameOption
@@ -620,14 +447,14 @@ export const QuestEngine: React.FC<QuestProps> = ({ game, numChoices, isPreReade
               disabled={selected !== null}
               onClick={() => handleSelect(idx)}
               ariaLabel={picture?.label}
-              className={`${extra} ${picture ? 'flex flex-col items-center justify-start gap-2 p-1' : long ? 'text-base' : 'text-2xl'}`}
+              className={`${extra} ${picture ? 'flex flex-col items-center justify-start gap-2 p-1' : long ? (wordsOnly ? 'text-xl sm:text-2xl' : 'text-xl') : 'text-3xl'}`}
               style={picture ? {
                 width: 156,
                 minHeight: 120,
                 background: 'transparent',
                 border: '2px solid transparent',
                 boxShadow: 'none',
-              } : { minWidth: long ? 120 : 64, paddingLeft: 16, paddingRight: 16 }}
+              } : { minWidth: long ? 140 : 96, minHeight: wordsOnly ? 92 : 76, padding: '10px 20px' }}
             >
               {picture ? (
                 <>
@@ -649,6 +476,18 @@ export const QuestEngine: React.FC<QuestProps> = ({ game, numChoices, isPreReade
           );
         })}
       </div>
+
+      {/* A wrong answer waits here until the child is ready. */}
+      {wrongPicked && (
+        <div ref={(el) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })} className="flex flex-wrap items-center justify-center gap-4 pb-2 anim-fade-up" role="status">
+          {current.why && (
+            <p className="px-5 py-3 font-bold text-lg text-center" style={{ borderRadius: T.radius.sm, background: '#E7F8EC', color: '#17603A', border: '2px solid #B6E9C6' }}>
+              {current.why}
+            </p>
+          )}
+          <Button tone="primary" onClick={() => goOn(correctCount)}>Next</Button>
+        </div>
+      )}
     </div>
   );
 };

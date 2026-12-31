@@ -119,7 +119,7 @@ export const PictureClueEngine: React.FC<PictureClueEngineProps> = ({ game, isPr
               className="relative p-4 flex flex-col items-center gap-2"
             >
               <Pic emoji={opt.emoji} size={60} className="anim-bob" />
-              {!isPreReader && <span className="text-xs font-semibold text-center opacity-90">{opt.label}</span>}
+              {!isPreReader && <span className="text-sm font-semibold text-center opacity-90">{opt.label}</span>}
               {result !== null && isSelected && (
                 <div className="absolute top-2 right-2 text-white">
                   {isCorrect ? <CheckCircle size={20} /> : <XCircle size={20} />}

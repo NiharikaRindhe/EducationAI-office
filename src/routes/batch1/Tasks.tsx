@@ -192,8 +192,13 @@ export const Batch1Tasks: React.FC = () => {
                           style={{ color: T.ink.strong, textDecoration: isDone ? 'line-through' : 'none' }}>
                       {a.tasks.title}
                     </span>
+                    {a.tasks.instructions && !isDone && (
+                      <span className="block font-bold text-base leading-snug mt-1" style={{ color: T.ink.muted }}>
+                        {a.tasks.instructions}
+                      </span>
+                    )}
                     <span
-                      className="inline-block mt-1.5 px-3 py-1 font-black text-xs"
+                      className="inline-block mt-1.5 px-3 py-1 font-black text-sm"
                       style={{ borderRadius: 999, background: say.tint, color: say.ink }}
                     >
                       {say.label}

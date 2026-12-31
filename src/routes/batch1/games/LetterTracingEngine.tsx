@@ -10,6 +10,8 @@ import {
   getState, subscribe, LETTERS,
 } from '../../../lib/tracing/tracingEngine.js';
 import { Button, Pic, StarRow, T } from '../ui';
+import { SpeakButton } from '../SpeakButton';
+import { useReadAloud } from '../voice';
 
 /* The real letter-tracing game from EducationAI-Games-master's Grade 1
    "Tracing", running on that project's own engine — path sampling, stroke
@@ -93,6 +95,9 @@ export const LetterTracingEngine: React.FC<Props> = ({ game, isPreReader, onFini
     loadLetter(currentLetter);
     // `done` too: the canvas is a new element after "Play Again".
   }, [currentLetter, done]);
+
+  const say = `Trace the letter ${currentLetter}.`;
+  useReadAloud(done ? '' : say, isPreReader);
 
   const snapshot = getState() as EngineSnapshot;
   const strokes: StrokeRenderProps[] = (getAllStrokeRenderProps() ?? []) as StrokeRenderProps[];
@@ -181,8 +186,9 @@ export const LetterTracingEngine: React.FC<Props> = ({ game, isPreReader, onFini
         ))}
       </div>
 
-      <p className="font-display text-lg font-black" style={{ color: T.ink.strong }}>
-        {isPreReader ? currentLetter : `Trace the letter ${currentLetter}`}
+      <p className="flex items-center gap-3 font-display text-xl font-black" style={{ color: T.ink.strong }}>
+        <SpeakButton text={say} size={44} />
+        Trace the letter {currentLetter}
       </p>
 
       <div className="relative p-2" style={{ borderRadius: T.radius.md, background: T.surface.sunk, border: `2px solid ${T.surface.line}` }}>
@@ -236,10 +242,10 @@ export const LetterTracingEngine: React.FC<Props> = ({ game, isPreReader, onFini
       </div>
 
       <div className="flex items-center gap-3">
-        <Button tone="quiet" onClick={() => { resetLetter(); setFeedback(null); }} className="text-xs px-4" icon={<RotateCcw size={13} />}>
+        <Button tone="quiet" onClick={() => { resetLetter(); setFeedback(null); }} className="text-sm px-4" icon={<RotateCcw size={13} />}>
           Try this letter again
         </Button>
-        <span className="flex items-center gap-1 text-xs font-bold" style={{ color: T.ink.faint }}>
+        <span className="flex items-center gap-1 text-sm font-bold" style={{ color: T.ink.faint }}>
           <Star size={13} style={{ color: '#FFC400', fill: '#FFC400' }} />
           {snapshot.currentStrokeIndex + 1} / {Math.max(totalStrokes, 1)}
         </span>

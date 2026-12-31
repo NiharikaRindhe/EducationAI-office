@@ -3,7 +3,8 @@ import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { SessionEndWatcher } from '../../components/shared/SessionEndWatcher';
-import { LogOut, Home as HomeIcon, Bell, GraduationCap, User } from 'lucide-react';
+import { LogOut, Home as HomeIcon, GraduationCap, User, Volume2, VolumeX } from 'lucide-react';
+import { canSpeak, setSound, useSound } from './voice';
 import { getClassTheme } from './theme';
 import { Pic, IconButton, T } from './ui';
 import { Scene } from './Scene';
@@ -32,6 +33,7 @@ export const Batch1Layout: React.FC = () => {
   const { batchId, currentClass, studentName, studentAvatar, studentXP, studentStreak } = useApp();
   const { logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const sound = useSound();
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -115,14 +117,14 @@ export const Batch1Layout: React.FC = () => {
                     Hi {studentName}!
                     <span aria-hidden="true" className="anim-wiggle inline-block origin-bottom-right">👋</span>
                   </span>
-                  <span className="block text-xs sm:text-sm font-bold mb-1.5" style={{ color: '#2C5876' }}>
+                  <span className="block text-sm font-bold mb-1.5" style={{ color: '#2C5876' }}>
                     Let&rsquo;s learn something new today!
                   </span>
                   {/* Class pill — tinted to the class's own colour, so Class 3's
                       purple and Class 1's green stay visible identity, not just
                       a number, while matching the mockup's pill shape. */}
                   <span
-                    className="inline-flex items-center gap-1.5 px-3 py-1 font-display font-black text-xs text-white"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 font-display font-black text-sm text-white"
                     style={{ borderRadius: 999, background: `linear-gradient(135deg, ${theme.accent}, ${theme.accentDark})` }}
                   >
                     <GraduationCap size={14} />
@@ -136,7 +138,7 @@ export const Batch1Layout: React.FC = () => {
                   <HomeIcon size={22} />
                 </IconButton>
                 <span
-                  className="inline-flex items-center gap-1.5 px-3 py-2 font-display text-xs font-black text-white"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 font-display text-sm font-black text-white"
                   style={{ borderRadius: 999, background: `linear-gradient(135deg, ${theme.accent}, ${theme.accentDark})` }}
                 >
                   <GraduationCap size={14} />
@@ -158,10 +160,16 @@ export const Batch1Layout: React.FC = () => {
                 />
               </div>
 
-              {/* This app has no notification system — this button is the same
-                  account menu (My Trophies / Log out) as before, just given the
-                  bell shape the mockup's header uses in this corner. A real
-                  notification feed would be separate work. */}
+              {/* A lab may have thirty voices going at once, so the switch is
+                  always here, and the choice is remembered on this machine. */}
+              {canSpeak() && (
+                <IconButton label={sound ? 'Turn the voice off' : 'Turn the voice on'} onClick={() => setSound(!sound)}>
+                  {sound ? <Volume2 size={24} /> : <VolumeX size={24} />}
+                </IconButton>
+              )}
+
+              {/* The child's own picture opens their menu. It used to be a bell,
+                  which promised messages this app does not have. */}
               <div className="relative" ref={menuRef}>
                 <button
                   type="button"
@@ -176,7 +184,7 @@ export const Batch1Layout: React.FC = () => {
                     color: T.ink.muted,
                   }}
                 >
-                  <Bell size={22} />
+                  <Pic emoji={studentAvatar || theme.mascot} size={34} />
                 </button>
 
                 {menuOpen && (
@@ -237,7 +245,7 @@ const HeaderStat: React.FC<{ emoji: string; label: string; value: React.ReactNod
       <Pic emoji={emoji} size={22} />
     </span>
     <span className="leading-none">
-      <span className="block text-[11px] font-bold mb-1" style={{ color: T.ink.muted }}>{label}</span>
+      <span className="block text-sm font-bold mb-1" style={{ color: T.ink.muted }}>{label}</span>
       <span className="block font-display font-black text-base" style={{ color: T.ink.strong }}>{value}</span>
     </span>
   </div>

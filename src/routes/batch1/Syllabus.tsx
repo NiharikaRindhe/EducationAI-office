@@ -4,7 +4,7 @@ import { api } from '../../lib/api';
 import { useApp } from '../../context/AppContext';
 import { Loader2 } from 'lucide-react';
 import { getClassTheme } from './theme';
-import { EmptyState, PageHeader, Pic, StarRow } from './ui';
+import { EmptyState, PageHeader, Pic, StarRow, T } from './ui';
 
 /**
  * "My Journey" — the syllabus as a winding island trail (Candy-Crush map).
@@ -26,6 +26,8 @@ interface CurriculumChapter {
   subject: string;
   chapterNum: number;
   title: string;
+  /** The NCERT textbook this chapter is in. */
+  book: string | null;
   games: ChapterGame[];
   stars: number;
   completed: boolean;
@@ -88,6 +90,7 @@ export const Batch1Syllabus: React.FC = () => {
     return idx === -1 ? trail.length - 1 : idx;
   }, [trail]);
 
+  const book = trail.find((c) => c.chapterNum > 0)?.book;
   const doneCount = trail.filter((c) => c.completed).length;
 
   /* Node positions: zig-zag down the track */
@@ -135,7 +138,7 @@ export const Batch1Syllabus: React.FC = () => {
       <PageHeader
         emoji={SUBJECT_EMOJI(activeSubject)}
         title="My Journey"
-        hint={`${activeSubject} · ${doneCount} of ${trail.length} chapters done`}
+        hint={`${book ? `${book} · ` : ''}${doneCount} of ${trail.length} chapters done`}
         right={<Pic emoji={theme.mascot} size={40} className="anim-bob hidden sm:block" />}
       />
 
@@ -202,7 +205,7 @@ export const Batch1Syllabus: React.FC = () => {
                     className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full flex flex-col items-center justify-center
                                ${playable ? 'cursor-pointer transition-transform hover:scale-110 active:scale-95' : 'cursor-default'}`}
                     style={{ left: x, top: y, width: isCurrent ? 96 : 80, height: isCurrent ? 96 : 80 }}
-                    aria-label={`Chapter ${ch.chapterNum}: ${ch.title}`}
+                    aria-label={ch.chapterNum ? `Chapter ${ch.chapterNum}: ${ch.title}` : ch.title}
                   >
                     {isCurrent && (
                       <>
@@ -210,7 +213,7 @@ export const Batch1Syllabus: React.FC = () => {
                               style={{ filter: 'drop-shadow(0 4px 4px rgba(0,0,0,.18))' }}>
                           {theme.mascot}
                         </span>
-                        <span className="absolute -top-[102px] whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-black tracking-widest text-white pointer-events-none"
+                        <span className="absolute -top-[112px] whitespace-nowrap rounded-full px-3 py-1 text-sm font-black tracking-wide text-white pointer-events-none"
                               style={{ background: '#17425F' }}>
                           YOU ARE HERE
                         </span>
@@ -229,7 +232,7 @@ export const Batch1Syllabus: React.FC = () => {
                               : { background: 'linear-gradient(180deg,#DDE9F2,#C3D5E2)', boxShadow: '0 6px 0 #A8BDCC', color: '#8CA6B8' }
                       }
                     >
-                      {playable ? ch.chapterNum : <Pic emoji="🔒" size={28} alt="Locked" />}
+                      {playable ? (ch.chapterNum || 'Aa') : <Pic emoji="🔒" size={28} alt="Locked" />}
                     </span>
                     {playable && (
                       <span className="absolute -bottom-2 pointer-events-none">
@@ -247,17 +250,17 @@ export const Batch1Syllabus: React.FC = () => {
                       what tapping one would open. */}
                   {(
                     <div
-                      className="absolute -translate-y-1/2 bg-white rounded-2xl px-4 py-2 max-w-[210px] pointer-events-none"
+                      className="absolute -translate-y-1/2 bg-white rounded-2xl px-4 py-2 max-w-[240px] pointer-events-none"
                       style={{
                         top: y,
                         ...(labelLeft !== undefined ? { left: labelLeft } : { right: labelRight }),
                         boxShadow: '0 4px 0 rgba(20,90,140,.14)',
                       }}
                     >
-                      <b className="block text-[13px] font-display font-black leading-tight" style={{ color: '#17425F' }}>
+                      <b className="block text-base font-display font-black leading-tight" style={{ color: '#17425F' }}>
                         {ch.title}
                       </b>
-                      <span className="text-[10px] font-black tracking-wider" style={{ color: '#7BA2BC' }}>
+                      <span className="text-sm font-black tracking-wider" style={{ color: T.ink.muted }}>
                         {isDone ? 'DONE!' : playable
                           ? `${ch.games.length} ${ch.games.length === 1 ? 'GAME' : 'GAMES'}`
                           : 'COMING SOON'}

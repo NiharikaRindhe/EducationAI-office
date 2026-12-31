@@ -144,7 +144,7 @@ export const SentenceGrammarEngine: React.FC<SentenceGrammarEngineProps> = ({ ga
               className={`flex flex-col items-center justify-center transition-all px-4 py-3 ${tile ? style!.light : 'bg-white'}`}
               style={{ minWidth: 96, minHeight: 68, borderRadius: T.radius.sm, border: `2px ${tile ? 'solid' : 'dashed'} ${tile ? 'transparent' : T.surface.line}` }}
             >
-              <span className={`text-[9px] font-display font-black tracking-widest uppercase mb-1 ${tile ? style!.text : ''}`} style={!tile ? { color: T.ink.faint } : undefined}>{slot.label}</span>
+              <span className={`text-sm font-display font-black tracking-wide uppercase mb-1 ${tile ? style!.text : ''}`} style={!tile ? { color: T.ink.faint } : undefined}>{slot.label}</span>
               {tile ? <span className={`font-display font-black text-base ${style!.text}`}>{tile.word}</span> : <span className="text-xl font-black" style={{ color: T.surface.line }}>—</span>}
             </button>
           );
@@ -163,13 +163,13 @@ export const SentenceGrammarEngine: React.FC<SentenceGrammarEngineProps> = ({ ga
       )}
 
       <div className="w-full bg-white px-5 py-4" style={{ borderRadius: T.radius.md, boxShadow: T.shadow.card }}>
-        <p className="text-[10px] font-display font-black tracking-widest text-center uppercase mb-3" style={{ color: T.ink.faint }}>🗂 Word Bank</p>
+        <p className="text-sm font-display font-black tracking-wide text-center uppercase mb-3" style={{ color: T.ink.faint }}>🗂 Word Bank</p>
         <div className="grid grid-cols-2 gap-4">
           {Array.from(grouped.entries()).map(([pos, tiles]) => {
             const style = POS_STYLE[pos];
             return (
               <div key={pos}>
-                {!isPreReader && <p className={`text-xs font-display font-bold mb-1.5 ${style.text}`}>{style.label}s</p>}
+                {!isPreReader && <p className={`text-sm font-display font-bold mb-1.5 ${style.text}`}>{style.label}s</p>}
                 <div className="flex gap-2 flex-wrap">
                   {tiles.map((tile) => {
                     const used = usedWords.has(tile.word);
@@ -179,7 +179,7 @@ export const SentenceGrammarEngine: React.FC<SentenceGrammarEngineProps> = ({ ga
                         type="button"
                         onClick={() => tapTile(tile)}
                         disabled={used || result !== null}
-                        className={`px-3.5 py-2 text-sm font-display font-bold transition-all active:scale-95 ${used ? '' : `${style.bg} text-white shadow-sm hover:opacity-90`}`}
+                        className={`px-4 py-3 text-base font-display font-bold transition-all active:scale-95 ${used ? '' : `${style.bg} text-white shadow-sm hover:opacity-90`}`}
                         style={{ borderRadius: T.radius.sm, ...(used ? { background: T.surface.sunk, color: T.ink.faint } : {}) }}
                       >
                         {tile.word}

@@ -7,7 +7,11 @@ import { Lock } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { getClassTheme, getSubjectCardColors } from './theme';
 import { Button, EmptyState, GameFinishScreen, GameOption, GameOptionState, GameProgressDots, PageHeader, Pic, ProgressBar, Skeleton, StarRow, T } from './ui';
-import { QuestEngine, type QuestParams } from './QuestEngine';
+import { QuestEngine } from './QuestEngine';
+import { SpeakButton } from './SpeakButton';
+import { useReadAloud } from './voice';
+import type { QuestParams } from './questTypes';
+import { shuffled } from './questMaths';
 import { LetterTracingEngine } from './games/LetterTracingEngine';
 import { NumberHopEngine } from './games/NumberHopEngine';
 import { NumberSlideEngine } from './games/NumberSlideEngine';
@@ -35,7 +39,7 @@ interface GameParams {
   ops?: string[];
   letters?: string[];
   case?: 'upper' | 'lower';
-  pairs?: { emoji: string; letter: string }[];
+  pairs?: { emoji: string; letter: string; word?: string }[];
   startLevel?: number;
   startSize?: number;
   words?: { sentence: string; answer: string; emoji: string; distractors: string[] }[];
@@ -88,6 +92,7 @@ interface ChapterGroup {
   subject: string;
   chapterNum: number;
   chapterTitle: string;
+  book: string | null;
   games: GameItem[];
 }
 
@@ -96,6 +101,7 @@ interface CurriculumChapterLite {
   subject: string;
   chapterNum: number;
   title: string;
+  book: string | null;
 }
 
 interface AttemptResponse {
@@ -112,6 +118,18 @@ interface AttemptResponse {
 }
 
 /* ───────────────────────── Helpers ───────────────────────── */
+
+/** Stories are saved like games, but they have a page of their own. */
+const playable = (list: GameItem[]) => list.filter((g) => g.engine !== 'story');
+
+/** One spoken line for the games that have no written question. */
+const HOW_TO: Record<string, string> = {
+  'count-add': 'Count both groups. How many in all?',
+  'number-hop': 'Hop along the number line to the answer.',
+  'number-distance': 'How far apart are the two numbers? Hop from one to the other.',
+  'word-build': 'Look at the picture. Tap the letters to spell the word.',
+  crossword: 'Look at the pictures. Tap the letters to fill the words. Tap a red letter to take it back.',
+};
 
 function starsForCountAdd(correct: number): number {
   if (correct >= 5) return 3;
@@ -164,9 +182,16 @@ export const Batch1Games: React.FC = () => {
   const openedChapter = useRef<string | null>(null);
   useEffect(() => {
     const chapterRef = searchParams.get('chapter');
-    if (chapterRef && games.length > 0 && openedChapter.current !== chapterRef) {
-      openedChapter.current = chapterRef;
-      const gameForChapter = games.find((g) => g.chapterRef === chapterRef);
+    const gameId = searchParams.get('game');
+    const wanted = gameId ?? chapterRef;
+    if (wanted && games.length > 0 && openedChapter.current !== wanted) {
+      openedChapter.current = wanted;
+      // From the map: the first game in the chapter still to be won, so a
+      // chapter with three games does not open on the finished one for ever.
+      const inChapter = games.filter((g) => g.chapterRef === chapterRef && !g.locked);
+      const gameForChapter = gameId
+        ? games.find((g) => g.gameId === gameId && !g.locked)
+        : inChapter.find((g) => g.stars < 2) ?? inChapter[0];
       if (gameForChapter) {
         setActiveGame(gameForChapter);
       }
@@ -184,8 +209,8 @@ export const Batch1Games: React.FC = () => {
     ])
       .then(([res, curriculum]) => {
         if (!cancelled) {
-          setGames(res.games);
-          setChallengeGames(res.challengeGames ?? []);
+          setGames(playable(res.games));
+          setChallengeGames(playable(res.challengeGames ?? []));
           setChapterInfo(new Map(curriculum.map((c) => [c.chapterRef, c])));
           setLoading(false);
         }
@@ -241,8 +266,8 @@ export const Batch1Games: React.FC = () => {
         if (res.xpGained > 0) {
           api.get<{ games: GameItem[]; challengeGames: GameItem[] }>('/student/games')
             .then((fresh) => {
-              setGames(fresh.games);
-              setChallengeGames(fresh.challengeGames ?? []);
+              setGames(playable(fresh.games));
+              setChallengeGames(playable(fresh.challengeGames ?? []));
             })
             .catch(() => { /* the stars are saved; the list refreshes next visit */ });
         }
@@ -257,6 +282,9 @@ export const Batch1Games: React.FC = () => {
     },
     [refreshUser],
   );
+
+  const howTo = activeGame ? HOW_TO[activeGame.engine] ?? '' : '';
+  useReadAloud(howTo, isPreReader);
 
   /* ───────────── Gallery View ───────────── */
 
@@ -277,6 +305,7 @@ export const Batch1Games: React.FC = () => {
           subject: info?.subject || first?.subject || 'Games',
           chapterNum: info?.chapterNum ?? 0,
           chapterTitle: info?.title || first?.subject || 'Fun Games',
+          book: info?.book ?? null,
           games: gameList,
         };
       })
@@ -346,7 +375,7 @@ export const Batch1Games: React.FC = () => {
             badge, which told a child nothing they could not already see. */}
         {isChallenge && (
           <span
-            className="absolute top-2.5 left-2.5 bg-white/95 rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider"
+            className="absolute top-2.5 left-2.5 bg-white/95 rounded-full px-2.5 py-0.5 text-sm font-black tracking-wider"
             style={{ color: c.text }}
           >
             CLASS {game.classNum}
@@ -432,15 +461,20 @@ export const Batch1Games: React.FC = () => {
         )}
 
         {/* Each subject owns its own row-major grid. Numbering restarts at 1
-            inside every group, so English and Mathematics can never be
-            visually interleaved or share one running sequence. */}
+            inside every group and matches the chapter numbers in the child's
+            own textbook. */}
         <div className="flex flex-col gap-7">
           {shownSubjects.map(({ subject, chapters: subjectChapters }) => (
             <section key={subject} className="flex flex-col gap-3">
               <div className="flex items-center gap-3 px-1">
-                <h2 className="font-display font-black text-lg" style={{ color: T.ink.strong }}>{subject}</h2>
+                <h2 className="font-display font-black text-xl" style={{ color: T.ink.strong }}>{subject}</h2>
+                {subjectChapters.some((c) => c.chapterNum > 0 && c.book) && (
+                  <span className="font-bold text-base" style={{ color: T.ink.muted }}>
+                    {subjectChapters.find((c) => c.chapterNum > 0)?.book}
+                  </span>
+                )}
                 <span
-                  className="rounded-full px-3 py-1 font-display font-black text-xs"
+                  className="rounded-full px-3 py-1 font-display font-black text-sm"
                   style={{ background: '#FFFFFFB8', color: T.ink.muted, border: `1px solid ${T.surface.line}` }}
                 >
                   {subjectChapters.reduce((sum, chapter) => sum + chapter.games.length, 0)}{' '}
@@ -449,7 +483,7 @@ export const Batch1Games: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 items-stretch">
-                {subjectChapters.map((chapter, subjectIndex) => {
+                {subjectChapters.map((chapter) => {
                   const chapterStars = chapter.games.reduce((sum, g) => sum + g.stars, 0);
                   const maxStars = chapter.games.length * 3;
                   return (
@@ -466,7 +500,7 @@ export const Batch1Games: React.FC = () => {
                             background: theme.accent, boxShadow: `0 3px 0 ${theme.accentDark}`,
                           }}
                         >
-                          {subjectIndex + 1}
+                          {chapter.chapterNum || 'Aa'}
                         </span>
                         <h3
                           className="flex-1 min-w-0 font-display font-black text-sm sm:text-base leading-tight"
@@ -476,7 +510,7 @@ export const Batch1Games: React.FC = () => {
                         </h3>
                         <span className="flex items-center gap-2 shrink-0">
                           <ProgressBar value={chapterStars} max={maxStars} className="w-16 hidden sm:block" />
-                          <b className="font-display text-xs whitespace-nowrap" style={{ color: T.ink.muted }}>
+                          <b className="font-display text-sm whitespace-nowrap" style={{ color: T.ink.muted }}>
                             {chapterStars}/{maxStars}
                           </b>
                         </span>
@@ -532,7 +566,7 @@ export const Batch1Games: React.FC = () => {
           />
         );
       case 'phonics-pop':
-        return <PhonicsPopEngine game={activeGame} numChoices={numChoices} isPreReader={isPreReader} onFinish={submitAttempt} />;
+        return <PhonicsPopEngine key={activeGame.gameId} game={activeGame} numChoices={numChoices} isPreReader={isPreReader} onFinish={submitAttempt} />;
       case 'number-hop':
         return (
           <NumberHopEngine
@@ -665,6 +699,7 @@ export const Batch1Games: React.FC = () => {
       case 'quest':
         return (
           <QuestEngine
+            key={activeGame.gameId}
             game={{ gameId: activeGame.gameId, name: activeGame.name, icon: activeGame.icon, params: activeGame.params as QuestParams }}
             numChoices={numChoices}
             isPreReader={isPreReader}
@@ -728,6 +763,7 @@ export const Batch1Games: React.FC = () => {
                 {activeGame.name}
               </span>
             </div>
+            {howTo && <SpeakButton text={howTo} size={44} />}
           </div>
 
           {/* No outer Card here on purpose — each engine sits directly on the
@@ -968,7 +1004,7 @@ const CountAddEngine: React.FC<EngineProps> = ({ game, numChoices, isPreReader, 
  *  used to be inlined at `game.params.pairs ?? [...]`, which fed a fresh
  *  array into generateBalloons' useCallback every render and infinite-looped
  *  the moment a game's params didn't set `pairs` explicitly. */
-const DEFAULT_PHONICS_PAIRS = [
+const DEFAULT_PHONICS_PAIRS: { emoji: string; letter: string; word?: string }[] = [
   { emoji: '🍎', letter: 'A' },
   { emoji: '🐻', letter: 'B' },
   { emoji: '🐱', letter: 'C' },
@@ -977,9 +1013,10 @@ const DEFAULT_PHONICS_PAIRS = [
 ];
 
 const PhonicsPopEngine: React.FC<EngineProps> = ({ game, numChoices, isPreReader, onFinish }) => {
-  const pairs = game.params.pairs ?? DEFAULT_PHONICS_PAIRS;
+  // Mixed each time, or a child learns the order of the alphabet, not the sound.
+  const [pairs] = useState(() => shuffled(game.params.pairs ?? DEFAULT_PHONICS_PAIRS));
 
-  const TOTAL_ROUNDS = Math.min(pairs.length, 5);
+  const TOTAL_ROUNDS = pairs.length;
 
   const [round, setRound] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -1008,7 +1045,7 @@ const PhonicsPopEngine: React.FC<EngineProps> = ({ game, numChoices, isPreReader
       });
 
       const allLetters = pairs.map((p) => p.letter);
-      const pool = allLetters.filter((l) => l !== target.letter);
+      const pool = shuffled(allLetters.filter((l) => l !== target.letter));
 
       const items: typeof balloons = [];
 
@@ -1044,6 +1081,10 @@ const PhonicsPopEngine: React.FC<EngineProps> = ({ game, numChoices, isPreReader
   useEffect(() => {
     generateBalloons(0);
   }, [generateBalloons]);
+
+  const word = promptPair.word;
+  const ask = finished || !word ? '' : `${word}. Which sound does ${word} start with?`;
+  useReadAloud(ask, isPreReader);
 
   const handlePop = (balloon: typeof balloons[0]) => {
     if (balloon.popped) return;
@@ -1112,8 +1153,11 @@ const PhonicsPopEngine: React.FC<EngineProps> = ({ game, numChoices, isPreReader
 
       {/* Emoji prompt – "What letter does this start with?" */}
       <div className="p-5 flex flex-col items-center gap-2 select-none" style={{ borderRadius: T.radius.md, background: '#FFF7E0', border: '2px solid #FFE9A8' }}>
-        <Pic emoji={promptPair.emoji} size={60} />
-        <span className="text-2xl" style={{ color: '#DB9A00' }}>❓</span>
+        <div className="flex items-center gap-4">
+          <Pic emoji={promptPair.emoji} size={84} />
+          {word && <SpeakButton text={ask} />}
+        </div>
+        <span className="font-display font-black text-lg" style={{ color: '#8A5B00' }}>Which sound does it start with?</span>
       </div>
 
       {/* Balloon field */}

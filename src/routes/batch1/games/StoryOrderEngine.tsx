@@ -173,7 +173,7 @@ export const StoryOrderEngine: React.FC<StoryOrderEngineProps> = ({ game, isPreR
                       : { borderColor: T.surface.line, background: '#FFFFFF' }),
               }}
             >
-              <span className="absolute top-2 left-3 text-xs font-display font-black" style={{ color: tile ? color!.text : T.ink.faint, opacity: tile ? 0.5 : 1 }}>{i + 1}</span>
+              <span className="absolute top-2 left-3 text-sm font-display font-black" style={{ color: tile ? color!.text : T.ink.faint, opacity: tile ? 0.5 : 1 }}>{i + 1}</span>
               {tile ? (
                 <p className="text-sm font-display font-semibold text-center leading-snug mt-2" style={{ color: color!.text }}>{tile.text}</p>
               ) : (
@@ -185,7 +185,7 @@ export const StoryOrderEngine: React.FC<StoryOrderEngineProps> = ({ game, isPreR
       </div>
 
       <div className="w-full bg-white p-4" style={{ borderRadius: T.radius.sm, boxShadow: T.shadow.card }}>
-        {!isPreReader && <p className="text-[10px] font-display font-black tracking-widest mb-2 uppercase" style={{ color: T.ink.faint }}>Sentence Pool</p>}
+        {!isPreReader && <p className="text-sm font-display font-black tracking-wide mb-2 uppercase" style={{ color: T.ink.faint }}>Sentence Pool</p>}
         <div className="grid grid-cols-1 gap-2">
           {pool.length === 0 && <span className="text-sm font-semibold text-center py-2" style={{ color: T.ink.faint }}>All placed — press Check!</span>}
           {pool.map((id) => {

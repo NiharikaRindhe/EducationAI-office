@@ -280,7 +280,7 @@ export const NumberLineDistanceEngine: React.FC<NumberLineDistanceEngineProps> =
           onClick={undo}
           disabled={hops.length === 0}
           aria-label="Undo last hop"
-          className="font-display font-black text-xs transition-all"
+          className="font-display font-black text-sm transition-all"
           style={{
             width: 64, height: 56, borderRadius: T.radius.sm,
             background: hops.length > 0 ? '#FDEDEC' : T.surface.sunk,
@@ -296,7 +296,7 @@ export const NumberLineDistanceEngine: React.FC<NumberLineDistanceEngineProps> =
 
       {!checked && (
         <div className="w-full flex flex-col items-center gap-3">
-          <p className="text-xs font-bold text-center" style={{ color: T.ink.faint }}>
+          <p className="text-sm font-bold text-center" style={{ color: T.ink.faint }}>
             {isPreReader ? 'Hop, then pick! 🐸' : 'Hop the frog to explore, then pick the distance.'}
           </p>
           <div className="flex gap-3 justify-center flex-wrap">

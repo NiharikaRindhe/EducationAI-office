@@ -15,8 +15,8 @@ export const Batch1ShowAndTell: React.FC = () => {
       </div>
       <div className="bento-card border border-dashed border-slate-200 bg-white/50 p-12 text-center flex flex-col items-center gap-3">
         <span className="text-4xl">🔬</span>
-        <span className="font-sans font-bold text-xs text-slate-400">Vision model offline</span>
-        <span className="text-[10px] text-slate-400">Classroom camera vision is deferred for the initial school server rollout.</span>
+        <span className="font-sans font-bold text-sm text-slate-400">Vision model offline</span>
+        <span className="text-sm text-slate-400">Classroom camera vision is deferred for the initial school server rollout.</span>
       </div>
       {/* Coming soon ribbon */}
       <div className="absolute inset-0 bg-white/70 backdrop-blur-sm rounded-3xl flex items-center justify-center z-10">

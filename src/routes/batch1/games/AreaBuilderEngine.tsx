@@ -113,7 +113,7 @@ const DragGrid: React.FC<{ targetRows: number; targetCols: number; colorIdx: num
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <p className="text-xs font-bold text-center" style={{ color: T.ink.muted }}>
+      <p className="text-sm font-bold text-center" style={{ color: T.ink.muted }}>
         Shade <span className="font-display font-black" style={{ color: color.bg }}>{targetRows} × {targetCols}</span>
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${totalCols}, ${cs}px)`, gap: 2, cursor: 'crosshair' }}>
@@ -135,7 +135,7 @@ const DragGrid: React.FC<{ targetRows: number; targetCols: number; colorIdx: num
         )}
       </div>
       <div
-        className="text-xs font-bold px-3 py-1"
+        className="text-sm font-bold px-3 py-1"
         style={{ borderRadius: 999, background: exact ? '#EAFBF0' : 'transparent', color: exact ? '#1B7F41' : T.ink.faint }}
       >
         {shadedRows > 0 ? `${shadedRows} × ${shadedCols} = ${shadedRows * shadedCols}` : 'Drag to shade'}
@@ -270,7 +270,7 @@ export const AreaBuilderEngine: React.FC<AreaBuilderEngineProps> = ({ game, isPr
                 const color = REGION_COLORS[reg.colorIdx];
                 const done = i < currentRegion;
                 return (
-                  <div key={i} className="w-10 h-10 rounded-full flex items-center justify-center text-xs font-display font-black border-2" style={{ background: done ? color.bg : color.light, borderColor: color.bg, color: done ? 'white' : color.text }}>
+                  <div key={i} className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-display font-black border-2" style={{ background: done ? color.bg : color.light, borderColor: color.bg, color: done ? 'white' : color.text }}>
                     {done ? '✓' : i + 1}
                   </div>
                 );
@@ -278,7 +278,7 @@ export const AreaBuilderEngine: React.FC<AreaBuilderEngineProps> = ({ game, isPr
             </div>
           )}
           {badRegion && (
-            <div className="px-4 py-2 text-xs font-semibold text-center" style={{ borderRadius: T.radius.sm, background: '#FDEDEC', border: '1px solid #F5B3AD', color: '#B23930' }}>
+            <div className="px-4 py-2 text-sm font-semibold text-center" style={{ borderRadius: T.radius.sm, background: '#FDEDEC', border: '1px solid #F5B3AD', color: '#B23930' }}>
               ❌ Try {regions[currentRegion].rows} × {regions[currentRegion].cols} again
             </div>
           )}

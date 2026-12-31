@@ -193,7 +193,7 @@ export const WordBuildEngine: React.FC<WordBuildEngineProps> = ({ game, isPreRea
               blank's letter-count are the whole puzzle for them; the full
               sentence is for Class 3-4, who are reading it as a spelling clue. */}
           {!isPreReader && before}
-          <span className="underline decoration-2 underline-offset-4 tracking-widest mx-1" style={{ color: '#DB9A00', textDecorationColor: '#FFD53E' }}>
+          <span className="underline decoration-2 underline-offset-4 tracking-wide mx-1" style={{ color: '#DB9A00', textDecorationColor: '#FFD53E' }}>
             {'_'.repeat(puzzle.answer.length)}
           </span>
           {!isPreReader && after}
@@ -230,7 +230,7 @@ export const WordBuildEngine: React.FC<WordBuildEngineProps> = ({ game, isPreRea
       </div>
 
       <div className="flex gap-2 w-full">
-        <Button tone="amber" onClick={handleHint} className="text-xs px-4" icon={<Hand size={14} />}>
+        <Button tone="amber" onClick={handleHint} className="text-sm px-4" icon={<Hand size={14} />}>
           Hint
         </Button>
         <button

@@ -1,45 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { Heart } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Heart, Play } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../lib/api';
 import { getClassTheme } from './theme';
-import { ActionTile, Pic, T, type TileMeter } from './ui';
+import { ActionTile, Pic, PRESS, T, type TileMeter } from './ui';
 
 /**
- * Batch 1 Home — five doors.
+ * Home — one big "Play next", then the doors.
  *
- * What was wrong before, and what each fix is for:
+ * A class can have more than fifty games. "Play next" picks the next one in
+ * book order, so a child who cannot read a menu still knows where to go.
  *
- *  • Class 1–2 saw the tiles with every text label stripped out, on the theory
- *    that a pre-reader cannot use words. In practice that left five coloured
- *    rectangles distinguished only by a star, a tick and a trophy — symbols
- *    whose meaning ("quizzes", "tasks", "trophies") is adult convention, not
- *    something a child can work out. Labels and the one-line subtitle now
- *    always render, for every class. A picture with its word underneath is
- *    how a six-year-old learns the word; the picture alone teaches nothing
- *    and the subtitle is not a harder read than the label next to it.
- *
- *  • "My Journey" is no longer its own door. It is not deleted — the page,
- *    its chapter map and its unlock logic are untouched — it now lives one
- *    tap inside Games ("See my map"), which is where a child actually reaches
- *    for it: while choosing what to play, not from the front hall.
- *
- *  • Every tile's progress bar used to be either invented or simply absent.
- *    Each meter below reads real numbers from the same endpoint that tile's
- *    own page already calls — stars earned out of every game's 3, tasks
- *    finished, quizzes taken, badges won. Stories has no persistent
- *    completion tracking anywhere in the app (its "read" state lives only in
- *    that page's component state), so its tile gets an honest caption
- *    instead of a bar that would reset itself the moment the page reloads.
- *
- *  • Three dense adult panels (today's lab periods, pending tasks, open exams)
- *    sat above the tiles and pushed them off the first screen. The one urgent
- *    thing there — your teacher is live — is now its own card, and the counts
- *    became badges on the doors they belong to, so "2" on the Tasks tile says
- *    what "Pending Tasks / Math Calculations / Mathematics" was saying.
- *
- *  • The header (avatar, stars, streak, exit) moved into the layout, so it is
- *    identical here and on every inner page instead of being drawn twice.
+ * Labels always show, for every class: a picture with its word underneath is
+ * how a six-year-old learns the word. Every meter is a real number from the
+ * page behind that door. "My Work" appears only when a teacher has given work.
  */
 
 interface Door {
@@ -50,34 +25,53 @@ interface Door {
   href: string;
   accent: string;
   /** Which count, if any, rides on this tile as a badge. */
-  badge?: 'tasks' | 'exams';
+  badge?: 'tasks';
   /** Which live-computed progress meter, if any, this tile shows. */
-  meterKey?: 'games' | 'tasks' | 'exams' | 'badges';
+  meterKey?: MeterKey;
 }
 
 const DOORS: Door[] = [
-  { emoji: '🎮', artKey: 'nav-games', label: 'Games', subtitle: 'Play and have fun', href: '/batch1/games', accent: '#3FA84B', meterKey: 'games' },
-  { emoji: '📖', artKey: 'nav-stories', label: 'Research', subtitle: 'Read and learn', href: '/batch1/stories', accent: '#3B7DDE' },
+  { emoji: '🎮', artKey: 'nav-games', label: 'Games', subtitle: 'Play and learn', href: '/batch1/games', accent: '#2F8A3B', meterKey: 'games' },
+  { emoji: '📖', artKey: 'nav-stories', label: 'Stories', subtitle: 'Read and listen', href: '/batch1/stories', accent: '#3B7DDE', meterKey: 'stories' },
+  { emoji: '🗺️', artKey: 'nav-journey', label: 'My Map', subtitle: 'See your chapters', href: '/batch1/syllabus', accent: '#C2620C', meterKey: 'map' },
   { emoji: '🏆', artKey: 'nav-trophies', label: 'My Trophies', subtitle: 'Badges you earned', href: '/batch1/my-stuff', accent: '#7C4FE0', meterKey: 'badges' },
 ];
+const WORK_DOOR: Door = { emoji: '✅', artKey: 'nav-tasks', label: 'My Work', subtitle: 'From your teacher', href: '/batch1/tasks', accent: '#C0396B', badge: 'tasks', meterKey: 'tasks' };
 
-/** Stories has no completion tracking anywhere the app persists, so its tile
- *  says something true — how many stories are here — instead of a bar that
- *  would always read empty on a fresh load. Matches `storiesData.length` in
- *  Stories.tsx; update together if a story is added or removed. */
-const STORIES_CAPTION = '6 stories waiting';
-
-interface GameListItem { stars: number }
+interface GameListItem {
+  gameId: string; engine: string; name: string; icon: string; subject: string; chapterRef: string | null; stars: number; locked: boolean;
+}
+interface Chapter { chapterRef: string; subject: string; chapterNum: number; title: string; completed: boolean; games: unknown[] }
 interface TaskAssignment { status: 'not_started' | 'in_progress' | 'in_review' | 'completed' }
-interface ExamListItem { state: 'upcoming' | 'open' | 'submitted' | 'closed' }
 interface BadgeEntry { earned: boolean }
 
-interface Counts { tasks: number; exams: number }
-type Meters = Partial<Record<'games' | 'tasks' | 'exams' | 'badges', TileMeter>>;
+type MeterKey = 'games' | 'stories' | 'map' | 'tasks' | 'badges';
+type Meters = Partial<Record<MeterKey, TileMeter>>;
+
+interface Next { gameId: string; name: string; icon: string; chapter: string }
+
+/** The next game in book order, from the subject this child is furthest
+ *  behind in, so nobody finishes Maths without ever opening English. */
+function pickNext(games: GameListItem[], chapters: Chapter[]): Next | null {
+  const bySubject = new Map<string, Chapter[]>();
+  for (const c of chapters) if (c.games.length > 0) bySubject.set(c.subject, [...(bySubject.get(c.subject) ?? []), c]);
+  const subjects = [...bySubject.values()]
+    .map((list) => ({ list: [...list].sort((a, b) => a.chapterNum - b.chapterNum), done: list.filter((c) => c.completed).length / list.length }))
+    .sort((a, b) => a.done - b.done);
+  for (const { list } of subjects) {
+    for (const c of list) {
+      const g = games.find((x) => x.chapterRef === c.chapterRef && !x.locked && x.stars < 2);
+      if (g) return { gameId: g.gameId, name: g.name, icon: g.icon, chapter: c.title };
+    }
+  }
+  return null;
+}
 
 export const Batch1Home: React.FC = () => {
   const { currentClass } = useApp();
-  const [counts, setCounts] = useState<Counts>({ tasks: 0, exams: 0 });
+  const [waiting, setWaiting] = useState(0);
+  const [hasWork, setHasWork] = useState(false);
+  const [next, setNext] = useState<Next | null>(null);
   const [meters, setMeters] = useState<Meters>({});
   const theme = getClassTheme(currentClass);
 
@@ -90,35 +84,32 @@ export const Batch1Home: React.FC = () => {
     void Promise.allSettled([
       api.get<{ games: GameListItem[] }>('/student/games'),
       api.get<TaskAssignment[]>('/student/tasks'),
-      api.get<ExamListItem[]>('/student/exams'),
+      api.get<Chapter[]>('/student/curriculum'),
       api.get<BadgeEntry[]>('/student/badges'),
-    ]).then(([g, t, e, b]) => {
+    ]).then(([g, t, c, b]) => {
       if (cancelled) return;
 
       const tasks = t.status === 'fulfilled' ? t.value : [];
-      const exams = e.status === 'fulfilled' ? e.value : [];
+      const chapters = c.status === 'fulfilled' ? c.value : [];
 
-      setCounts({
-        tasks: tasks.filter((a) => a.status !== 'completed').length,
-        exams: exams.filter((x) => x.state === 'open').length,
-      });
+      setWaiting(tasks.filter((a) => a.status !== 'completed').length);
+      setHasWork(tasks.length > 0);
 
-      const next: Meters = {};
+      const meter: Meters = {};
 
-      if (g.status === 'fulfilled' && g.value.games.length > 0) {
-        const games = g.value.games;
-        next.games = { value: games.reduce((sum, x) => sum + x.stars, 0), max: games.length * 3 };
+      if (g.status === 'fulfilled') {
+        const stories = g.value.games.filter((x) => x.engine === 'story');
+        const games = g.value.games.filter((x) => x.engine !== 'story');
+        if (games.length > 0) meter.games = { value: games.reduce((sum, x) => sum + x.stars, 0), max: games.length * 3 };
+        if (stories.length > 0) meter.stories = { value: stories.filter((x) => x.stars > 0).length, max: stories.length };
+        setNext(pickNext(games, chapters));
       }
-      if (tasks.length > 0) {
-        next.tasks = { value: tasks.filter((a) => a.status === 'completed').length, max: tasks.length };
-      }
-      if (exams.length > 0) {
-        next.exams = { value: exams.filter((x) => x.state === 'submitted').length, max: exams.length };
-      }
+      if (chapters.length > 0) meter.map = { value: chapters.filter((x) => x.completed).length, max: chapters.length };
+      if (tasks.length > 0) meter.tasks = { value: tasks.filter((a) => a.status === 'completed').length, max: tasks.length };
       if (b.status === 'fulfilled' && b.value.length > 0) {
-        next.badges = { value: b.value.filter((x) => x.earned).length, max: b.value.length };
+        meter.badges = { value: b.value.filter((x) => x.earned).length, max: b.value.length };
       }
-      setMeters(next);
+      setMeters(meter);
     });
 
     return () => { cancelled = true; };
@@ -126,8 +117,31 @@ export const Batch1Home: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5 anim-fade-up flex-1 justify-center">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 max-w-4xl mx-auto w-full">
-        {DOORS.map((d) => (
+      {next && (
+        <Link
+          to={`/batch1/games?game=${next.gameId}`}
+          className={`self-center w-full max-w-5xl flex items-center gap-5 bg-white px-6 py-4 ${PRESS}`}
+          style={{ borderRadius: T.radius.lg, boxShadow: T.shadow.raised, border: `3px solid ${theme.accent}` }}
+        >
+          <Pic emoji={next.icon} size={72} />
+          <span className="flex-1 min-w-0">
+            <span className="block font-bold text-base" style={{ color: T.ink.muted }}>{next.chapter}</span>
+            <span className="block font-display font-black text-2xl leading-tight truncate" style={{ color: T.ink.strong }}>{next.name}</span>
+          </span>
+          <span
+            className="inline-flex items-center gap-2 shrink-0 px-6 font-display font-black text-xl text-white"
+            style={{ height: 64, borderRadius: T.radius.sm, background: 'linear-gradient(180deg,#4DB04F,#2F8A3B)', boxShadow: '0 4px 0 #1F6B2A' }}
+          >
+            <Play size={24} className="fill-current" /> Play next
+          </span>
+        </Link>
+      )}
+
+      <div
+        className="grid grid-cols-2 gap-4 sm:gap-5 max-w-5xl mx-auto w-full md:grid-cols-(--doors)"
+        style={{ '--doors': `repeat(${hasWork ? 5 : 4}, minmax(0, 1fr))` } as React.CSSProperties}
+      >
+        {(hasWork ? [WORK_DOOR, ...DOORS] : DOORS).map((d) => (
           <ActionTile
             key={d.href}
             to={d.href}
@@ -136,9 +150,8 @@ export const Batch1Home: React.FC = () => {
             label={d.label}
             subtitle={d.subtitle}
             accent={d.accent}
-            badge={d.badge ? counts[d.badge] : undefined}
+            badge={d.badge ? waiting : undefined}
             meter={d.meterKey ? meters[d.meterKey] : undefined}
-            caption={d.label === 'Research' ? STORIES_CAPTION : undefined}
           />
         ))}
       </div>

@@ -54,10 +54,12 @@ function checkWin(tiles: number[], n: number): boolean {
   return tiles.every((v, i) => v === buildSolved(n)[i]);
 }
 
+/** A perfect solver needs about 22 moves on 3×3 and 50 on 4×4. The old limits
+ *  (27 and 48) asked a nine-year-old to be nearly perfect. */
 function starsForSlide(moves: number, size: number): number {
-  const cells = size * size;
-  if (moves <= cells * 3) return 3;
-  if (moves <= cells * 5) return 2;
+  const fair = size === 3 ? 60 : size === 4 ? 180 : 400;
+  if (moves <= fair) return 3;
+  if (moves <= fair * 2) return 2;
   return 1;
 }
 
@@ -168,7 +170,7 @@ export const NumberSlideEngine: React.FC<NumberSlideEngineProps> = ({ game, isPr
             key={s}
             type="button"
             onClick={() => startGame(s)}
-            className="py-1.5 px-4 font-display font-black text-xs transition-colors"
+            className="py-1.5 px-4 font-display font-black text-sm transition-colors"
             style={{
               borderRadius: 999,
               border: `2px solid ${s === size ? '#FFB100' : T.surface.line}`,
@@ -184,11 +186,11 @@ export const NumberSlideEngine: React.FC<NumberSlideEngineProps> = ({ game, isPr
       {!isPreReader && (
         <div className="flex items-center gap-3">
           <div className="flex flex-col items-center px-5 py-2 min-w-[80px]" style={{ borderRadius: T.radius.sm, background: T.surface.sunk }}>
-            <span className="text-[10px] font-black tracking-widest uppercase" style={{ color: T.ink.faint }}>Moves</span>
+            <span className="text-sm font-black tracking-wide uppercase" style={{ color: T.ink.faint }}>Moves</span>
             <span className="text-xl font-display font-black" style={{ color: T.ink.strong }}>{moves}</span>
           </div>
           <div className="flex flex-col items-center px-5 py-2 min-w-[80px]" style={{ borderRadius: T.radius.sm, background: T.surface.sunk }}>
-            <span className="text-[10px] font-black tracking-widest uppercase" style={{ color: T.ink.faint }}>Goal</span>
+            <span className="text-sm font-black tracking-wide uppercase" style={{ color: T.ink.faint }}>Goal</span>
             <span className="text-xl font-display font-black" style={{ color: T.ink.strong }}>1–{total}</span>
           </div>
         </div>
@@ -248,7 +250,7 @@ export const NumberSlideEngine: React.FC<NumberSlideEngineProps> = ({ game, isPr
         Start again
       </Button>
 
-      {!isPreReader && <p className="text-[11px] font-medium" style={{ color: T.ink.faint }}>Tap a tile next to the empty space — or use arrow keys</p>}
+      {!isPreReader && <p className="text-sm font-medium" style={{ color: T.ink.faint }}>Tap a tile next to the empty space — or use arrow keys</p>}
     </div>
   );
 };

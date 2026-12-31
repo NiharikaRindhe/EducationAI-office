@@ -149,7 +149,7 @@ export const DivisionGridEngine: React.FC<DivisionGridEngineProps> = ({ game, is
   }
 
   return (
-    <div className="flex flex-col items-center gap-5 max-w-lg mx-auto anim-fade-up">
+    <div className="flex flex-col items-center gap-4 max-w-3xl mx-auto anim-fade-up">
       <GameProgressDots total={TOTAL_ROUNDS} current={round} />
 
       <div className="w-full px-6 py-4 text-center flex items-center justify-center gap-3" style={{ borderRadius: T.radius.md, background: T.surface.sunk }}>
@@ -160,8 +160,11 @@ export const DivisionGridEngine: React.FC<DivisionGridEngineProps> = ({ game, is
         <span className="font-display font-black text-2xl" style={{ color: T.surface.line }}>{result === 'correct' ? quotient : '?'}</span>
       </div>
 
+      {/* Grid and answers side by side: stacked, the button was below the
+          bottom of a 768px lab screen. */}
+      <div className="w-full flex flex-col md:flex-row items-center justify-center gap-6">
       <div className="bg-white p-4 flex flex-col items-center gap-2" style={{ borderRadius: T.radius.md, boxShadow: T.shadow.card }}>
-        {!isPreReader && <p className="text-xs font-semibold" style={{ color: T.ink.faint }}>Drag to build rows of {divisor}</p>}
+        {!isPreReader && <p className="text-sm font-semibold" style={{ color: T.ink.faint }}>Drag to build rows of {divisor}</p>}
         <div style={{ display: 'flex', gap: 2 }} className="flex-col">
           {Array.from({ length: totalGridRows }, (_, r) => {
             const rowShaded = r < shadedRows;
@@ -180,7 +183,7 @@ export const DivisionGridEngine: React.FC<DivisionGridEngineProps> = ({ game, is
           })}
         </div>
         {shadedRows > 0 && (
-          <div className="text-xs font-display font-bold px-3 py-1 rounded-full" style={{ background: BLUE.light, color: BLUE.text }}>
+          <div className="text-sm font-display font-bold px-3 py-1 rounded-full" style={{ background: BLUE.light, color: BLUE.text }}>
             {shadedRows} × {divisor} = {shadedRows * divisor}
           </div>
         )}
@@ -193,8 +196,8 @@ export const DivisionGridEngine: React.FC<DivisionGridEngineProps> = ({ game, is
       )}
 
       {phase === 'answer' && (
-        <div className="w-full flex flex-col items-center gap-4">
-          {!isPreReader && <p className="text-xs font-bold" style={{ color: T.ink.faint }}>What's the missing side?</p>}
+        <div className="w-full md:max-w-xs flex flex-col items-center gap-4">
+          {!isPreReader && <p className="text-sm font-bold" style={{ color: T.ink.faint }}>What's the missing side?</p>}
           <div className="flex gap-3 justify-center flex-wrap">
             {choices.map((c) => (
               <GameOption key={c} state={result !== null ? (c === quotient ? 'correct' : c === selected ? 'wrong' : 'dimmed') : 'idle'} disabled={result !== null} onClick={() => handleSelect(c)} className="text-2xl" style={{ width: 64, height: 64 }}>
@@ -214,6 +217,7 @@ export const DivisionGridEngine: React.FC<DivisionGridEngineProps> = ({ game, is
           )}
         </div>
       )}
+      </div>
     </div>
   );
 };

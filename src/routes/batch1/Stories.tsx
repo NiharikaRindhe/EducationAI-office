@@ -1,184 +1,74 @@
 import React, { useEffect, useState } from 'react';
-import { useApp } from '../../context/AppContext';
 import { Volume2, ChevronLeft, ChevronRight, Check, ArrowLeft, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { useApp } from '../../context/AppContext';
+import { useAuth } from '../../context/AuthContext';
+import { api } from '../../lib/api';
 import { getClassTheme } from './theme';
-import { Button, Pic, PageHeader, ProgressBar, StarRow, T, PRESS } from './ui';
+import { shuffled } from './questMaths';
+import type { QuizQuestion } from './questTypes';
+import { SpeakButton } from './SpeakButton';
+import { canSpeak, setSound, speak, stopSpeaking } from './voice';
+import { Button, EmptyState, Pic, PageHeader, ProgressBar, Skeleton, StarRow, T, PRESS } from './ui';
 
 /**
- * Stories — the one Batch 1 page that predated the shared UI kit.
+ * Stories — six for each class, read page by page, then a short quiz.
  *
- * It used to be its own visual system entirely (`bento-card`, `pill-amber`,
- * hand-rolled `.progress-bar`) built before `ui.tsx` existed, so it was the
- * one screen in the portal that didn't match anything else. It also read
- * "+50 XP Earned" at the end of a quiz, while every other reward in the
- * portal (the Games finish screen, the header stat) calls the same number
- * Stars — this now says the same thing everyone else does.
- *
- * The story list used a `<div onClick>` as its card, which a keyboard or
- * screen-reader user cannot reach at all. It's a real `<button>` now.
- *
- * Content and logic (the four stories, the reading flow, the three-question
- * quiz, the confetti and Star award) are unchanged — only the markup and
- * styling moved onto the shared kit. `completedStories` is still
- * component-only state, not persisted anywhere in the API, which is why the
- * Home tile for this page shows a story count rather than a progress bar —
- * see the note next to `STORIES_CAPTION` in Home.tsx.
+ * Stories come from the games catalog (engine `story`), so a finished story,
+ * its stars and the reward are saved by the same code as every game. They used
+ * to be four fixed stories in this file, the same for every class, and the
+ * stars and "Read" ticks vanished when the page was refreshed.
  */
 
 interface Story {
-  id: string;
-  title: string;
-  emoji: string;
+  gameId: string;
+  engine: string;
+  name: string;
+  icon: string;
   subject: string;
-  readTime: string;
-  completed: boolean;
-  pages: string[];
-  quiz: {
-    q: string;
-    options: string[];
-    correct: string;
-  }[];
+  stars: number;
+  params: { pages: string[]; questions: QuizQuestion[]; minutes?: number };
 }
 
+/** The right answer is written first in every question, so mix them. */
+const deal = (story: Story) => story.params.questions.map((q) => ({ q: q.q, correct: q.o[q.a], options: shuffled(q.o) }));
+
 export const Batch1Stories: React.FC = () => {
-  const { incrementXP, currentClass } = useApp();
+  const { currentClass } = useApp();
+  const { refreshUser } = useAuth();
   const theme = getClassTheme(currentClass);
 
-  const [activeTab, setActiveTab] = useState<'All' | 'English' | 'Maths' | 'Science'>('All');
+  const [stories, setStories] = useState<Story[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [activeTab, setActiveTab] = useState('All');
   const [selectedStory, setSelectedStory] = useState<Story | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
   // Quiz states
+  const [quiz, setQuiz] = useState<ReturnType<typeof deal>>([]);
   const [isQuizMode, setIsQuizMode] = useState(false);
   const [currentQuizQuestion, setCurrentQuizQuestion] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [quizScore, setQuizScore] = useState(0);
   const [isQuizFinished, setIsQuizFinished] = useState(false);
-  const [completedStories, setCompletedStories] = useState<string[]>([]);
+  // What the server said about the result: never claim a reward it didn't give.
+  const [saved, setSaved] = useState<'saving' | 'failed' | number>('saving');
 
-  const storiesData: Story[] = [
-    {
-      id: 's1',
-      title: 'The Wise Old Owl',
-      emoji: '🦉',
-      subject: 'English',
-      readTime: '3 min',
-      completed: false,
-      pages: [
-        "Once upon a time, there was an old owl who lived in a large oak tree. Every day, he watched people around him and listened to their conversations.",
-        "He saw a boy helping an old man carry a heavy bag. He also saw a girl sharing her lunch with a friend who had lost hers.",
-        "As the days went by, the owl spoke less and less. He only listened. By listening, he learned about how people helped each other and showed kindness.",
-        "The owl became wiser every day. The animals in the forest came to him for advice, and he taught them that listening is the key to wisdom."
-      ],
-      quiz: [
-        { q: 'Where did the wise owl live?', options: ['In a cave', 'In a large oak tree', 'On a mountain', 'In a nest'], correct: 'In a large oak tree' },
-        { q: 'What did the owl do every day?', options: ['Slept all day', 'Watched and listened to people', 'Flew to the city', 'Sang songs'], correct: 'Watched and listened to people' },
-        { q: 'What is the lesson of the story?', options: ['Speak loudly', 'Listening helps you learn', 'Fly fast', 'Help monkeys'], correct: 'Listening helps you learn' }
-      ]
-    },
-    {
-      id: 's2',
-      title: 'Monkeys Count Bananas',
-      emoji: '🍌',
-      subject: 'Maths',
-      readTime: '4 min',
-      completed: false,
-      pages: [
-        "Three monkeys, Chintu, Pintu, and Mantu, went into the deep jungle to search for delicious food. Soon, they found a beautiful wild banana tree!",
-        "Chintu plucked 4 yellow bananas. Pintu plucked 3 sweet bananas. Mantu plucked 5 ripe bananas. They stacked them all in a large wooden basket.",
-        "They wanted to divide them equally. Let's count them first: 4 bananas + 3 bananas + 5 bananas = 12 bananas in total!",
-        "Since they were 3 monkeys, they divided 12 bananas by 3. Each monkey got exactly 4 bananas! They sat down and happily ate their lunch."
-      ],
-      quiz: [
-        { q: 'How many bananas did Chintu pluck?', options: ['3 bananas', '4 bananas', '5 bananas', '2 bananas'], correct: '4 bananas' },
-        { q: 'What was the total number of bananas?', options: ['10 bananas', '12 bananas', '8 bananas', '15 bananas'], correct: '12 bananas' },
-        { q: 'How many bananas did each monkey get?', options: ['4 bananas', '3 bananas', '6 bananas', '5 bananas'], correct: '4 bananas' }
-      ]
-    },
-    {
-      id: 's3',
-      title: 'The Little Seed Grows',
-      emoji: '🌱',
-      subject: 'Science',
-      readTime: '3 min',
-      completed: false,
-      pages: [
-        "A tiny seed named Pip lay asleep under the warm, brown soil. Pip was very cozy and wanted to sleep forever.",
-        "One day, the gentle rain tapped on the soil: pit-pat, pit-pat. Pip drank the cool water and began to stretch.",
-        "Then, the bright sun warmed the soil. Pip pushed out a tiny green shoot and reached up, up, up towards the light!",
-        "Soon, Pip grew leaves and became a beautiful green plant. Pip learned that seeds need soil, water, and sunlight to grow."
-      ],
-      quiz: [
-        { q: 'What was the name of the tiny seed?', options: ['Pip', 'Pop', 'Pip-pat', 'Seedling'], correct: 'Pip' },
-        { q: 'What tapped on the soil to wake Pip?', options: ['A bird', 'The gentle rain', 'A worm', 'A wind'], correct: 'The gentle rain' },
-        { q: 'What three things do seeds need to grow?', options: ['Soil, rain, wind', 'Sunlight, water, soil', 'Soil, leaves, stones', 'Insects, sun, shade'], correct: 'Sunlight, water, soil' }
-      ]
-    },
-    {
-      id: 's4',
-      title: 'The Lion and the Mouse',
-      emoji: '🦁',
-      subject: 'English',
-      readTime: '4 min',
-      completed: false,
-      pages: [
-        "A tiny mouse accidentally woke up a sleeping lion. The lion was angry and caught the mouse in his huge paw.",
-        "The mouse cried, 'Please spare me! One day I might help you!' The lion laughed and let the little mouse go.",
-        "A few weeks later, the lion was caught in a hunter's strong net. He roared loudly. The mouse heard him and ran to help.",
-        "The mouse chewed through the thick ropes with his sharp teeth and set the lion free. The lion learned that even tiny friends can help."
-      ],
-      quiz: [
-        { q: 'Who did the tiny mouse wake up?', options: ['A rabbit', 'A sleeping lion', 'A hunter', 'A monkey'], correct: 'A sleeping lion' },
-        { q: 'How did the mouse help the lion?', options: ['By roaring', 'By chewing the net ropes', 'By calling elephant', 'By scratching hunter'], correct: 'By chewing the net ropes' },
-        { q: 'What is the lesson of the story?', options: ['Lions are mean', 'Chew everything', 'Even tiny friends can help', 'Do not sleep'], correct: 'Even tiny friends can help' }
-      ]
-    },
-    {
-      id: 's5',
-      title: 'Where Does Rain Come From?',
-      emoji: '💧',
-      subject: 'Science',
-      readTime: '3 min',
-      completed: false,
-      pages: [
-        "Mira stood at the window and watched the rain. 'Where does all this water come from?' she asked her teacher.",
-        "Her teacher said the sun warms rivers and ponds. Tiny drops rise into the air like steam from a kettle. That is called evaporation.",
-        "High in the sky the drops get cold and join together as clouds. When the clouds get heavy, the water falls back as rain.",
-        "Mira smiled. The same water goes up, becomes a cloud, and comes home again. That journey is called the water cycle."
-      ],
-      quiz: [
-        { q: 'What makes water rise into the air?', options: ['The wind only', 'The sun warming water', 'Fish swimming', 'A broom'], correct: 'The sun warming water' },
-        { q: 'What are clouds made of?', options: ['Cotton', 'Tiny water drops', 'Smoke', 'Leaves'], correct: 'Tiny water drops' },
-        { q: 'What is the water cycle?', options: ['A race', 'Water going up and coming back as rain', 'A song', 'A game'], correct: 'Water going up and coming back as rain' }
-      ]
-    },
-    {
-      id: 's6',
-      title: 'Sharing the Rotis',
-      emoji: '🫓',
-      subject: 'Maths',
-      readTime: '3 min',
-      completed: false,
-      pages: [
-        "Ammi made 8 hot rotis for lunch. Arjun and his sister Zara sat at the table, very hungry.",
-        "Ammi said, 'Share them fairly. Fair means each of you gets the same number.'",
-        "They put the rotis in two plates: one for Arjun, one for Zara. 8 rotis shared by 2 children is 4 rotis each.",
-        "Both plates had the same amount. Arjun said, 'Fair sharing is just dividing!' And then they ate."
-      ],
-      quiz: [
-        { q: 'How many rotis did Ammi make?', options: ['6', '8', '10', '2'], correct: '8' },
-        { q: 'How many children shared the rotis?', options: ['2', '3', '4', '8'], correct: '2' },
-        { q: 'How many rotis did each child get?', options: ['2', '3', '4', '8'], correct: '4' }
-      ]
-    }
-  ];
+  useEffect(() => {
+    let cancelled = false;
+    api.get<{ games: Story[] }>('/student/games')
+      .then((res) => { if (!cancelled) setStories(res.games.filter((g) => g.engine === 'story')); })
+      .catch(() => { if (!cancelled) setLoadError(true); });
+    return () => { cancelled = true; };
+  }, []);
 
-  const filteredStories = storiesData.filter(s => activeTab === 'All' || s.subject === activeTab);
+  const tabs = ['All', ...Array.from(new Set((stories ?? []).map((s) => s.subject)))];
+  const filteredStories = (stories ?? []).filter(s => activeTab === 'All' || s.subject === activeTab);
 
   const startReading = (story: Story) => {
     setSelectedStory(story);
+    setQuiz(deal(story));
     setCurrentPage(0);
     setIsQuizMode(false);
     setIsQuizFinished(false);
@@ -187,36 +77,38 @@ export const Batch1Stories: React.FC = () => {
     setCurrentQuizQuestion(0);
   };
 
-  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
-
-  /** Reads the page with the computer's own voice. This button used to say
-   *  "Playing…" for four seconds without making a sound. */
+  /** Reads the page with the computer's own voice. */
   const readAloud = () => {
-    if (!selectedStory || !canSpeak) return;
-    window.speechSynthesis.cancel();
-    const speech = new SpeechSynthesisUtterance(selectedStory.pages[currentPage]);
-    speech.lang = 'en-IN';
-    speech.rate = 0.85;
-    speech.onend = () => setIsPlayingAudio(false);
-    speech.onerror = () => setIsPlayingAudio(false);
+    if (!selectedStory) return;
+    setSound(true);
     setIsPlayingAudio(true);
-    window.speechSynthesis.speak(speech);
+    speak(selectedStory.params.pages[currentPage], () => setIsPlayingAudio(false));
   };
 
   // Turning the page, starting the quiz or leaving stops the voice.
-  useEffect(() => {
-    if (!canSpeak) return;
-    return () => {
-      window.speechSynthesis.cancel();
-      setIsPlayingAudio(false);
-    };
-  }, [canSpeak, selectedStory, currentPage, isQuizMode]);
+  useEffect(() => () => {
+    stopSpeaking();
+    setIsPlayingAudio(false);
+  }, [selectedStory, currentPage, isQuizMode]);
 
-  const starReward = selectedStory ? Math.round(50 * (quizScore / selectedStory.quiz.length)) : 0;
+  const total = quiz.length || 1;
+  const earnedStars = Math.floor((quizScore / total) * 3);
+
+  const save = async (story: Story, stars: number, score: number) => {
+    setSaved('saving');
+    try {
+      const res = await api.post<{ xpGained: number }>(`/student/games/${story.gameId}/attempts`, { stars, score });
+      setSaved(res.xpGained);
+      if (res.xpGained > 0) void refreshUser();
+      setStories((list) => list && list.map((s) => (s.gameId === story.gameId ? { ...s, stars: Math.max(s.stars, stars) } : s)));
+    } catch {
+      setSaved('failed');
+    }
+  };
 
   const handleNextPage = () => {
     if (!selectedStory) return;
-    if (currentPage < selectedStory.pages.length - 1) {
+    if (currentPage < selectedStory.params.pages.length - 1) {
       setCurrentPage(prev => prev + 1);
     }
   };
@@ -231,7 +123,7 @@ export const Batch1Stories: React.FC = () => {
     if (selectedAnswer !== null || !selectedStory) return;
     setSelectedAnswer(option);
 
-    const correctAns = selectedStory.quiz[currentQuizQuestion].correct;
+    const correctAns = quiz[currentQuizQuestion].correct;
     if (option === correctAns) {
       setQuizScore(prev => prev + 1);
     }
@@ -240,18 +132,11 @@ export const Batch1Stories: React.FC = () => {
   const advanceQuiz = () => {
     if (!selectedStory) return;
     setSelectedAnswer(null);
-    if (currentQuizQuestion < selectedStory.quiz.length - 1) {
+    if (currentQuizQuestion < quiz.length - 1) {
       setCurrentQuizQuestion(prev => prev + 1);
     } else {
       setIsQuizFinished(true);
-      // Stars scale with how many quiz questions were actually answered
-      // correctly — this used to award the full 50 unconditionally, even on
-      // a 0-correct attempt, which didn't reflect the child's performance.
-      incrementXP(starReward);
-      // Mark story as completed
-      if (selectedStory && !completedStories.includes(selectedStory.id)) {
-        setCompletedStories(prev => [...prev, selectedStory.id]);
-      }
+      void save(selectedStory, earnedStars, quizScore);
       confetti({
         particleCount: 80,
         spread: 60,
@@ -270,7 +155,7 @@ export const Batch1Stories: React.FC = () => {
               Back
             </Button>
             <span
-              className="px-3.5 py-2 font-display font-black text-xs"
+              className="px-3.5 py-2 font-display font-black text-sm"
               style={{ borderRadius: 999, background: T.surface.sunk, color: T.ink.muted }}
             >
               {selectedStory.subject}
@@ -285,12 +170,12 @@ export const Batch1Stories: React.FC = () => {
                   className="h-44 flex items-center justify-center anim-float"
                   style={{ borderRadius: T.radius.md, background: `linear-gradient(160deg, ${theme.accent}26, ${theme.accent}0d)` }}
                 >
-                  <Pic emoji={selectedStory.emoji} size={104} />
+                  <Pic emoji={selectedStory.icon} size={104} />
                 </div>
 
                 {/* Progress dots */}
                 <div className="flex justify-center items-center gap-1.5">
-                  {selectedStory.pages.map((_, idx) => (
+                  {selectedStory.params.pages.map((_, idx) => (
                     <span
                       key={idx}
                       className="rounded-full transition-all"
@@ -306,10 +191,10 @@ export const Batch1Stories: React.FC = () => {
                 {/* Story page content */}
                 <div className="px-2 sm:px-4 text-center max-w-2xl mx-auto">
                   <h3 className="font-display font-black text-2xl mb-4" style={{ color: T.ink.strong }}>
-                    {selectedStory.title}
+                    {selectedStory.name}
                   </h3>
                   <p className="text-lg md:text-xl leading-relaxed font-semibold" style={{ color: T.ink.muted }}>
-                    {selectedStory.pages[currentPage]}
+                    {selectedStory.params.pages[currentPage]}
                   </p>
                 </div>
 
@@ -321,8 +206,8 @@ export const Batch1Stories: React.FC = () => {
                   <button
                     type="button"
                     onClick={readAloud}
-                    disabled={isPlayingAudio || !canSpeak}
-                    className={`inline-flex items-center gap-2 px-4 font-display font-black text-xs ${isPlayingAudio ? 'animate-pulse' : PRESS}`}
+                    disabled={isPlayingAudio || !canSpeak()}
+                    className={`inline-flex items-center gap-2 px-4 font-display font-black text-sm ${isPlayingAudio ? 'animate-pulse' : PRESS}`}
                     style={{
                       height: 48, borderRadius: T.radius.sm,
                       background: isPlayingAudio ? theme.accent : T.surface.sunk,
@@ -338,11 +223,11 @@ export const Batch1Stories: React.FC = () => {
                       <ChevronLeft size={18} />
                     </PageNavButton>
 
-                    <span className="font-bold text-xs hidden sm:inline" style={{ color: T.ink.faint }}>
-                      Page {currentPage + 1} of {selectedStory.pages.length}
+                    <span className="font-bold text-sm hidden sm:inline" style={{ color: T.ink.faint }}>
+                      Page {currentPage + 1} of {selectedStory.params.pages.length}
                     </span>
 
-                    {currentPage < selectedStory.pages.length - 1 ? (
+                    {currentPage < selectedStory.params.pages.length - 1 ? (
                       <PageNavButton onClick={handleNextPage} label="Next page">
                         <ChevronRight size={18} />
                       </PageNavButton>
@@ -360,19 +245,22 @@ export const Batch1Stories: React.FC = () => {
                 {!isQuizFinished ? (
                   <div className="flex flex-col gap-6">
                     <div>
-                      <span className="font-display font-black text-[10px] tracking-[.1em] uppercase" style={{ color: T.ink.faint }}>
-                        Question {currentQuizQuestion + 1} of {selectedStory.quiz.length}
+                      <span className="font-display font-black text-sm tracking-[.1em] uppercase" style={{ color: T.ink.faint }}>
+                        Question {currentQuizQuestion + 1} of {quiz.length}
                       </span>
-                      <ProgressBar value={currentQuizQuestion + 1} max={selectedStory.quiz.length} className="mt-1.5" />
+                      <ProgressBar value={currentQuizQuestion + 1} max={quiz.length} className="mt-1.5" />
                     </div>
 
-                    <h3 className="font-display font-black text-xl leading-snug" style={{ color: T.ink.strong }}>
-                      {selectedStory.quiz[currentQuizQuestion].q}
-                    </h3>
+                    <div className="flex items-center gap-3">
+                      <SpeakButton text={`${quiz[currentQuizQuestion].q} ${quiz[currentQuizQuestion].options.join(', or ')}?`} size={48} />
+                      <h3 className="font-display font-black text-xl leading-snug" style={{ color: T.ink.strong }}>
+                        {quiz[currentQuizQuestion].q}
+                      </h3>
+                    </div>
 
                     <div className="flex flex-col gap-2.5">
-                      {selectedStory.quiz[currentQuizQuestion].options.map((opt) => {
-                        const correctAns = selectedStory.quiz[currentQuizQuestion].correct;
+                      {quiz[currentQuizQuestion].options.map((opt) => {
+                        const correctAns = quiz[currentQuizQuestion].correct;
                         const isSelected = selectedAnswer === opt;
                         const isCorrect = opt === correctAns;
 
@@ -396,7 +284,7 @@ export const Batch1Stories: React.FC = () => {
                             type="button"
                             onClick={() => handleAnswerClick(opt)}
                             disabled={selectedAnswer !== null}
-                            className={`w-full text-left py-4 px-5 font-display font-bold text-sm ${PRESS} ${anim}`}
+                            className={`w-full text-left py-4 px-5 font-display font-bold text-lg ${PRESS} ${anim}`}
                             style={{ borderRadius: T.radius.sm, background: bg, color, border: `2px solid ${border}` }}
                           >
                             {opt}
@@ -407,7 +295,7 @@ export const Batch1Stories: React.FC = () => {
 
                     {selectedAnswer !== null && (
                       <Button tone="primary" block onClick={advanceQuiz}>
-                        {currentQuizQuestion < selectedStory.quiz.length - 1 ? 'Next Question' : 'Finish Quiz'}
+                        {currentQuizQuestion < quiz.length - 1 ? 'Next Question' : 'Finish Quiz'}
                       </Button>
                     )}
                   </div>
@@ -418,25 +306,30 @@ export const Batch1Stories: React.FC = () => {
 
                     <div>
                       <h3 className="font-display font-black text-2xl" style={{ color: T.ink.strong }}>
-                        {quizScore === 3 ? 'Perfect Score!' : quizScore >= 2 ? 'Great effort!' : 'Keep practicing!'}
+                        {quizScore === total ? 'Perfect Score!' : earnedStars >= 2 ? 'Great effort!' : 'Keep practicing!'}
                       </h3>
                       <p className="text-sm font-bold mt-1" style={{ color: T.ink.muted }}>
-                        You collected {quizScore} stars in this quiz adventure.
+                        {quizScore} of {total} right.
                       </p>
                     </div>
 
-                    <StarRow earned={quizScore} size={40} />
+                    <StarRow earned={earnedStars} size={40} />
 
                     <div
                       className="w-full flex justify-between items-center px-5 py-3.5"
                       style={{ borderRadius: T.radius.sm, background: '#FFF3D6' }}
                     >
-                      <span className="font-display font-black text-xs" style={{ color: '#96690A' }}>STAR REWARD</span>
-                      <span className="font-display font-black text-xs" style={{ color: '#96690A' }}>+{starReward} ⭐</span>
+                      <span className="font-display font-black text-sm" style={{ color: '#96690A' }}>STAR REWARD</span>
+                      <span className="font-display font-black text-sm" style={{ color: '#96690A' }}>{saved === 'saving' ? '…' : saved === 'failed' ? 'Not saved' : saved > 0 ? `+${saved} ⭐` : 'Already won'}</span>
                     </div>
 
+                    {saved === 'failed' && (
+                      <Button tone="amber" block onClick={() => void save(selectedStory, earnedStars, quizScore)}>
+                        Couldn&rsquo;t save. Try again
+                      </Button>
+                    )}
                     <Button tone="secondary" block onClick={() => setSelectedStory(null)}>
-                      Back to Research
+                      Back to Stories
                     </Button>
                   </div>
                 )}
@@ -447,10 +340,10 @@ export const Batch1Stories: React.FC = () => {
       ) : (
         /* ── Story list ── */
         <>
-          <PageHeader emoji="📖" artKey="nav-stories" title="Research" hint="Pick a story and read along" />
+          <PageHeader emoji="📖" artKey="nav-stories" title="Stories" hint="Pick a story and read along" />
 
           <div className="flex gap-2.5 flex-wrap" role="tablist" aria-label="Choose a subject">
-            {(['All', 'English', 'Maths', 'Science'] as const).map((tab) => {
+            {tabs.map((tab) => {
               const on = activeTab === tab;
               return (
                 <button
@@ -475,12 +368,20 @@ export const Batch1Stories: React.FC = () => {
             })}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {loadError ? (
+            <EmptyState emoji="😅" title="Uh-oh, the stories won't load!" body="Ask a grown-up to try again." action={{ label: 'Back home', to: '/batch1/home' }} />
+          ) : !stories ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1, 2, 3, 4].map((n) => <Skeleton key={n} height={150} />)}</div>
+          ) : stories.length === 0 ? (
+            <EmptyState emoji="📖" title="No stories yet!" action={{ label: 'Go and play', to: '/batch1/games' }} />
+          ) : null}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredStories.map((story) => {
-              const isDone = completedStories.includes(story.id);
+              const isDone = story.stars > 0;
               return (
                 <button
-                  key={story.id}
+                  key={story.gameId}
                   type="button"
                   onClick={() => startReading(story)}
                   className={`flex flex-col gap-5 bg-white p-5 text-left ${PRESS}`}
@@ -492,14 +393,14 @@ export const Batch1Stories: React.FC = () => {
                         className="flex items-center justify-center shrink-0"
                         style={{ width: 60, height: 60, borderRadius: T.radius.sm, background: T.surface.sunk }}
                       >
-                        <Pic emoji={story.emoji} size={38} />
+                        <Pic emoji={story.icon} size={38} />
                       </span>
                       <div className="min-w-0">
-                        <h3 className="font-display font-black text-sm leading-tight" style={{ color: T.ink.strong }}>
-                          {story.title}
+                        <h3 className="font-display font-black text-lg leading-tight" style={{ color: T.ink.strong }}>
+                          {story.name}
                         </h3>
                         <span
-                          className="inline-block mt-1.5 px-2.5 py-1 font-display font-black text-[10px]"
+                          className="inline-block mt-1.5 px-2.5 py-1 font-display font-black text-sm"
                           style={{ borderRadius: 999, background: T.surface.sunk, color: T.ink.muted }}
                         >
                           {story.subject}
@@ -508,7 +409,7 @@ export const Batch1Stories: React.FC = () => {
                     </div>
                     {isDone && (
                       <span
-                        className="flex items-center gap-1 px-2.5 py-1.5 font-display font-black text-[10px] shrink-0"
+                        className="flex items-center gap-1 px-2.5 py-1.5 font-display font-black text-sm shrink-0"
                         style={{ borderRadius: 999, background: '#DCF7E3', color: '#1B7F41' }}
                       >
                         <Check size={12} strokeWidth={3} />
@@ -518,10 +419,10 @@ export const Batch1Stories: React.FC = () => {
                   </div>
 
                   <div
-                    className="flex justify-between items-center pt-3 font-bold text-xs"
+                    className="flex justify-between items-center pt-3 font-bold text-sm"
                     style={{ borderTop: `1px solid ${T.surface.line}`, color: T.ink.muted }}
                   >
-                    <span>⏱ {story.readTime}</span>
+                    <span>⏱ {`${story.params.minutes ?? 3} min`}</span>
                     <span className="flex items-center gap-1 font-display font-black" style={{ color: theme.accent }}>
                       Read Story
                       <ArrowRight size={14} />

@@ -122,7 +122,7 @@ export const LiveClassCard: React.FC = () => {
             <p className="font-display font-black text-base" style={{ color: T.ink.strong }}>
               No class right now
             </p>
-            <p className="text-xs font-semibold" style={{ color: T.ink.muted }}>
+            <p className="text-sm font-semibold" style={{ color: T.ink.muted }}>
               If your teacher gave you a code, type it here.
             </p>
           </div>
@@ -146,7 +146,7 @@ export const LiveClassCard: React.FC = () => {
           </Button>
         </form>
         {codeError && (
-          <p className="text-xs font-bold text-red-500 sm:hidden">{codeError}</p>
+          <p className="text-sm font-bold text-red-500 sm:hidden">{codeError}</p>
         )}
       </Card>
     );
@@ -183,7 +183,7 @@ export const LiveClassCard: React.FC = () => {
         <p className="font-bold text-sm mt-0.5 truncate" style={{ color: T.ink.strong }}>
           {session.subject ? `${session.subject} with ` : 'With '}{teacherName(session)}
         </p>
-        <p className="flex items-center gap-1.5 font-bold text-xs mt-1" style={{ color: T.ink.muted }}>
+        <p className="flex items-center gap-1.5 font-bold text-sm mt-1" style={{ color: T.ink.muted }}>
           <Clock size={13} />
           Started {startedAtLabel(session.started_at)}
         </p>

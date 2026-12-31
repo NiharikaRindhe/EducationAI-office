@@ -151,7 +151,7 @@ export const Batch1Quizzes: React.FC = () => {
                         style={{ textShadow: '0 2px 3px rgba(0,0,0,.18)' }}>
                       {exam.title}
                     </h3>
-                    <p className="font-bold text-xs text-white/90">
+                    <p className="font-bold text-sm text-white/90">
                       {exam.subject}
                       {exam.endsAt ? ` · finish by ${friendlyDay(exam.endsAt)}` : ''}
                     </p>
