@@ -192,12 +192,12 @@ export const TodayPanel: React.FC<{ accent: Accent; tasksHref?: string; examsHre
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="font-display font-black text-slate-400 text-xs w-6 text-center shrink-0">P{p.periodNo}</span>
+                  <span className="font-display font-black text-slate-500 text-xs w-6 text-center shrink-0">P{p.periodNo}</span>
                   <div className="min-w-0">
-                    <span className={`block text-xs font-bold truncate ${p.status === 'cancelled' ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
+                    <span className={`block text-xs font-bold truncate ${p.status === 'cancelled' ? 'text-slate-500 line-through' : 'text-slate-800'}`}>
                       {p.subject}
                     </span>
-                    <span className="block text-[10px] text-slate-400 truncate">
+                    <span className="block text-xs text-slate-500 truncate">
                       {shortTime(p.startsAt)}–{shortTime(p.endsAt)}
                       {p.labName ? ` · ${p.labName}` : ''}
                       {p.teacherName ? ` · ${p.teacherName}` : ''}
@@ -205,11 +205,11 @@ export const TodayPanel: React.FC<{ accent: Accent; tasksHref?: string; examsHre
                   </div>
                 </div>
                 {p.status === 'cancelled' ? (
-                  <span className="flex items-center gap-1 text-[9px] font-bold text-rose-600 bg-rose-50 px-2 py-1 rounded-full shrink-0">
+                  <span className="flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-50 px-2 py-1 rounded-full shrink-0">
                     <Ban size={10} /> Cancelled
                   </span>
                 ) : p.status === 'rescheduled_in' ? (
-                  <span className="flex items-center gap-1 text-[9px] font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-full shrink-0">
+                  <span className="flex items-center gap-1 text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-full shrink-0">
                     <MonitorSmartphone size={10} /> Moved here
                   </span>
                 ) : null}
@@ -226,10 +226,10 @@ export const TodayPanel: React.FC<{ accent: Accent; tasksHref?: string; examsHre
         <form onSubmit={handleJoinByCode} className="rounded-3xl border border-slate-100 bg-white p-5 flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="font-display font-bold text-sm text-slate-800">In a lab right now?</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Type the session code your teacher has on the board to join.
             </p>
-            {codeError && <p className="text-[11px] font-semibold text-rose-600 mt-1">{codeError}</p>}
+            {codeError && <p className="text-xs font-semibold text-rose-600 mt-1">{codeError}</p>}
           </div>
           <input
             value={code}
@@ -261,7 +261,7 @@ export const TodayPanel: React.FC<{ accent: Accent; tasksHref?: string; examsHre
               <p className="font-display font-bold text-sm">
                 Class is live now{session.subject ? ` — ${session.subject}` : ''}
               </p>
-              <p className="text-[11px] opacity-70">with {teacherName(session)}</p>
+              <p className="text-xs opacity-70">with {teacherName(session)}</p>
             </div>
           </div>
           {!hasJoined ? (
@@ -288,24 +288,24 @@ export const TodayPanel: React.FC<{ accent: Accent; tasksHref?: string; examsHre
             <h3 className="font-display font-bold text-sm text-slate-800 flex items-center gap-2">
               <ClipboardList size={15} className={a.ring} /> Pending Tasks
             </h3>
-            <Link to={tasksHref} className="text-[11px] font-bold text-slate-400 hover:text-slate-600 flex items-center gap-0.5">
+            <Link to={tasksHref} className="text-xs font-bold text-slate-500 hover:text-slate-600 flex items-center gap-0.5">
               View All <ArrowRight size={12} />
             </Link>
           </div>
           {tasksError ? (
-            <p className="flex items-start gap-1.5 text-[11px] font-semibold text-rose-600">
+            <p className="flex items-start gap-1.5 text-xs font-semibold text-rose-600">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" /> {tasksError}
             </p>
           ) : tasks === null ? (
             <Loader2 size={14} className={`animate-spin ${a.spinner}`} />
           ) : pendingTasks.length === 0 ? (
-            <p className="text-xs text-slate-400">All caught up — no pending tasks.</p>
+            <p className="text-xs text-slate-500">All caught up — no pending tasks.</p>
           ) : (
             <div className="flex flex-col gap-2">
               {pendingTasks.map((t) => (
                 <div key={t.id} className="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2">
                   <span className="text-xs font-semibold text-slate-700 truncate">{t.tasks.title}</span>
-                  <span className="text-[9px] font-bold text-slate-400 shrink-0">{t.tasks.subject}</span>
+                  <span className="text-xs font-bold text-slate-500 shrink-0">{t.tasks.subject}</span>
                 </div>
               ))}
             </div>
@@ -319,24 +319,24 @@ export const TodayPanel: React.FC<{ accent: Accent; tasksHref?: string; examsHre
             <h3 className="font-display font-bold text-sm text-slate-800 flex items-center gap-2">
               <FileEdit size={15} className={a.ring} /> Open Exams
             </h3>
-            <Link to={examsHref} className="text-[11px] font-bold text-slate-400 hover:text-slate-600 flex items-center gap-0.5">
+            <Link to={examsHref} className="text-xs font-bold text-slate-500 hover:text-slate-600 flex items-center gap-0.5">
               View All <ArrowRight size={12} />
             </Link>
           </div>
           {examsError ? (
-            <p className="flex items-start gap-1.5 text-[11px] font-semibold text-rose-600">
+            <p className="flex items-start gap-1.5 text-xs font-semibold text-rose-600">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" /> {examsError}
             </p>
           ) : exams === null ? (
             <Loader2 size={14} className={`animate-spin ${a.spinner}`} />
           ) : openExams.length === 0 ? (
-            <p className="text-xs text-slate-400">Nothing open right now.</p>
+            <p className="text-xs text-slate-500">Nothing open right now.</p>
           ) : (
             <div className="flex flex-col gap-2">
               {openExams.slice(0, 3).map((e) => (
                 <Link key={e.id} to={examsHref} className="flex items-center justify-between gap-2 bg-slate-50 hover:bg-slate-100 rounded-xl px-3 py-2 transition-all">
                   <span className="text-xs font-semibold text-slate-700 truncate">{e.title}</span>
-                  <span className="text-[9px] font-bold text-slate-400 shrink-0">{e.subject}</span>
+                  <span className="text-xs font-bold text-slate-500 shrink-0">{e.subject}</span>
                 </Link>
               ))}
             </div>

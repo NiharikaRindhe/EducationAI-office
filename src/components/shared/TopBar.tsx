@@ -87,15 +87,15 @@ export const TopBar: React.FC<TopBarProps> = ({
       {/* Greetings */}
       <div className="min-w-0 flex-1">
         <h1 className="font-display font-bold text-base sm:text-xl text-slate-800 flex items-center gap-1.5 sm:gap-2 min-w-0">
-          <span className={userName ? 'hidden sm:inline' : undefined}>{greeting}</span>
+          <span className={userName ? 'hidden xl:inline' : undefined}>{greeting}</span>
           {userName && <span className={`${themeColors[batchColor]} truncate`}>{userName}!</span>}
           {STUDENT_PORTALS.has(batchColor) && currentClass > 0 && (
-            <span className={`ml-1 inline-flex shrink-0 items-center rounded-lg border px-2 py-1 font-sans text-[10px] font-extrabold uppercase tracking-wider sm:ml-2 sm:px-2.5 sm:text-[11px] ${classBadgeColors[batchColor] ?? 'border-slate-200 bg-slate-50 text-slate-700'}`}>
+            <span className={`ml-1 inline-flex shrink-0 items-center rounded-lg border px-2 py-1 font-sans text-xs font-extrabold uppercase tracking-wider sm:ml-2 sm:px-2.5 sm:text-xs ${classBadgeColors[batchColor] ?? 'border-slate-200 bg-slate-50 text-slate-700'}`}>
               Class {currentClass}
             </span>
           )}
         </h1>
-        <p className="hidden sm:block font-sans text-xs text-slate-400 font-medium truncate">{subtitle}</p>
+        <p className="hidden sm:block font-sans text-xs text-slate-500 font-medium truncate">{subtitle}</p>
       </div>
 
       {/* Right controls */}
@@ -127,7 +127,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             onClick={handleLogout}
             aria-label="Log out"
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-100 text-slate-400 hover:text-red-500 hover:bg-red-50 hover:border-red-100 font-sans text-xs font-bold transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-100 text-slate-500 hover:text-red-500 hover:bg-red-50 hover:border-red-100 font-sans text-xs font-bold transition-all cursor-pointer"
           >
             <LogOut size={14} />
             <span className="hidden sm:inline">Log Out</span>
@@ -162,14 +162,14 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <span className={`w-8 h-8 rounded-lg text-white flex items-center justify-center shrink-0 ${themeColors[batchColor].replace('text-', 'bg-')}`}>
                   <UserIcon size={16} />
                 </span>
-                <ChevronDown size={14} className={`text-slate-400 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={14} className={`text-slate-500 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {menuOpen && (
                 <div className="absolute right-0 top-[calc(100%+8px)] w-56 bg-white border border-slate-100 rounded-2xl shadow-lg py-2 z-50">
                   <div className="px-4 py-2.5 border-b border-slate-50">
                     <span className="block text-[13px] font-semibold text-slate-800 truncate">{user?.full_name ?? 'Account'}</span>
-                    <span className="block text-[11px] text-slate-400">{ROLE_LABELS[batchColor]}</span>
+                    <span className="block text-xs text-slate-500">{ROLE_LABELS[batchColor]}</span>
                   </div>
                   {showProfileLink && (
                   <Link

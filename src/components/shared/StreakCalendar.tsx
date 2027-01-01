@@ -74,24 +74,24 @@ const CalendarView: React.FC<{ data: StreakData; accent: Accent; showPercent?: b
       {/* Stat tiles */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <div className={`rounded-2xl border p-4 flex flex-col gap-1 ${a.soft}`}>
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Current Streak</span>
+          <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Current Streak</span>
           <span className={`font-display font-black text-2xl ${a.text}`}>{data.current_streak}</span>
-          <span className="text-[10px] text-slate-400">
+          <span className="text-xs text-slate-500">
             lab {data.current_streak === 1 ? 'day' : 'days'} in a row
           </span>
         </div>
         <div className="rounded-2xl border border-slate-100 bg-white p-4 flex flex-col gap-1">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Best Ever</span>
+          <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Best Ever</span>
           <span className="font-display font-black text-2xl text-slate-800">{data.longest_streak}</span>
-          <span className="text-[10px] text-slate-400">longest streak</span>
+          <span className="text-xs text-slate-500">longest streak</span>
         </div>
         {showPercent && (
           <div className="rounded-2xl border border-slate-100 bg-white p-4 flex flex-col gap-1">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">This Month</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">This Month</span>
             <span className="font-display font-black text-2xl text-slate-800">
               {daysInMonth > 0 ? Math.round((activeDaysThisMonth / daysInMonth) * 100) : 0}%
             </span>
-            <span className="text-[10px] text-slate-400">days active</span>
+            <span className="text-xs text-slate-500">days active</span>
           </div>
         )}
       </div>
@@ -103,14 +103,14 @@ const CalendarView: React.FC<{ data: StreakData; accent: Accent; showPercent?: b
             <Calendar size={15} className={a.text} />
             {today.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
           </span>
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${a.soft}`}>
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${a.soft}`}>
             {activeDaysThisMonth} active {activeDaysThisMonth === 1 ? 'day' : 'days'}
           </span>
         </div>
 
         <div className="grid grid-cols-7 gap-1.5 text-center">
           {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-            <span key={i} className="text-[9px] font-black text-slate-300">{d}</span>
+            <span key={i} className="text-xs font-black text-slate-300">{d}</span>
           ))}
           {/* Leading empty cells */}
           {Array.from({ length: startOffset }, (_, i) => <div key={`e${i}`} />)}
@@ -126,7 +126,7 @@ const CalendarView: React.FC<{ data: StreakData; accent: Accent; showPercent?: b
               <div
                 key={d}
                 title={dayData?.xp ? `+${dayData.xp} XP` : undefined}
-                className={`h-9 rounded-xl flex items-center justify-center text-[10px] font-bold transition-all
+                className={`h-9 rounded-xl flex items-center justify-center text-xs font-bold transition-all
                   ${isActive ? `${a.fill} text-white shadow-sm` : 'bg-slate-50 text-slate-300'}
                   ${isToday ? `ring-2 ${a.today} ring-offset-1` : ''}`}
               >
@@ -136,7 +136,7 @@ const CalendarView: React.FC<{ data: StreakData; accent: Accent; showPercent?: b
           })}
         </div>
 
-        <p className="text-[10px] text-slate-400 font-medium">
+        <p className="text-xs text-slate-500 font-medium">
           Your streak survives normal gaps between lab days — we know you don't come every single day.
         </p>
       </div>
@@ -160,7 +160,7 @@ const TrailView: React.FC<{ data: StreakData; accent: Accent }> = ({ data, accen
         <p className="text-sm text-slate-500 font-medium">
           Best ever: ⚡ {data.longest_streak} {data.longest_streak === 1 ? 'day' : 'days'}
         </p>
-        <p className="text-xs text-slate-400 mt-1">Come to the lab to keep your fire going!</p>
+        <p className="text-xs text-slate-500 mt-1">Come to the lab to keep your fire going!</p>
       </div>
 
       {/* Stepping stone trail */}
@@ -179,7 +179,7 @@ const TrailView: React.FC<{ data: StreakData; accent: Accent }> = ({ data, accen
                 >
                   {day.active ? '🔥' : date.getDate()}
                 </div>
-                <span className="text-[9px] font-bold text-slate-400">
+                <span className="text-xs font-bold text-slate-500">
                   {date.toLocaleDateString('en-IN', { weekday: 'short' }).charAt(0)}
                 </span>
               </div>

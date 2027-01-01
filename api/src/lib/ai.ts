@@ -535,11 +535,13 @@ export async function chatCompletionStream(messages: ChatMessage[], opts: ChatOp
 
 /** Embeddings always run locally (mxbai-embed-large, CPU) — see header comment. */
 export async function embedText(text: string): Promise<number[]> {
+  // Unreachable is not a bug in the request: the student should read "try again
+  // in a moment", not "Something went wrong".
   const response = await fetch(`${env.ollamaUrl}/api/embeddings`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: env.ollamaEmbedModel, prompt: text }),
-  });
+  }).catch(noProvider);
 
   if (!response.ok) {
     // Ollama's real reason (e.g. "the input length exceeds the context

@@ -24,8 +24,9 @@ export const Batch2Activities: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [progress, setProgress] = useState<Map<string, GameProgress>>(new Map());
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reload, setReload] = useState(0);
   const [subject, setSubject] = useState('');
-  const [active, setActive] = useState<ChapterActivity | null>(null);
   /* A failed save used to be masked with a fabricated local star/XP grant —
      the student believed it was recorded when it never reached the server.
      Track it honestly instead, with a one-tap retry of the same result. */
@@ -52,6 +53,7 @@ export const Batch2Activities: React.FC = () => {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setLoadFailed(false);
     api
       .get<{ games: GameProgress[] }>('/student/games')
       .then((res) => {
@@ -59,7 +61,8 @@ export const Batch2Activities: React.FC = () => {
         setProgress(new Map((res.games ?? []).map((g) => [g.gameId, g])));
       })
       .catch(() => {
-        if (!cancelled) setProgress(new Map());
+        // Empty stars would tell a child their work was lost.
+        if (!cancelled) setLoadFailed(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -67,17 +70,18 @@ export const Batch2Activities: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [currentClass]);
+  }, [currentClass, reload]);
+
+  // The address decides which activity is open, so the browser's Back button
+  // leaves it. Kept in state, Back changed the address and nothing else.
+  const active = useMemo(() => {
+    const found = activityByGameId(searchParams.get('game') ?? '');
+    return found && found.classNum === currentClass ? found : null;
+  }, [searchParams, currentClass]);
 
   useEffect(() => {
-    const gameId = searchParams.get('game');
-    if (!gameId) return;
-    const found = activityByGameId(gameId);
-    if (found && found.classNum === currentClass) {
-      setActive(found);
-      setSubject(found.subject);
-    }
-  }, [searchParams, currentClass]);
+    if (active) setSubject(active.subject);
+  }, [active]);
 
   const focusChapter = Number(searchParams.get('chapter') ?? '');
 
@@ -100,6 +104,8 @@ export const Batch2Activities: React.FC = () => {
       .map(([chapterNum, activities]) => ({
         chapterNum,
         title: activities[0].chapterTitle,
+        label: activities[0].chapterLabel,
+        group: activities[0].group,
         activities,
       }));
   }, [catalog, subject]);
@@ -152,10 +158,8 @@ export const Batch2Activities: React.FC = () => {
         <PracticeEngine
           activity={active}
           onFinish={submit}
-          onClose={() => {
-            setActive(null);
-            setSearchParams({});
-          }}
+          key={active.gameId}
+          onClose={() => setSearchParams({ subject: active.subject, chapter: String(active.chapterNum) })}
         />
       </>
     );
@@ -166,8 +170,8 @@ export const Batch2Activities: React.FC = () => {
       {saveErrorToast}
       <div>
         <h2 className="font-display font-extrabold text-xl text-slate-800">Activities</h2>
-        <p className="text-xs text-slate-400 font-medium mt-0.5">
-          Class {currentClass} · every subject, chapters in textbook order
+        <p className="text-xs text-slate-500 font-medium mt-0.5">
+          Class {currentClass} · {chapters[0]?.activities[0].book ?? 'every subject'} · chapters in textbook order
         </p>
       </div>
 
@@ -181,7 +185,7 @@ export const Batch2Activities: React.FC = () => {
               setSearchParams({ subject: s });
             }}
             className={`py-2 px-4 rounded-full text-xs font-bold transition-all ${
-              subject === s ? 'bg-sky-500 text-white shadow-md shadow-sky-500/10' : 'text-slate-400 hover:text-slate-700'
+              subject === s ? 'bg-sky-500 text-white shadow-md shadow-sky-500/10' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             {s}
@@ -189,26 +193,37 @@ export const Batch2Activities: React.FC = () => {
         ))}
       </div>
 
+      {loadFailed && (
+        <div className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700" role="alert">
+          <AlertTriangle size={16} className="shrink-0" />
+          <span className="flex-1">Couldn't load your stars. They are safe, and you can still practise.</span>
+          <button type="button" onClick={() => setReload((n) => n + 1)} className="rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-rose-700 border border-rose-200">Try again</button>
+        </div>
+      )}
+
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-slate-400">
+        <div className="flex items-center justify-center gap-2 py-16 text-slate-500">
           <Loader2 size={16} className="animate-spin" />
           <span className="text-xs font-bold">Loading your chapters…</span>
         </div>
       ) : chapters.length === 0 ? (
-        <p className="text-xs text-slate-400">No practice activities for this subject yet.</p>
+        <p className="text-xs text-slate-500">No practice activities for this subject yet.</p>
       ) : (
         <div className="flex flex-col gap-3">
-          {chapters.map((ch) => (
+          {chapters.map((ch, i) => (
+            <React.Fragment key={ch.chapterNum}>
+            {ch.group && ch.group !== chapters[i - 1]?.group && (
+              <h3 className="mt-3 px-1 font-display text-base font-bold text-slate-700 first:mt-0">{ch.group}</h3>
+            )}
             <div
-              key={ch.chapterNum}
               id={`practice-ch-${ch.chapterNum}`}
-              className={`bg-white rounded-2xl shadow-xs p-4 border ${
+              className={`scroll-mt-28 bg-white rounded-2xl shadow-xs p-4 border ${
                 focusChapter === ch.chapterNum ? 'border-sky-300 ring-2 ring-sky-100' : 'border-slate-100'
               }`}
             >
               <div className="flex items-center gap-3 mb-3">
-                <span className="shrink-0 w-8 h-8 rounded-lg bg-sky-50 flex items-center justify-center font-display font-black text-[11px] text-sky-600">
-                  {ch.chapterNum}
+                <span className="shrink-0 w-8 h-8 rounded-lg bg-sky-50 flex items-center justify-center font-display font-black text-xs text-sky-600">
+                  {ch.label}
                 </span>
                 <span className="font-display font-bold text-sm text-slate-800">{ch.title}</span>
               </div>
@@ -220,7 +235,6 @@ export const Batch2Activities: React.FC = () => {
                       key={a.gameId}
                       type="button"
                       onClick={() => {
-                        setActive(a);
                         setSearchParams({ game: a.gameId });
                       }}
                       className="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2.5 text-left hover:border-sky-200 hover:bg-sky-50/40"
@@ -229,7 +243,7 @@ export const Batch2Activities: React.FC = () => {
                         <span className="text-lg">{a.icon}</span>
                         <span className="min-w-0">
                           <span className="block font-display font-bold text-xs text-slate-800 truncate">{a.name}</span>
-                          <span className="block text-[10px] text-slate-400 truncate">
+                          <span className="block text-xs text-slate-500 truncate">
                             {a.questions.length} questions · {a.description}
                           </span>
                         </span>
@@ -244,6 +258,7 @@ export const Batch2Activities: React.FC = () => {
                 })}
               </div>
             </div>
+            </React.Fragment>
           ))}
         </div>
       )}

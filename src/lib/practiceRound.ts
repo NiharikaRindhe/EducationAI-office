@@ -102,6 +102,11 @@ function shuffleMcq(q: Extract<PracticeQuestion, { type: 'mcq' }>): PracticeQues
   };
 }
 
+/** The same questions with every set of choices in a new order. */
+export function mixOptions(questions: PracticeQuestion[]): PracticeQuestion[] {
+  return questions.map((q) => (q.type === 'mcq' ? shuffleMcq(q) : q));
+}
+
 function nearbyWrong(correct: number, used: Set<string>): string {
   for (let i = 0; i < 20; i += 1) {
     const delta = randInt(1, 9) * (Math.random() < 0.5 ? -1 : 1);
@@ -153,6 +158,20 @@ function finishShort(
     accepted: Array.from(new Set([answer, ...extra])),
     rubric: rubric ?? q.rubric,
   };
+}
+
+/**
+ * Put several new numbers into a text in one pass. Replacing them one after
+ * another went wrong when a new number was the same as an old one still to be
+ * replaced: "multiply by 4, add 7" became "multiply by 6, add 7" for 7 and 6.
+ */
+function swapNumbers(text: string, pairs: [string, string][]): string {
+  const left = pairs.slice();
+  return text.replace(/\d+(?:\.\d+)?/g, (token) => {
+    const i = left.findIndex(([old]) => old === token);
+    if (i >= 0) return left.splice(i, 1)[0][1];
+    return pairs.find(([old]) => old === token)?.[1] ?? token;
+  });
 }
 
 function parseNumToken(raw: string): number {
@@ -319,6 +338,8 @@ function tryLinearEquation(q: PracticeQuestion): PracticeQuestion | null {
   }
 
   if (/think of a number/i.test(p) && q.type === 'mcq') {
+    // The numbers are in the story, not the question: new choices would not fit.
+    if (/\d/.test(q.scene ?? '')) return null;
     const a = randInt(2, 8);
     const b = randInt(2, 12);
     const x = randInt(3, 12);
@@ -336,14 +357,9 @@ function tryLinearEquation(q: PracticeQuestion): PracticeQuestion | null {
     const b = randInt(2, 12);
     const x = randInt(3, 12);
     const rhs = a * x + b;
-    const prompt = p
-      .replace(think[1], String(a))
-      .replace(think[2], String(b))
-      .replace(think[3], String(rhs));
-    const scene = q.scene
-      ?.replace(think[1], String(a))
-      .replace(think[2], String(b))
-      .replace(think[3], String(rhs));
+    const swaps: [string, string][] = [[think[1], String(a)], [think[2], String(b)], [think[3], String(rhs)]];
+    const prompt = swapNumbers(p, swaps);
+    const scene = q.scene && swapNumbers(q.scene, swaps);
     if (q.type === 'mcq') {
       return shuffleMcq({
         ...q,
@@ -361,7 +377,7 @@ function tryLinearEquation(q: PracticeQuestion): PracticeQuestion | null {
     const x = randInt(3, 12);
     const add = randInt(2, 9);
     const rhs = 2 * x + add;
-    const prompt = p.replace(twice[1], String(add)).replace(twice[2], String(rhs));
+    const prompt = swapNumbers(p, [[twice[1], String(add)], [twice[2], String(rhs)]]);
     if (q.type === 'mcq') {
       return shuffleMcq({
         ...q,
@@ -378,7 +394,7 @@ function tryLinearEquation(q: PracticeQuestion): PracticeQuestion | null {
     const a = randInt(3, 15);
     const rhs = randInt(4, 20);
     const x = a + rhs;
-    const prompt = p.replace(sub[1], String(a)).replace(sub[2], String(rhs));
+    const prompt = swapNumbers(p, [[sub[1], String(a)], [sub[2], String(rhs)]]);
     if (q.type === 'mcq') return finishMcq(q, prompt, q.scene, x, String(x));
     return finishShort(q, prompt, q.scene, String(x));
   }
@@ -461,11 +477,7 @@ function tryStoryMath(q: PracticeQuestion): PracticeQuestion | null {
     const hours = [3, 4, 6].filter((h) => h !== Number(hourTok))[randInt(0, 1)] ?? 4;
     const ans = start - drop * hours;
     const prompt = q.prompt.replace(`${hourTok}:00`, `${hours}:00`).replace(`until ${hourTok}`, `until ${hours}`);
-    const scene = q.scene
-      ?.replace(`${startM[1]}°C`, `${start}°C`)
-      .replace(`${dropM[1]}°C`, `${drop}°C`)
-      .replace(`${hourTok}:00`, `${hours}:00`)
-      .replace(`until ${hourTok}`, `until ${hours}`);
+    const scene = q.scene && swapNumbers(q.scene, [[startM[1], String(start)], [dropM[1], String(drop)], [hourTok, String(hours)]]);
     if (q.type === 'mcq') return finishMcq(q, prompt, scene, ans, `${fmtInt(ans)}°C`);
     return finishShort(q, prompt, scene, String(ans), [String(ans), `${ans}°C`, `+${ans}`]);
   }
@@ -487,8 +499,8 @@ function tryStoryMath(q: PracticeQuestion): PracticeQuestion | null {
     const loss = randInt(20, 60);
     const profit = loss + randInt(10, 50);
     const ans = profit - loss;
-    const prompt = q.prompt.replace(money[1], String(loss)).replace(money[2], String(profit));
-    const scene = q.scene?.replace(money[1], String(loss)).replace(money[2], String(profit));
+    const prompt = swapNumbers(q.prompt, [[money[1], String(loss)], [money[2], String(profit)]]);
+    const scene = q.scene && swapNumbers(q.scene, [[money[1], String(loss)], [money[2], String(profit)]]);
     if (q.type === 'mcq') return finishMcq(q, prompt, scene, ans, String(ans));
     return finishShort(q, prompt, scene, String(ans), [`+${ans}`, `Rs ${ans}`, `₹${ans}`]);
   }
@@ -507,7 +519,7 @@ function tryStoryMath(q: PracticeQuestion): PracticeQuestion | null {
     const each = [0.25, 0.5, 0.75, 1.5][randInt(0, 3)];
     const count = randInt(3, 8);
     const total = each * count;
-    const prompt = q.prompt.replace(bottle[1], fmtDec(each)).replace(bottle[2], fmtDec(total));
+    const prompt = swapNumbers(q.prompt, [[bottle[1], fmtDec(each)], [bottle[2], fmtDec(total)]]);
     if (q.type === 'mcq') return finishMcq(q, prompt, q.scene, count, String(count));
     return finishShort(q, prompt, q.scene, String(count), [`${count} bottles`]);
   }
@@ -529,8 +541,8 @@ function tryStoryMath(q: PracticeQuestion): PracticeQuestion | null {
     if (a + b < 170) {
       // The exterior angle is the sum of the two; the third angle is the rest.
       const c = /exterior/i.test(q.prompt) ? a + b : 180 - a - b;
-      const prompt = q.prompt.replace(third[1], String(a)).replace(third[2], String(b));
-      const scene = q.scene?.replace(third[1], String(a)).replace(third[2], String(b));
+      const prompt = swapNumbers(q.prompt, [[third[1], String(a)], [third[2], String(b)]]);
+      const scene = q.scene && swapNumbers(q.scene, [[third[1], String(a)], [third[2], String(b)]]);
       if (q.type === 'mcq') return finishMcq(q, prompt, scene, c, `${c}°`);
       return finishShort(q, prompt, scene, String(c), [`${c}°`]);
     }
@@ -648,10 +660,22 @@ function isSound(varied: PracticeQuestion, original: PracticeQuestion): boolean 
   return varied.type !== 'mcq' || new Set(varied.options).size === varied.options.length;
 }
 
+/** A reason written for the old numbers ("180 − 65 = 115") is worse than none. */
+function freshReason(varied: PracticeQuestion, from: PracticeQuestion): PracticeQuestion {
+  if (varied.prompt === from.prompt) return varied;
+  if (varied.type === 'mcq' && from.type === 'mcq' && varied.explanation === from.explanation && /\d/.test(from.explanation ?? '')) {
+    return { ...varied, explanation: undefined };
+  }
+  if (varied.type === 'short_answer' && from.type === 'short_answer' && varied.rubric === from.rubric && /\d/.test(from.rubric ?? '')) {
+    return { ...varied, rubric: undefined };
+  }
+  return varied;
+}
+
 function varyOne(q: PracticeQuestion): PracticeQuestion {
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const varied = tryBinary(q) ?? tryLinearEquation(q) ?? tryStats(q) ?? tryStoryMath(q);
-    if (varied && isSound(varied, q)) return varied;
+    if (varied && isSound(varied, q)) return freshReason(varied, q);
   }
   // Anything else keeps its wording. Guessing new numbers for it, by whichever
   // formula happened to fit, produced questions with wrong answers.

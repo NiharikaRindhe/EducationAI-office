@@ -98,7 +98,7 @@ export const ExamCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
       )}
       {exams.length === 0 ? (
         <div className="bg-white border border-slate-100 rounded-3xl p-10 shadow-sm text-center">
-          <p className="text-sm text-slate-400">No exams assigned yet — they'll appear here when your teacher publishes one.</p>
+          <p className="text-sm text-slate-500">No exams assigned yet — they'll appear here when your teacher publishes one.</p>
         </div>
       ) : (
         groups.filter((g) => g.items.length > 0).map((group) => (
@@ -109,7 +109,7 @@ export const ExamCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                 <div key={exam.id} className={`bg-white border rounded-3xl p-5 shadow-sm flex flex-col gap-3 ${exam.state === 'open' ? a.ring : 'border-slate-100'}`}>
                   <div>
                     <h3 className="font-display font-bold text-slate-800">{exam.title}</h3>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       {exam.subject} · {exam.durationMin} min · {exam.totalMarks} marks
                     </p>
                   </div>
@@ -117,7 +117,7 @@ export const ExamCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                   {exam.state === 'open' && (
                     <>
                       {exam.endsAt && (
-                        <p className="text-[11px] text-slate-500 flex items-center gap-1.5"><CalendarClock size={12} /> Closes {fmt(exam.endsAt)}</p>
+                        <p className="text-xs text-slate-500 flex items-center gap-1.5"><CalendarClock size={12} /> Closes {fmt(exam.endsAt)}</p>
                       )}
                       <button onClick={() => setTakingExamId(exam.id)}
                         className={`self-start flex items-center gap-2 ${a.bg} text-white font-bold text-xs rounded-xl px-5 py-2.5 transition-all cursor-pointer`}>
@@ -130,20 +130,20 @@ export const ExamCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                       <CalendarClock size={13} /> Opens {fmt(exam.startsAt)}
                     </p>
                   )}
-                  {exam.state === 'submitted' && exam.result && (
+                  {exam.state === 'submitted' && (
                     <div className={`${a.soft} rounded-2xl px-4 py-3`}>
                       <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                         <CheckCircle2 size={13} className="text-emerald-500" />
-                        {exam.result.isReviewed
+                        {exam.result?.isReviewed
                           ? `Score: ${exam.result.totalScore ?? 0}/${exam.result.maxScore ?? exam.totalMarks}`
                           : 'Submitted — being graded'}
                       </p>
-                      {exam.result.autoSubmitted && (
-                        <p className="text-[10px] text-rose-500 font-bold mt-1 flex items-center gap-1"><ShieldAlert size={10} /> Auto-submitted (tab switching)</p>
+                      {exam.result?.autoSubmitted && (
+                        <p className="text-xs text-rose-500 font-bold mt-1 flex items-center gap-1"><ShieldAlert size={10} /> Auto-submitted (tab switching)</p>
                       )}
                     </div>
                   )}
-                  {exam.state === 'closed' && <p className="text-xs text-slate-400">This exam's window has closed.</p>}
+                  {exam.state === 'closed' && <p className="text-xs text-slate-500">This exam's window has closed.</p>}
                 </div>
               ))}
             </div>
@@ -384,7 +384,7 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
       <div className="flex flex-col items-center gap-4 py-16 text-center">
         <CheckCircle2 size={48} className="text-emerald-500" />
         <h2 className="font-display font-bold text-xl text-slate-800">Exam submitted!</h2>
-        <p className="text-xs text-slate-400">Your teacher will review it — your score appears on the exams page once grading is done.</p>
+        <p className="text-xs text-slate-500">Your teacher will review it — your score appears on the exams page once grading is done.</p>
         <button onClick={onExit} className={`${a.bg} text-white font-bold text-xs rounded-xl px-6 py-2.5 transition-all cursor-pointer`}>
           Back to Exams
         </button>
@@ -401,7 +401,7 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
       <div className="sticky top-0 z-10 bg-white border border-slate-100 rounded-3xl px-6 py-4 shadow-sm flex items-center justify-between gap-4">
         <div className="min-w-0">
           <h2 className="font-display font-bold text-slate-800 truncate">{paper.exam.title}</h2>
-          <p className={`text-[11px] ${unsavedIds.size > 0 ? 'text-rose-500 font-semibold' : 'text-slate-400'}`}>
+          <p className={`text-xs ${unsavedIds.size > 0 ? 'text-rose-500 font-semibold' : 'text-slate-500'}`}>
             {answeredCount}/{paper.questions.length} answered
             {unsavedIds.size > 0
               ? ` · ${unsavedIds.size} answer${unsavedIds.size > 1 ? 's' : ''} not saved yet — check your connection`
@@ -410,7 +410,7 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
         </div>
         <div className="flex items-center gap-3 shrink-0">
           {switchWarnings > 0 && (
-            <span className="flex items-center gap-1 text-[10px] font-bold text-rose-500 bg-rose-50 px-2 py-1 rounded-lg">
+            <span className="flex items-center gap-1 text-xs font-bold text-rose-500 bg-rose-50 px-2 py-1 rounded-lg">
               <ShieldAlert size={11} /> {switchWarnings}/{paper.proctoring.switchLimit} warnings
             </span>
           )}
@@ -426,8 +426,8 @@ export const ExamTaking: React.FC<{ accent: Accent; examId: string; onExit: () =
         return (
           <div key={q.id} className="bg-white border border-slate-100 rounded-3xl p-5 shadow-sm flex flex-col gap-3">
             <p className="text-sm font-semibold text-slate-700">
-              <span className="text-slate-400 mr-1.5">Q{i + 1}.</span>{q.text}
-              <span className="ml-2 text-[10px] text-slate-400 font-bold">[{q.marks} mark{q.marks === 1 ? '' : 's'}]</span>
+              <span className="text-slate-500 mr-1.5">Q{i + 1}.</span>{q.text}
+              <span className="ml-2 text-xs text-slate-500 font-bold">[{q.marks} mark{q.marks === 1 ? '' : 's'}]</span>
             </p>
 
             {q.type === 'mcq' && q.options && (

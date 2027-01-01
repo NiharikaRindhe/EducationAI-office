@@ -3,7 +3,6 @@ import { activity, Q, type ChapterActivity } from './types';
 const C = 6 as const;
 
 export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
-  // ── Mathematics ──────────────────────────────────────────────
   activity({
     classNum: C, subject: 'Mathematics', chapterNum: 1, chapterTitle: 'Knowing Our Numbers',
     slug: 'numbers', name: 'Rounding & Roman Numerals', icon: '🔢',
@@ -52,29 +51,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
         scene: 'Two warehouse lots are stamped 3,45,678 and 3,54,678. The clerk must say which place-value digit decides the order.',
         explanation: 'Both start 3,xx,xxx. The ten-thousands digits are 4 and 5, so that place decides: 3,45,678 < 3,54,678.',
       }),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Mathematics', chapterNum: 2, chapterTitle: 'Whole Numbers',
-    slug: 'whole', name: 'Whole Number Properties', icon: '➕',
-    description: 'Successor, predecessor, and closure, commutative, associative and identity properties of whole numbers.',
-    questions: [
-      Q.short('The predecessor of 1,000 is', '999', { accepted: ['999'], scene: 'A lift shows floor 1000. One floor down is the predecessor of 1000.' }),
-      Q.mcq('The smallest whole number is', ['1', '0', '−1', '10'], 1, 'Whole numbers start at 0; natural numbers usually start at 1.'),
-      Q.mcq('Whole numbers are closed under addition. That means', ['the sum of two whole numbers is always a whole number', 'you can only add even numbers', 'subtraction never leaves the set', 'every sum is zero'], 0, {
-        scene: 'Aarav adds 17 + 8 on the board and gets 25. His teacher asks whether this will always stay inside the whole numbers.',
-        explanation: 'Closure under addition: a + b is a whole number whenever a and b are.',
-      }),
-      Q.short('7 + 0 = 7 shows which property of 0?', 'identity', { accepted: ['identity', 'additive identity', 'additive identity of 0', 'identity property'] }),
-      Q.mcq('Which is a whole number but not a natural number?', ['1', '2', '0', '5'], 2),
-      Q.mcq('Which pair shows the commutative property of addition?', ['5 + 3 = 3 + 5', '5 × 0 = 0', '5 − 3 = 2', '(2 + 3) + 4 = 9'], 0),
-      Q.short('The successor of 0 is', '1', { accepted: ['1'] }),
-      Q.mcq('Whole numbers are not closed under subtraction because', ['5 − 8 is not a whole number', '5 + 8 is even', '0 has no successor', 'multiplication fails'], 0, {
-        scene: 'Isha tries 5 − 8 on a number line of whole numbers and lands left of 0.',
-        explanation: '5 − 8 = −3, which is not a whole number.',
-      }),
-      Q.short('Compute 12 × 1. What property of 1 does this show?', 'multiplicative identity', { accepted: ['multiplicative identity', 'identity', 'identity property', 'multiplicative identity of 1'] }),
-      Q.mcq('(2 + 3) + 4 = 2 + (3 + 4) illustrates the', ['distributive property', 'associative property of addition', 'closure under division', 'identity of 1'], 1),
     ],
   }),
   activity({
@@ -153,7 +129,7 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
       Q.short('An acute angle is less than how many degrees?', '90', { accepted: ['90', '90°', '90 degrees'] }),
       Q.mcq('A scalene triangle has', ['all sides equal', 'two sides equal', 'all sides of different lengths', 'all angles 90°'], 2),
       Q.mcq('An obtuse angle measures', ['exactly 90°', 'less than 90°', 'between 90° and 180°', 'exactly 180°'], 2, {
-        scene: 'The hands of a clock at about 10:00 form an angle bigger than a corner of a book but less than a straight line.',
+        scene: 'The hands of a clock at 4:00 form an angle bigger than a corner of a book but less than a straight line.',
         explanation: 'Obtuse angles are greater than 90° and less than 180°.',
       }),
       Q.short('How many degrees is a straight angle?', '180', { accepted: ['180', '180°', '180 degrees'] }),
@@ -222,32 +198,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
     ],
   }),
   activity({
-    classNum: C, subject: 'Mathematics', chapterNum: 8, chapterTitle: 'Decimals',
-    slug: 'decimals', name: 'Compare Decimals', icon: '🔟',
-    description: 'Compare, add and place decimals; convert simple fractions and read place value.',
-    questions: [
-      Q.mcq('Which list is in ascending order?', ['2.3, 2.03, 2.003', '2.003, 2.03, 2.3', '2.03, 2.3, 2.003', '2.3, 2.003, 2.03'], 1, {
-        scene: 'Three lab readings are 2.3 ml, 2.03 ml and 2.003 ml. The class must arrange them from smallest to largest.',
-        explanation: '2.003 < 2.030 < 2.300, so 2.003, 2.03, 2.3.',
-      }),
-      Q.short('Add: 2.35 + 1.4', '3.75', { accepted: ['3.75'] }),
-      Q.short('0.25 as a fraction in lowest terms is', '1/4', { accepted: ['1/4', '¼', '1 / 4'] }),
-      Q.mcq('Which statement is correct?', ['0.70 is greater than 0.7', '0.70 is less than 0.7', '0.70 = 0.7', '0.70 = 70'], 2, 'Trailing zeros after the decimal do not change the value: 0.70 = 0.7.'),
-      Q.mcq('The tenths digit in 14.86 is', ['1', '4', '8', '6'], 2),
-      Q.mcq('The hundredths digit in 14.86 is', ['1', '4', '8', '6'], 3, {
-        scene: 'A chemist’s scale shows 14.86 g. You must read tenths and hundredths separately.',
-        explanation: '8 is tenths; 6 is hundredths.',
-      }),
-      Q.short('Subtract: 5.2 − 1.75', '3.45', { accepted: ['3.45'] }),
-      Q.mcq('3/10 as a decimal is', ['0.03', '0.3', '3.0', '0.003'], 1),
-      Q.short('Write 7/2 as a decimal.', '3.5', { accepted: ['3.5', '3.50'] }),
-      Q.mcq('On a number line, 0.62 lies', ['between 0.6 and 0.7', 'between 0.5 and 0.6', 'to the left of 0', 'at 6.2'], 0, {
-        scene: 'A number line is marked 0.6, 0.61, 0.62, … up to 0.7.',
-        explanation: '0.62 is 2 hundredths more than 0.60.',
-      }),
-    ],
-  }),
-  activity({
     classNum: C, subject: 'Mathematics', chapterNum: 9, chapterTitle: 'Data Handling',
     slug: 'data', name: 'Pictographs & Bar Graphs', icon: '📊',
     description: 'Read pictographs, tally charts and bar graphs and use frequency and scale.',
@@ -304,59 +254,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
     ],
   }),
   activity({
-    classNum: C, subject: 'Mathematics', chapterNum: 11, chapterTitle: 'Algebra',
-    slug: 'algebra', name: 'Letters for Numbers', icon: '𝑥',
-    description: 'Use variables to write expressions, matchstick rules and simple equations.',
-    questions: [
-      Q.short('Harsha has x rupees and spends 15. How much is left?', 'x-15', {
-        accepted: ['x-15', 'x - 15', 'x−15', 'x – 15'],
-        scene: 'Harsha’s pocket money is x rupees. She buys a notebook for ₹15.',
-      }),
-      Q.mcq("Matchsticks for letter 'A': 3 for the first. A rule for n letters is", ['n + 3', '3n', 'n/3', '3 − n'], 1, {
-        scene: 'On the desk, one A uses 3 sticks, two A’s use 6, three use 9.',
-        explanation: 'Each letter A needs 3 matchsticks, so n letters need 3n.',
-      }),
-      Q.short('If y + 7 = 12, then y =', '5', { accepted: ['5'] }),
-      Q.mcq('A variable is a letter that', ['never changes', 'can take different values', 'is always 0', 'must be x only'], 1),
-      Q.mcq('“5 more than a number p” is', ['5p', 'p − 5', 'p + 5', '5 − p'], 2),
-      Q.mcq('The expression for “thrice a number m minus 2” is', ['3m − 2', '3 + m − 2', 'm/3 − 2', '2m − 3'], 0),
-      Q.short('If 4n = 20, then n =', '5', { accepted: ['5'] }),
-      Q.mcq('Which is an equation?', ['3x + 2', 'x − 7', '2x + 3 = 11', '5y'], 2, {
-        scene: 'The teacher writes four things on the board; only one has an equals sign balancing two sides.',
-        explanation: 'An equation states that two expressions are equal.',
-      }),
-      Q.short('Write an expression for the perimeter of a square of side s.', '4s', { accepted: ['4s', '4s', '4 × s', '4*s', '4 · s'] }),
-      Q.mcq('If a = 3, the value of 2a + 1 is', ['6', '7', '5', '31'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Mathematics', chapterNum: 12, chapterTitle: 'Ratio and Proportion',
-    slug: 'ratio', name: 'Ratio & Proportion', icon: '⚖️',
-    description: 'Write ratios in lowest terms, check proportions and solve unitary-method problems.',
-    questions: [
-      Q.short('The ratio 8:12 in lowest terms is', '2:3', { accepted: ['2:3', '2 : 3', '2/3'] }),
-      Q.mcq('2:5 = 4:10 is a proportion because', ['2 + 5 = 4 + 10', '2 × 10 = 5 × 4', '2 × 5 = 4 × 10', 'the numbers are even'], 1, {
-        scene: 'A recipe uses 2 cups flour to 5 cups water. Doubling gives 4 cups flour to 10 cups water.',
-        explanation: 'Cross products: 2 × 10 = 20 and 5 × 4 = 20.',
-      }),
-      Q.short('If 3 pens cost Rs 36, what is the cost of 5 pens?', '60', {
-        accepted: ['60', 'Rs 60', '₹60', 'Rs. 60', '60 rupees'],
-        scene: 'A stationery stall sells pens at a fixed rate. Three pens are ₹36; a student wants five.',
-        rubric: '1 pen = ₹12, so 5 pens = ₹60.',
-      }),
-      Q.mcq('The ratio of 50 cm to 2 m is', ['50:2', '1:4', '4:1', '25:1'], 1, '2 m = 200 cm → 50:200 = 1:4.'),
-      Q.short('In a:b = c:d, the product a×d equals', 'b×c', { accepted: ['b×c', 'b*c', 'bc', 'c×b', 'b x c', 'c*b'] }),
-      Q.mcq('The ratio 15:25 simplified is', ['15:25', '3:5', '5:3', '1:2'], 1),
-      Q.mcq('If 4:7 = x:21, then x is', ['12', '14', '16', '28'], 0, {
-        scene: 'A map scale uses 4 cm for 7 km. How many centimetres show 21 km?',
-        explanation: '4/7 = x/21 → x = 12.',
-      }),
-      Q.short('Divide 40 in the ratio 3:5. What is the smaller share?', '15', { accepted: ['15'] }),
-      Q.mcq('Two quantities are in proportion when', ['their ratio is 1 always', 'they have the same ratio', 'they are both odd', 'their difference is zero'], 1),
-      Q.mcq('The ratio of 2 hours to 30 minutes is', ['2:30', '4:1', '1:4', '2:1'], 1, '2 h = 120 min; 120:30 = 4:1.'),
-    ],
-  }),
-  activity({
     classNum: C, subject: 'Mathematics', chapterNum: 13, chapterTitle: 'Symmetry',
     slug: 'symmetry', name: 'Lines of Symmetry', icon: '🦋',
     description: 'Count lines of symmetry in polygons and letters and use the idea of a mirror line.',
@@ -367,7 +264,7 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
         explanation: 'A scalene triangle has no equal sides and no line of symmetry.',
       }),
       Q.short('A circle has how many lines of symmetry? Write infinite or a number.', 'infinite', { accepted: ['infinite', 'infinitely', 'infinitely many', 'unlimited', 'infinity'] }),
-      Q.mcq('Which letter has a horizontal line of symmetry?', ['A', 'B', 'K', 'L'], 1),
+      Q.mcq('Which letter has a horizontal line of symmetry?', ['A', 'B', 'J', 'L'], 1),
       Q.mcq('Reflection symmetry is the same idea as', ['a mirror line', 'a rotation of 1° only', 'a translation only', 'changing size'], 0),
       Q.mcq('A square has how many lines of symmetry?', ['1', '2', '3', '4'], 3, {
         scene: 'Fold a square paper: two midlines and two diagonals all match the halves.',
@@ -409,7 +306,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
     ],
   }),
 
-  // ── Science ──────────────────────────────────────────────────
   activity({
     classNum: C, subject: 'Science', chapterNum: 1, chapterTitle: 'Components of Food',
     slug: 'nutrients', name: 'Nutrients & Tests', icon: '🥗',
@@ -518,32 +414,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
     ],
   }),
   activity({
-    classNum: C, subject: 'Science', chapterNum: 5, chapterTitle: 'Body Movements',
-    slug: 'joints', name: 'Bones & Joints', icon: '🦴',
-    description: 'Human joints (hinge, ball-and-socket, pivot) and how animals without a bony skeleton move.',
-    questions: [
-      Q.mcq('The human elbow is a', ['ball and socket joint', 'hinge joint', 'pivot joint', 'fixed joint'], 1, {
-        scene: 'You bend your arm to lift a school bag. The elbow folds and unfolds like a door, not in a full circle.',
-        explanation: 'A hinge joint allows movement mainly in one plane.',
-      }),
-      Q.mcq('The shoulder is a', ['hinge joint', 'ball and socket joint', 'gliding only', 'immovable joint'], 1),
-      Q.mcq('Earthworms move using', ['a bony skeleton and wings', 'muscles and tiny bristles, not bones', 'only a hinge joint', 'fins and gills'], 1, {
-        scene: 'After rain, an earthworm shortens and lengthens on the path. No bones show under the skin.',
-        explanation: 'Earthworms use muscles and setae (bristles).',
-      }),
-      Q.short('The joint that allows the head to rotate on the neck is a', 'pivot', { accepted: ['pivot', 'pivot joint'] }),
-      Q.mcq('Snails move using a', ['wing', 'muscular foot', 'fin only', 'jointed leg'], 1),
-      Q.short('The framework of bones in our body is the', 'skeleton', { accepted: ['skeleton', 'skeletal system'] }),
-      Q.mcq('The hip joint is a', ['hinge joint', 'ball and socket joint', 'fixed joint of the skull', 'pivot in the wrist only'], 1),
-      Q.mcq('Bones of the skull (except the jaw) meet at', ['hinge joints', 'ball and socket joints', 'fixed / immovable joints', 'pivot joints only'], 2, {
-        scene: 'A model skull shows plates locked together; only the lower jaw swings.',
-        explanation: 'Most cranial bones are joined by immovable joints.',
-      }),
-      Q.short('Fish swim using body muscles and', 'fins', { accepted: ['fins', 'fin', 'tail fin', 'fins and tail'] }),
-      Q.mcq('Cartilage is', ['harder than the hardest bone always', 'softer than bone and present at some joints', 'a type of blood', 'only found in plants'], 1),
-    ],
-  }),
-  activity({
     classNum: C, subject: 'Science', chapterNum: 6, chapterTitle: 'Motion and Measurement of Distances',
     slug: 'motion', name: 'Motion & SI Units', icon: '📏',
     description: 'Types of motion and SI length conversions (km, m, cm).',
@@ -588,7 +458,7 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
       }),
       Q.short('Organisms that cannot make their own food and eat plants or animals are', 'heterotrophs', { accepted: ['heterotrophs', 'heterotroph', 'consumers', 'animals'] }),
       Q.mcq('A mountain goat’s strong hooves help it', ['swim in the deep sea', 'climb rocky slopes', 'photosynthesise', 'live only in deserts'], 1),
-      Q.mcq('Respiration in living organisms is', ['only breathing in oxygen for some, but all release energy from food', 'the same as photosynthesis', 'found only in plants', 'a kind of habitat'], 0),
+      Q.mcq('Respiration in living organisms is', ['the release of energy from food inside cells', 'the same as photosynthesis', 'found only in plants', 'a kind of habitat'], 0),
       Q.short('The surroundings that affect an organism, together with other living things, make its', 'environment', {
         accepted: ['environment', 'Environment'],
         scene: 'A pond has water, mud, sunlight, fish, insects and weeds all interacting.',
@@ -620,58 +490,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
       }),
       Q.short('Water vapour changing to liquid on a cold glass is', 'condensation', { accepted: ['condensation', 'Condensation'] }),
       Q.mcq('Transpiration is the loss of water from', ['only oceans', 'plant leaves as vapour', 'melting glaciers only', 'underground rocks as lava'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Science', chapterNum: 9, chapterTitle: 'Light, Shadows and Reflections',
-    slug: 'light', name: 'Light & Shadows', icon: '💡',
-    description: 'Luminous and non-luminous objects, shadows, transparent materials and mirrors.',
-    questions: [
-      Q.mcq('A shadow forms when an opaque object', ['gives out light', 'blocks light', 'melts', 'makes sound'], 1, {
-        scene: 'At assembly, a student stands in the sun and a dark shape appears on the ground behind her.',
-        explanation: 'Opaque objects block light and cast shadows.',
-      }),
-      Q.mcq('The moon is', ['a star that makes its own light', 'a non-luminous object that reflects sunlight', 'always luminous like the sun', 'a planet that burns'], 1),
-      Q.short('A polished surface that forms a clear image is a', 'mirror', { accepted: ['mirror', 'plane mirror', 'Mirror'] }),
-      Q.mcq('A transparent object', ['blocks all light', 'lets most light through', 'is always metal', 'makes no shadow ever if huge'], 1),
-      Q.mcq('A pinhole camera can form', ['only a coloured painting', 'an inverted image of a bright object such as the sun', 'sound waves', 'magnets'], 1, {
-        scene: 'A cardboard box with a tiny hole throws a small upside-down sun-spot onto the back screen.',
-        explanation: 'Light travels in straight lines, so the image is inverted.',
-      }),
-      Q.short('Objects that give out their own light are called', 'luminous', { accepted: ['luminous', 'luminous objects'] }),
-      Q.mcq('Shadows are shortest when the sun is', ['near the horizon', 'overhead around noon', 'not shining at all', 'blocked by a mirror only'], 1),
-      Q.mcq('A plane mirror image is', ['inverted top-to-bottom always as in a pinhole', 'laterally inverted (left–right)', 'smaller always', 'coloured red always'], 1),
-      Q.short('Light is observed to travel in a', 'straight line', {
-        accepted: ['straight line', 'straight lines', 'rectilinear path'],
-        scene: 'Sunlight slips through a hole in the curtain as a thin beam you can see in dusty air.',
-      }),
-      Q.mcq('Which is translucent?', ['clear glass', 'wood', 'frosted glass / oiled paper', 'a thick iron sheet'], 2),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Science', chapterNum: 10, chapterTitle: 'Electricity and Circuits',
-    slug: 'circuits', name: 'Will the Bulb Glow?', icon: '🔋',
-    description: 'Open and closed circuits; conductors and insulators around a cell and bulb.',
-    questions: [
-      Q.mcq('If you replace copper wire with a plastic string, the bulb will', ['glow brighter', 'not glow, because plastic is an insulator', 'explode', 'glow only at night'], 1, {
-        scene: 'In a simple cell–bulb kit, a student swaps the metal wire for a plastic binding string.',
-        explanation: 'Plastic does not allow current, so the circuit stays incomplete for electricity.',
-      }),
-      Q.mcq('Current flows when the path is', ['open (broken)', 'closed (complete)', 'made of only rubber', 'missing a cell forever'], 1),
-      Q.short('Materials that allow current to pass are', 'conductors', { accepted: ['conductors', 'conductor', 'good conductors'] }),
-      Q.mcq('Which is an insulator?', ['copper', 'aluminium', 'rubber', 'iron'], 2),
-      Q.mcq('A cell has', ['two positive terminals only', 'a positive and a negative terminal', 'no terminals', 'only a switch'], 1, {
-        scene: 'A torch cell is marked + at the cap and − at the base.',
-        explanation: 'Electric cells have two terminals of opposite polarity.',
-      }),
-      Q.short('A material that does not allow current to pass easily is an', 'insulator', { accepted: ['insulator', 'insulators'] }),
-      Q.mcq('A switch is used to', ['open or close a circuit', 'make plastic conduct', 'replace the cell with water', 'measure mass'], 0),
-      Q.mcq('The bulb glows if', ['only one terminal of the cell is joined', 'both terminals connect through a conductor and the filament', 'the wires are cut', 'the holder is plastic only with no metal'], 1, {
-        scene: 'When both clips touch the bulb holder and the cell, the filament lights.',
-        explanation: 'A closed conducting loop through the filament is needed.',
-      }),
-      Q.short('The thin wire inside a bulb that glows is the', 'filament', { accepted: ['filament', 'Filament'] }),
-      Q.mcq('Which set are all conductors?', ['rubber, plastic, wood', 'copper, aluminium, iron', 'glass, cork, ceramic', 'wool, paper, rubber'], 1),
     ],
   }),
   activity({
@@ -727,46 +545,13 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
     ],
   }),
   activity({
-    classNum: C, subject: 'Science', chapterNum: 13, chapterTitle: 'Garbage In, Garbage Out',
-    slug: 'waste', name: 'Waste Wise', icon: '♻️',
-    description: 'Biodegradable waste, compost, vermicompost and the 3 Rs.',
-    questions: [
-      Q.mcq('Vegetable peels should go into', ['a landfill mixed with glass', 'compost / green waste', 'the drain', 'a burning plastic pile'], 1, {
-        scene: 'After lunch, potato and banana peels sit in a bucket. A gardener says they can become manure.',
-        explanation: 'Kitchen peels are biodegradable and suit compost.',
-      }),
-      Q.mcq('Plastic bags in a few days', ['rot like leaves', 'do not biodegrade quickly', 'turn into compost', 'become oxygen'], 1),
-      Q.short('The 3 Rs are Reduce, Reuse and', 'Recycle', { accepted: ['Recycle', 'recycle', 'Recycling'] }),
-      Q.mcq('A red earthworm is useful in a compost pit because it', ['eats plastic bags', 'helps turn waste into manure', 'produces petrol', 'chases rats only'], 1),
-      Q.mcq('Burning plastic in the open is', ['safe for air and lungs', 'harmful to air and health', 'the best 3 R', 'required by compost'], 1, {
-        scene: 'Black smoke rises from a heap of packets at the street corner. Neighbours cough.',
-        explanation: 'Burning plastic releases toxic fumes.',
-      }),
-      Q.short('Waste that can be broken down by microbes is called', 'biodegradable', { accepted: ['biodegradable', 'biodegradable waste'] }),
-      Q.mcq('Which is a good example of reuse?', ['throwing a jar after one use', 'using a jam jar to store spices', 'burning the jar', 'burying plastic with peels'], 1),
-      Q.mcq('Landfills overflow when we', ['compost and recycle more', 'throw mixed waste without reducing it', 'use cloth bags', 'repair toys'], 1),
-      Q.short('Manure made with the help of earthworms is called', 'vermicompost', {
-        accepted: ['vermicompost', 'vermi compost', 'vermicomposting'],
-        scene: 'Red worms wriggle through moist kitchen waste in a shady pit and leave dark crumbly manure.',
-      }),
-      Q.mcq('A cloth bag instead of a thin plastic bag is an example of', ['increase and burn', 'reduce (and reuse)', 'only landfill', 'wasting more plastic'], 1),
-    ],
-  }),
-
-  // ── Social Science (History → Geography → Civics, in sequence) ──
-  activity({
     classNum: C, subject: 'Social Science', chapterNum: 1, chapterTitle: 'What, Where, How and When? (History)',
     slug: 'sources', name: 'Manuscripts & Inscriptions', icon: '📜',
     description: 'Manuscripts vs inscriptions, BC/AD dating, and early sources such as the Rigveda.',
     questions: [
-      Q.short('What is the difference between a manuscript and an inscription?', 'Manuscripts are handwritten on palm leaf or paper; inscriptions are carved on stone or metal', {
-        accepted: [
-          'Manuscripts are handwritten on palm leaf or paper; inscriptions are carved on stone or metal',
-          'manuscript handwritten; inscription carved',
-          'Manuscripts written by hand on leaf/paper; inscriptions engraved on stone/metal',
-        ],
+      Q.mcq('How is a manuscript different from an inscription?', ['it is handwritten on palm leaf or paper', 'it is carved on stone or metal', 'it is always printed', 'it has no writing'], 0, {
         scene: 'In a museum, one case holds a palm-leaf book in ink. Another shows letters cut into a stone pillar.',
-        rubric: 'Manuscripts = handwritten on leaf/paper; inscriptions = engraved on hard surfaces.',
+        explanation: 'Manuscripts are written by hand. Inscriptions are cut into hard surfaces.',
       }),
       Q.mcq('Which animal was among the first tamed by early humans?', ['horse', 'dog', 'elephant', 'camel'], 1),
       Q.mcq('BC dates', ['count forward from today only', 'count backward from the start of the Common Era / birth of Jesus in this system', 'are the same as AD years', 'are used only for weather'], 1, {
@@ -786,32 +571,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
       }),
       Q.mcq('The word “India” is linked in the chapter to the river', ['Nile', 'Indus / Sindhu', 'Amazon', 'Thames'], 1),
       Q.short('Carved writing on a hard surface is an', 'inscription', { accepted: ['inscription', 'inscriptions'] }),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Social Science', chapterNum: 2, chapterTitle: 'From Gathering to Growing Food (History)',
-    slug: 'farming', name: 'First Farmers', icon: '🌾',
-    description: 'Domestication, herding, early farming sites such as Mehrgarh, and settled life.',
-    questions: [
-      Q.mcq('Growing plants and rearing animals on purpose is', ['hunting only', 'domestication / farming', 'mining', 'trading silk'], 1, {
-        scene: 'Instead of only chasing wild goats, a family keeps a small herd near huts and sows grain beside the stream.',
-        explanation: 'Domestication means taming plants and animals for human use.',
-      }),
-      Q.mcq('Mehrgarh is important because it is', ['a modern capital city', 'an early farming site in the subcontinent', 'a port in Kerala only', 'Ashoka’s palace'], 1),
-      Q.short('People who move with herds are called', 'herders', { accepted: ['herders', 'pastoralists', 'nomads', 'nomadic herders'] }),
-      Q.mcq('A stone tool used to grind grain is a', ['ploughshare of iron', 'mortar and pestle / quern', 'cannon', 'compass'], 1),
-      Q.mcq('Farming meant people could', ['never stay in one place', 'stay in one place for longer', 'stop eating plants', 'live only in caves forever'], 1, {
-        scene: 'Grain stores and mud houses appear once fields need tending through the seasons.',
-        explanation: 'Crops encouraged more settled life.',
-      }),
-      Q.short('Taming plants and animals for human use is called', 'domestication', { accepted: ['domestication', 'Domestication'] }),
-      Q.mcq('Early farmers in the north-west grew crops such as', ['only rubber', 'wheat and barley', 'cocoa only', 'pineapples only'], 1),
-      Q.mcq('Pit-houses at Burzahom (Kashmir) suggest people', ['never felt cold', 'adapted to a cold climate by digging into the ground', 'lived only on boats', 'used iron rails'], 1, {
-        scene: 'Archaeologists find house floors cut into the earth, useful when winters are harsh.',
-        explanation: 'Pit-houses are linked with cold Kashmir at Burzahom.',
-      }),
-      Q.short('Name one animal that was domesticated in the early farming period (besides the dog).', 'sheep', { accepted: ['sheep', 'goat', 'cattle', 'cow', 'ox', 'buffalo', 'pig'] }),
-      Q.mcq('A “tribe” in this chapter often means', ['only a modern political party', 'a group sharing customs, language and often kinship', 'a type of coin', 'a Roman numeral'], 1),
     ],
   }),
   activity({
@@ -841,58 +600,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
     ],
   }),
   activity({
-    classNum: C, subject: 'Social Science', chapterNum: 4, chapterTitle: 'What Books and Burials Tell Us (History)',
-    slug: 'vedas', name: 'Vedas & Burials', icon: '📖',
-    description: 'The Rigveda, social groups, megaliths and what grave goods can reveal.',
-    questions: [
-      Q.mcq('The oldest Veda is the', ['Samaveda', 'Rigveda', 'Atharvaveda', 'Yajurveda'], 1, {
-        scene: 'Priests recite hymns that were first composed and remembered, then written much later — the Rigveda is the earliest collection.',
-        explanation: 'The Rigveda is the oldest of the four Vedas.',
-      }),
-      Q.mcq('Megaliths are', ['tiny clay beads only', 'large stone arrangements, often marking burials', 'Ashoka’s edicts in Greek only', 'modern dams'], 1),
-      Q.short('Inaras and dasas are groups mentioned in the', 'Rigveda', { accepted: ['Rigveda', 'the Rigveda', 'Vedas', 'Veda'] }),
-      Q.mcq('Objects buried with a person can tell us about', ['tomorrow’s weather only', 'their status and beliefs', 'the price of petrol', 'computer code'], 1),
-      Q.mcq('In megalithic burials, goods in graves', ['were always exactly the same for everyone', 'sometimes differed, suggesting status differences', 'never included pots', 'were only paper notes'], 1, {
-        scene: 'One grave has many pots and ornaments; another nearby has very few.',
-        explanation: 'Unequal grave goods hint at social differences.',
-      }),
-      Q.short('Hymns of the Rigveda were composed in', 'Sanskrit', { accepted: ['Sanskrit', 'Vedic Sanskrit', 'old Sanskrit'] }),
-      Q.mcq('The rajas in the Rigveda', ['collected regular taxes like later kings always', 'were leaders who did not yet rule big kingdoms with officials', 'lived only in Harappa', 'printed coins of steel'], 1),
-      Q.mcq('Inamgaon is known for', ['a space station', 'an ancient settlement with burials studied by archaeologists', 'Ashoka’s war', 'the Prime Meridian'], 1, {
-        scene: 'Excavations in Maharashtra show houses and burials that help us imagine life after the Harappan cities.',
-        explanation: 'Inamgaon is a well-studied Chalcolithic site.',
-      }),
-      Q.short('A family of languages that includes Sanskrit, Hindi and many European tongues is called', 'Indo-European', { accepted: ['Indo-European', 'indo-european', 'Indo European'] }),
-      Q.mcq('Charaka and later medical texts show that', ['people never thought about health', 'some scholars studied the human body and medicine', 'only farming existed', 'writing was unknown'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Social Science', chapterNum: 5, chapterTitle: 'Kingdoms, Kings and an Early Republic (History)',
-    slug: 'mahajanapadas', name: 'Janapadas & Magadha', icon: '👑',
-    description: 'Varna, taxes, mahajanapadas, Magadha’s rise, and the idea of a gana or sangha.',
-    questions: [
-      Q.mcq('Magadha became powerful partly because of', ['no rivers', 'iron, forests and the Ganga plains', 'deserts only', 'being an island'], 1, {
-        scene: 'A map of the lower Ganga shows forests for elephants, iron-rich hills and fertile floodplains around Magadha.',
-        explanation: 'Rivers, iron, timber and elephants helped Magadha grow.',
-      }),
-      Q.mcq('A gana or sangha was ruled by', ['one king alone always', 'a group of leaders, not one king alone', 'only foreign traders', 'a single priest with no assembly'], 1),
-      Q.short('Ashvamedha was a sacrifice involving which animal?', 'horse', { accepted: ['horse', 'a horse', 'the horse'] }),
-      Q.mcq('Farmers paid taxes often as a share of', ['iron tools', 'the crop', 'poems', 'ships'], 1),
-      Q.mcq('Varna was', ['a type of coin only', 'a social classification mentioned in later Vedic texts', 'a river in Magadha', 'Ashoka’s capital'], 1, {
-        scene: 'Later texts list brahmins, kshatriyas, vaishyas and shudras as varnas with different duties.',
-        explanation: 'Varna is a hereditary social division described in later Vedic literature.',
-      }),
-      Q.short('The “great kingdoms” of this period are called', 'mahajanapadas', { accepted: ['mahajanapadas', 'mahajanapada', 'maha janapadas'] }),
-      Q.mcq('The capital of Magadha that later became famous was', ['Mohenjo-daro', 'Rajagriha / Rajgir (and later Pataliputra)', 'Madurai only', 'Delhi'], 1),
-      Q.mcq('Painted Grey Ware is', ['modern plastic', 'a fine pottery found at some janapada sites', 'Ashoka’s pillar stone', 'a type of tax'], 1, {
-        scene: 'Archaeologists lift grey bowls with painted designs from a northern settlement of this age.',
-        explanation: 'PGW is linked with later Vedic / janapada settlements in the Ganga–Yamuna region.',
-      }),
-      Q.short('Vajji, with its capital at Vaishali, is an example of a', 'gana/sangha', { accepted: ['gana', 'sangha', 'gana/sangha', 'gana or sangha', 'republic', 'oligarchy'] }),
-      Q.mcq('Regular armies and officials became possible when', ['nobody farmed', 'rulers collected taxes more regularly', 'the Harappan script was read', 'iron disappeared'], 1),
-    ],
-  }),
-  activity({
     classNum: C, subject: 'Social Science', chapterNum: 6, chapterTitle: 'New Questions and Ideas (History)',
     slug: 'buddha', name: 'Buddha & Mahavira', icon: '☸️',
     description: 'The Buddha, Mahavira, Upanishads, ahimsa and the sangha.',
@@ -919,162 +626,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
     ],
   }),
   activity({
-    classNum: C, subject: 'Social Science', chapterNum: 7, chapterTitle: 'Ashoka, The Emperor Who Gave Up War (History)',
-    slug: 'ashoka', name: 'Ashoka After Kalinga', icon: '🦁',
-    description: 'The Mauryan empire, the Kalinga war, rock edicts and dhamma.',
-    questions: [
-      Q.mcq('Ashoka gave up conquest after the war in', ['Kalinga', 'Britain', 'China', 'Egypt'], 0, {
-        scene: 'After a bloody campaign on the east coast, the emperor writes that he was filled with sorrow at the suffering.',
-        explanation: 'The Kalinga war changed Ashoka’s policy toward dhamma instead of further conquest.',
-      }),
-      Q.mcq('Ashoka’s edicts were written on', ['only paper books', 'rocks and pillars', 'plastic boards', 'only palm leaves in Tibet'], 1),
-      Q.short('Ashoka’s idea of duty and kindness is called', 'dhamma', { accepted: ['dhamma', 'dharma', 'Ashoka’s dhamma'] }),
-      Q.mcq('The Mauryan capital was', ['Pataliputra', 'Madurai', 'Delhi', 'Mumbai'], 0),
-      Q.mcq('Ashoka sent messengers of dhamma', ['only inside one village', 'beyond his empire as well', 'only to the Moon', 'never outside Magadha'], 1, {
-        scene: 'Envoys carry the emperor’s message of respect and non-injury to neighbouring lands.',
-        explanation: 'Ashoka claimed to send dhamma missions abroad.',
-      }),
-      Q.short('Who founded the Mauryan empire before Ashoka?', 'Chandragupta Maurya', { accepted: ['Chandragupta', 'Chandragupta Maurya', 'Chandragupta Maurya'] }),
-      Q.mcq('Megasthenes was', ['Ashoka’s elephant', 'a Greek ambassador who wrote about Pataliputra', 'a Harappan priest', 'a Chola admiral'], 1),
-      Q.mcq('Dhamma included ideas such as', ['more animal sacrifice and war', 'respect for elders, kindness and religious tolerance', 'only collecting gold', 'banning all roads'], 1, {
-        scene: 'Pillars tell people not to quarrel about religions and to be gentle to servants and animals.',
-        explanation: 'Ashoka’s dhamma stressed ethics more than a single ritual path.',
-      }),
-      Q.short('The lion capital of an Ashokan pillar at Sarnath is now India’s', 'national emblem', { accepted: ['national emblem', 'emblem', 'state emblem', 'National Emblem'] }),
-      Q.mcq('The Mauryan empire was founded around', ['the time of the first farmers only', 'the fourth–third centuries BCE', '1857 CE', 'the Gupta age only'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Social Science', chapterNum: 8, chapterTitle: 'Vital Villages, Thriving Towns (History)',
-    slug: 'towns', name: 'Iron, Crafts & Towns', icon: '🏺',
-    description: 'Iron tools, irrigation, crafts, punch-marked coins, shrenis and early historic towns.',
-    questions: [
-      Q.mcq('The use of iron tools helped farmers', ['stop growing food', 'clear forests and till land more easily', 'build aeroplanes', 'print books'], 1, {
-        scene: 'An iron ploughshare bites into hard soil that wooden tools struggled to open.',
-        explanation: 'Iron made clearing and tilling more effective.',
-      }),
-      Q.mcq('Punch-marked coins were', ['never used in India', 'used in early historic India', 'only plastic tokens', 'Ashoka’s paper notes'], 1),
-      Q.short('A person who makes pots is a', 'potter', { accepted: ['potter', 'Potter', 'a potter'] }),
-      Q.mcq('Mathura was important as a', ['port in Kerala only', 'crossroads city and religious centre', 'desert with no people', 'modern IT park'], 1),
-      Q.mcq('Shrenis were', ['fort walls', 'associations of craftspersons and merchants', 'only Vedic hymns', 'types of megaliths'], 1, {
-        scene: 'Weavers or traders in a town form a group that sets rules and helps members.',
-        explanation: 'A shreni is a guild of craftspeople or merchants.',
-      }),
-      Q.short('Irrigation devices such as the waterwheel helped to water', 'fields', { accepted: ['fields', 'farms', 'crops', 'the fields'] }),
-      Q.mcq('Northern Black Polished Ware is', ['a shiny pottery of early historic towns', 'a type of iron sword', 'Ashoka’s dhamma', 'a river'], 0),
-      Q.mcq('Arikamedu on the east coast shows', ['no trade at all', 'trade with the Roman world (amphorae, beads)', 'only ice houses', 'the Prime Meridian'], 1, {
-        scene: 'Digs near Puducherry uncover Roman amphora jars and bead workshops.',
-        explanation: 'Arikamedu was a port linked to long-distance trade.',
-      }),
-      Q.short('Small silver coins with symbols punched on them are called', 'punch-marked coins', { accepted: ['punch-marked coins', 'punch marked coins', 'punch-marked coin'] }),
-      Q.mcq('Gramabhojaka in many villages was', ['the village headman, often a large landholder', 'a Roman sailor', 'the Buddha’s horse', 'a type of drain'], 0),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Social Science', chapterNum: 9, chapterTitle: 'Traders, Kings and Pilgrims (History)',
-    slug: 'silk', name: 'Silk Route & Bhakti', icon: '🧵',
-    description: 'Silk Route trade, South Indian kingdoms, Chinese pilgrims and early bhakti.',
-    questions: [
-      Q.mcq('The Silk Route connected', ['only two Indian villages', 'Asia with distant lands for silk and other goods', 'the Moon to Earth', 'only rivers'], 1, {
-        scene: 'Caravans carry silk, spices and stories across mountains and deserts between China and the west.',
-        explanation: 'The Silk Routes were long-distance trade networks.',
-      }),
-      Q.mcq('Xuan Zang (Hiuen Tsang) was', ['a Mauryan general', 'a Chinese pilgrim who visited India', 'a Chola sailor only', 'Ashoka’s minister'], 1),
-      Q.short('Bhakti is a path of ____ to a personal god.', 'devotion', { accepted: ['devotion', 'love', 'loving devotion'] }),
-      Q.mcq('South Indian kingdoms that traded overseas included the', ['Cholas, Cheras and Pandyas', 'Inuit only', 'Mauryas in Britain', 'Mughals in 200 BCE'], 0),
-      Q.mcq('Traders carried', ['only gold bars and nothing else', 'goods and also ideas (including religions)', 'only ice', 'only modern passports'], 1, {
-        scene: 'A monastery appears beside a caravan halt; monks and merchants share the same road.',
-        explanation: 'Buddhism and other ideas travelled with trade.',
-      }),
-      Q.short('The Chinese pilgrim who came in the fifth century and wrote about India was', 'Fa Xian', { accepted: ['Fa Xian', 'Faxian', 'Fa-Hien', 'Fa Hien'] }),
-      Q.mcq('The Kushanas are linked with', ['controlling parts of the Silk Route and issuing gold coins', 'building only Harappa', 'the first farmers', 'Panchayati Raj'], 0),
-      Q.mcq('Bodhisattvas in later Buddhism are', ['only tax officers', 'compassionate beings who help others attain enlightenment', 'iron ploughs', 'Greek coins'], 1, {
-        scene: 'A sculpture shows a gentle figure who delays final nirvana to help suffering people.',
-        explanation: 'Bodhisattvas are central to Mahayana ideals.',
-      }),
-      Q.short('Pepper from the south was so prized in Rome it was called black', 'gold', { accepted: ['gold', 'black gold'] }),
-      Q.mcq('Early bhakti poets stressed', ['only caste pride', 'a loving personal bond with God, often beyond rigid ritual', 'conquest of Kalinga', 'Roman law'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Social Science', chapterNum: 10, chapterTitle: 'New Empires and Kingdoms (History)',
-    slug: 'gupta', name: 'Guptas & Assemblies', icon: '🏛️',
-    description: 'Samudragupta, Harshavardhana, prashastis, land grants and southern assemblies.',
-    questions: [
-      Q.mcq('The Allahabad pillar inscription praises', ['Akbar', 'Samudragupta', 'Ashoka only', 'Tipu Sultan'], 1, {
-        scene: 'Harishena’s prashasti on a pillar lists kings whom Samudragupta defeated or who paid him homage.',
-        explanation: 'The Prayaga (Allahabad) prashasti is about Samudragupta.',
-      }),
-      Q.mcq('Harshavardhana ruled from Kannauj in the', ['Harappan age', 'seventh century', 'year 2000', 'Mauryan century only'], 1),
-      Q.short('The sabha in the Chola period was an assembly of', 'brahmins', { accepted: ['brahmins', 'Brahmanas', 'brahmanas', 'Brahmin landowners'] }),
-      Q.mcq('Prashastis are', ['love poems only', 'inscriptions that praise a ruler', 'farm tools', 'coins of gold only'], 1),
-      Q.mcq('Land grants to brahmins are often recorded on', ['plastic cards', 'copper plates', 'only newspapers', 'rubber stamps'], 1, {
-        scene: 'A set of inscribed copper sheets records a village given to learned brahmanas.',
-        explanation: 'Copper-plate grants are a key source for this period.',
-      }),
-      Q.short('Kalidasa lived in the age often linked with the', 'Guptas', { accepted: ['Guptas', 'Gupta', 'Gupta period', 'Gupta age'] }),
-      Q.mcq('The ur in South India was', ['a type of silk', 'a village assembly of ordinary peasants', 'Harsha’s capital', 'a Chinese pilgrim'], 1),
-      Q.mcq('Samantas were', ['always slaves with no land', 'military chiefs or local lords who could grow powerful', 'only potters', 'Ashokan lions'], 1, {
-        scene: 'A king rewards a chief with land; later that chief’s family acts almost independently.',
-        explanation: 'Samantas were subordinate rulers who might become a threat.',
-      }),
-      Q.short('Fa Xian and Xuan Zang visited India during or after the time of which famous northern king of Kannauj?', 'Harsha', { accepted: ['Harsha', 'Harshavardhana', 'Harshavardhan'] }),
-      Q.mcq('Genealogies in prashastis', ['never mention ancestors', 'list a ruler’s family to claim status', 'are only weather reports', 'replace all coins'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Social Science', chapterNum: 11, chapterTitle: 'Buildings, Paintings and Books (History)',
-    slug: 'art', name: 'Stupas, Temples & Books', icon: '🛕',
-    description: 'Stupas, the Iron Pillar, Ajanta paintings, epics and Sanskrit literature.',
-    questions: [
-      Q.mcq('A stupa is a mound that often holds', ['a railway station', 'relics of the Buddha', 'only grain', 'a well'], 1, {
-        scene: 'Devotees walk around a hemispherical mound that enshrines relics, with a railing and gateway carvings.',
-        explanation: 'Stupas are Buddhist relic mounds.',
-      }),
-      Q.mcq('The Iron Pillar at Mehrauli is famous for', ['melting every year', 'resisting rust for centuries', 'being made of wood', 'being Ashoka’s only edict'], 1),
-      Q.short('The Ajanta caves are famous for their', 'paintings', { accepted: ['paintings', 'murals', 'frescoes', 'wall paintings'] }),
-      Q.mcq('The Mahabharata and the Ramayana are', ['modern novels', 'ancient epics', 'science textbooks', 'newspapers'], 1),
-      Q.mcq('Kalidasa wrote', ['only computer manuals', 'Sanskrit plays and poems', 'Ashoka’s rock edicts in Prakrit only', 'English novels'], 1, {
-        scene: 'A court poet stages a play about a king who forgets a forest maiden — Kalidasa’s world of Sanskrit drama.',
-        explanation: 'Kalidasa is the classic Sanskrit poet-dramatist (e.g. Abhijnanashakuntalam).',
-      }),
-      Q.short('The towering part of a temple that often houses the deity is the', 'shikhara', { accepted: ['shikhara', 'shikara', 'vimana', 'tower'] }),
-      Q.mcq('The Silappadikaram is', ['a Tamil epic', 'a Harappan seal', 'a Gupta coin only', 'a Chinese travelogue'], 0),
-      Q.mcq('Ordinary people often paid for buildings by', ['printing money', 'gifts of money, labour or goods recorded in inscriptions', 'using only Roman gold always', 'never contributing'], 1, {
-        scene: 'A railing inscription names a merchant’s wife who paid for one section of a stupa.',
-        explanation: 'Donative inscriptions show popular patronage.',
-      }),
-      Q.short('The Puranas are texts that include stories about', 'gods and kings', { accepted: ['gods', 'gods and kings', 'deities', 'Hindu gods', 'gods, kings and the world'] }),
-      Q.mcq('A garbhagriha is', ['the inner shrine of a temple', 'a type of plough', 'Ashoka’s army camp', 'a Silk Route inn'], 0),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Social Science', chapterNum: 12, chapterTitle: 'The Earth in the Solar System (Geography)',
-    slug: 'solar', name: 'Planets & Stars', icon: '🪐',
-    description: 'Stars, planets, the solar system and why Earth is called the blue planet.',
-    questions: [
-      Q.mcq('The planet known as the “blue planet” is', ['Mars', 'Earth', 'Venus', 'Saturn'], 1, {
-        scene: 'From space, large oceans make our world look blue — unlike the rusty look of Mars.',
-        explanation: 'Earth is called the blue planet because of its water.',
-      }),
-      Q.mcq('Stars produce their own heat and light; planets', ['also always do', 'do not; they reflect the Sun’s light', 'are all bigger than the Sun', 'never orbit anything'], 1),
-      Q.short('The natural satellite of the Earth is the', 'Moon', { accepted: ['Moon', 'moon', 'the Moon'] }),
-      Q.mcq('The Sun is a', ['planet', 'star', 'comet', 'asteroid'], 1),
-      Q.mcq('The planet closest to the Sun is', ['Earth', 'Mars', 'Mercury', 'Neptune'], 2, {
-        scene: 'A classroom model places a small grey ball nearest the lamp that stands for the Sun.',
-        explanation: 'Mercury is the innermost planet.',
-      }),
-      Q.short('A group of stars forming a recognisable pattern is a', 'constellation', { accepted: ['constellation', 'Constellation'] }),
-      Q.mcq('The solar system includes', ['only Earth and the Moon', 'the Sun, planets, satellites, asteroids and comets', 'only stars outside our galaxy', 'only the Pole Star'], 1),
-      Q.mcq('Venus is often called', ['the red planet', 'the morning or evening star (though it is a planet)', 'a moon of Jupiter', 'the farthest planet'], 1, {
-        scene: 'Just after sunset a bright “star” shines in the west — it is Venus reflecting sunlight.',
-        explanation: 'Venus is a planet, seen as the morning/evening “star”.',
-      }),
-      Q.short('Mars is known as the ____ planet because of its colour.', 'red', { accepted: ['red', 'Red'] }),
-      Q.mcq('The Pole Star is useful because it', ['moves all over the sky each minute', 'stays nearly fixed in the north (from the northern hemisphere)', 'is a planet', 'gives Earth its water'], 1),
-    ],
-  }),
-  activity({
     classNum: C, subject: 'Social Science', chapterNum: 13, chapterTitle: 'Globe: Latitudes and Longitudes (Geography)',
     slug: 'globe', name: 'Latitudes & Longitudes', icon: '🌐',
     description: 'Equator, poles, tropics, meridians, Greenwich and time.',
@@ -1098,32 +649,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
       }),
       Q.short('How many time zones of one hour would circle the Earth if each is 15° of longitude?', '24', { accepted: ['24', 'twenty-four'] }),
       Q.mcq('The two poles are at', ['0° latitude', '90° N and 90° S', '180° latitude', '23½° only'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Social Science', chapterNum: 14, chapterTitle: 'Motions of the Earth (Geography)',
-    slug: 'motions', name: 'Rotation & Revolution', icon: '🌍',
-    description: 'Rotation, revolution, day and night, seasons and leap year.',
-    questions: [
-      Q.mcq('Day and night are caused by the Earth’s', ['revolution', 'rotation', 'earthquakes', 'moon’s phases only'], 1, {
-        scene: 'A lamp is the Sun. Spin the globe: one side is lit, the other is in shadow — day and night.',
-        explanation: 'Rotation on the axis gives day and night.',
-      }),
-      Q.mcq('Seasons are caused mainly by', ['only the Moon’s shape', 'revolution plus the tilt of the Earth’s axis', 'earthquakes', 'ocean names'], 1),
-      Q.short('A leap year has how many days?', '366', { accepted: ['366', '366 days'] }),
-      Q.mcq('The Earth takes about 365¼ days to', ['rotate once', 'revolve around the Sun', 'reach the Moon', 'stop spinning'], 1),
-      Q.mcq('When the North Pole tilts towards the Sun, the northern hemisphere has', ['winter', 'summer', 'no sunlight ever', 'only night'], 1, {
-        scene: 'In June the North Pole leans sunward; days are long in India and short in Australia.',
-        explanation: 'Tilt toward the Sun means summer in that hemisphere.',
-      }),
-      Q.short('The spinning of the Earth on its axis is', 'rotation', { accepted: ['rotation', 'Rotation'] }),
-      Q.mcq('One rotation of the Earth takes about', ['24 hours', '365 days', '1 month', '7 days'], 0),
-      Q.mcq('The Earth’s axis is tilted at about', ['0°', '23½°', '90° to the orbit meaning no tilt effect', '180°'], 1, {
-        scene: 'A classroom globe is mounted at a slant, not upright, matching the real axis tilt.',
-        explanation: 'The axis is inclined about 23½° from the vertical to the orbital plane.',
-      }),
-      Q.short('The movement of the Earth around the Sun is', 'revolution', { accepted: ['revolution', 'Revolution', 'orbital revolution'] }),
-      Q.mcq('Equinoxes are days when', ['only the South Pole has night for months', 'day and night are nearly equal worldwide', 'Earth stops rotating', 'there is no Moon'], 1),
     ],
   }),
   activity({
@@ -1208,58 +733,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
     ],
   }),
   activity({
-    classNum: C, subject: 'Social Science', chapterNum: 18, chapterTitle: 'Our Country — India (Geography)',
-    slug: 'india', name: 'India: Location & Neighbours', icon: '🇮🇳',
-    description: 'India’s hemisphere, Tropic of Cancer, neighbours and major physical divisions.',
-    questions: [
-      Q.mcq('India lies in the', ['southern hemisphere only', 'northern hemisphere', 'Arctic Circle', 'western hemisphere only'], 1, {
-        scene: 'On the globe, the whole of India sits north of the Equator.',
-        explanation: 'India is in the northern hemisphere.',
-      }),
-      Q.mcq('The Tropic of Cancer', ['misses India entirely', 'passes through India', 'is the southern boundary of Tamil Nadu', 'is a river'], 1),
-      Q.short('The southern neighbours across the sea include Sri Lanka and', 'Maldives', { accepted: ['Maldives', 'the Maldives', 'Maldive'] }),
-      Q.mcq('The Himalayas lie to the', ['south of India', 'north of India', 'west only as a desert', 'centre of the Deccan'], 1),
-      Q.mcq('India has land borders with countries including', ['only Australia', 'Pakistan, China and Bangladesh (among others)', 'only Brazil', 'only Iceland'], 1, {
-        scene: 'A political map shows neighbours along the north and east land frontiers.',
-        explanation: 'India shares land borders with several countries, including those named.',
-      }),
-      Q.short('The southern tip of the Indian mainland is', 'Kanyakumari', { accepted: ['Kanyakumari', 'Cape Comorin', 'Kanniyakumari'] }),
-      Q.mcq('The Deccan is a', ['fold mountain of the newest type', 'plateau in peninsular India', 'desert in the far north only', 'coral island'], 1),
-      Q.mcq('Lakshadweep islands lie in the', ['Bay of Bengal', 'Arabian Sea', 'Arctic Ocean', 'Pacific'], 1, {
-        scene: 'Tiny coral islands appear off India’s south-west coast in the Arabian Sea.',
-        explanation: 'Lakshadweep is in the Arabian Sea.',
-      }),
-      Q.short('The Andaman and Nicobar Islands lie in the', 'Bay of Bengal', { accepted: ['Bay of Bengal', 'the Bay of Bengal', 'Bay Of Bengal'] }),
-      Q.mcq('India’s standard meridian (82°30′ E) helps to', ['set a single official time for the country', 'mark the Equator', 'name the Pacific', 'measure rainfall only'], 0),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Social Science', chapterNum: 19, chapterTitle: 'India: Climate, Vegetation and Wildlife (Geography)',
-    slug: 'climate', name: 'Seasons & Wildlife', icon: '🐅',
-    description: 'Monsoon, natural vegetation, wildlife and why forests and animals need protection.',
-    questions: [
-      Q.mcq('Most of India’s rainfall comes from the', ['western disturbance only', 'southwest monsoon', 'polar night', 'desert wind only'], 1, {
-        scene: 'From June, moist winds from the Indian Ocean bring the main rainy season to much of India.',
-        explanation: 'The southwest monsoon gives most of India’s rain.',
-      }),
-      Q.mcq('The Sundarbans are famous for', ['only ice peaks', 'mangrove forests and tigers', 'cactus desert only', 'coral without trees'], 1),
-      Q.short('A place set aside to protect animals is a wildlife ____ or national park.', 'sanctuary', { accepted: ['sanctuary', 'wildlife sanctuary', 'reserve', 'national', 'park'] }),
-      Q.mcq('Thorny bushes are typical of', ['the Western Ghats rainforest', 'desert / dry areas', 'the Himalayan snowline', 'coral reefs'], 1),
-      Q.mcq('Cutting forests freely', ['has no effect on rain or animals', 'can affect rainfall, soil and wildlife', 'always increases tigers', 'creates only farmland with no loss'], 1, {
-        scene: 'A hillside stripped of trees washes away in the first heavy rain; birds lose nesting sites.',
-        explanation: 'Deforestation harms climate, soil and habitats.',
-      }),
-      Q.short('The season of retreating monsoon in India is mainly', 'autumn', { accepted: ['autumn', 'October-November', 'October–November', 'retreating monsoon'] }),
-      Q.mcq('Tropical rain forests in India are found mainly in', ['the Thar Desert', 'the Western Ghats and islands, and parts of the north-east', 'only Ladakh’s ice', 'the dry Deccan always'], 1),
-      Q.mcq('Project Tiger was started to', ['hunt more tigers', 'protect the tiger and its habitat', 'replace forests with cities', 'export all tigers'], 1, {
-        scene: 'National parks keep core forest where tigers can breed with less disturbance.',
-        explanation: 'Project Tiger aims at conservation of the species and habitat.',
-      }),
-      Q.short('Natural vegetation that grows without human planting is called', 'natural vegetation', { accepted: ['natural vegetation', 'virgin vegetation', 'natural forests'] }),
-      Q.mcq('Migratory birds visit India in winter because', ['India has no water', 'they seek milder weather and food', 'they dislike all wetlands', 'the monsoon never ends'], 1),
-    ],
-  }),
-  activity({
     classNum: C, subject: 'Social Science', chapterNum: 20, chapterTitle: 'Understanding Diversity (Civics)',
     slug: 'diversity', name: 'Unity in Diversity', icon: '🪔',
     description: 'How India’s diversity of language, food and faith is lived, and why unity matters.',
@@ -1283,32 +756,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
       }),
       Q.short('People of many religions joined the struggle against colonial rule. This is an example of', 'unity', { accepted: ['unity', 'unity in diversity', 'coming together', 'solidarity'] }),
       Q.mcq('Respecting diversity in a classroom means', ['forcing one language only', 'making space for different names, foods and festivals', 'ignoring all differences by mocking them', 'banning regional stories'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Social Science', chapterNum: 21, chapterTitle: 'Diversity and Discrimination (Civics)',
-    slug: 'discrimination', name: 'Prejudice & Inequality', icon: '⚖️',
-    description: 'Prejudice, stereotypes, caste and gender inequality, and the Constitution’s promise of equality.',
-    questions: [
-      Q.mcq('Prejudice means', ['judging fairly after listening', 'judging someone negatively without knowing them', 'helping a neighbour', 'drawing a map'], 1, {
-        scene: 'A child is teased about an accent on the first day, before anyone has heard her ideas.',
-        explanation: 'Prejudice is a preconceived negative judgement.',
-      }),
-      Q.mcq('The Constitution forbids discrimination on grounds such as', ['only favourite sports', 'religion, caste and gender (among others)', 'only hair colour in one city', 'map scale'], 1),
-      Q.short('Treating someone unfairly because of their caste is', 'discrimination', { accepted: ['discrimination', 'untouchability', 'caste discrimination'] }),
-      Q.mcq('Dr B.R. Ambedkar fought against', ['literacy', 'caste discrimination', 'trains', 'rivers'], 1),
-      Q.mcq('Inequality of respect can exist', ['only when incomes differ', 'even when incomes look similar', 'never in India', 'only in geography class'], 1, {
-        scene: 'Two students score the same marks, but one is still spoken to as if they “cannot belong” in the lead role.',
-        explanation: 'Dignity gaps are not only about money.',
-      }),
-      Q.short('A fixed idea such as “girls cannot do science” is a', 'stereotype', { accepted: ['stereotype', 'gender stereotype', 'Stereotype'] }),
-      Q.mcq('Untouchability is', ['allowed by the Constitution', 'abolished and forbidden', 'a type of monsoon', 'a landform'], 1),
-      Q.mcq('Stereotypes are harmful because they', ['help us see each person clearly', 'stop us from seeing people as individuals', 'increase fairness', 'are always true measurements'], 1, {
-        scene: 'A teacher assumes a quiet boy cannot lead, and never gives him a chance to try.',
-        explanation: 'Stereotypes box people in.',
-      }),
-      Q.short('The first law minister of independent India, who faced caste discrimination, was', 'Ambedkar', { accepted: ['Ambedkar', 'B.R. Ambedkar', 'Dr Ambedkar', 'Dr B.R. Ambedkar'] }),
-      Q.mcq('Equality in the Constitution means the government should', ['favour one caste always', 'not discriminate and should work to reduce inequality', 'ignore all unfair treatment', 'ban all diversity'], 1),
     ],
   }),
   activity({
@@ -1342,15 +789,9 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
     slug: 'democracy', name: 'How Democracy Works', icon: '🗳️',
     description: 'Participation, accountability, conflict resolution, equality and franchise.',
     questions: [
-      Q.short("What does 'Universal Adult Franchise' mean?", 'Every adult citizen has the right to vote', {
-        accepted: [
-          'Every adult citizen has the right to vote',
-          'Every adult citizen can vote',
-          'all adult citizens can vote',
-          'the right of every adult citizen to vote',
-        ],
+      Q.mcq('What does “Universal Adult Franchise” mean?', ['every adult citizen can vote', 'only adults with land can vote', 'every child can vote', 'voting is done on one day'], 0, {
         scene: 'On polling day, women and men of every caste and income stand in one line with voter ID cards.',
-        rubric: 'Every adult citizen can vote, regardless of caste, gender or wealth.',
+        explanation: 'Every adult citizen can vote, whatever their caste, gender or wealth.',
       }),
       Q.mcq('In a democracy, the government must', ['never explain itself', 'be accountable and answerable to the people', 'ban all newspapers', 'cancel all elections'], 1),
       Q.mcq('Resolving conflict without violence is important because', ['it is slower always', 'it protects rights and peace', 'courts are closed', 'maps change'], 1, {
@@ -1393,32 +834,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
       }),
       Q.short('Who elects the members of the Gram Panchayat?', 'Gram Sabha / voters', { accepted: ['Gram Sabha', 'voters', 'the people', 'adult voters', 'Gram Sabha / voters'] }),
       Q.mcq('A watershed and drinking-water problem in a village is first a matter for', ['NASA', 'the local panchayat institutions', 'only foreign embassies', 'the stock market'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'Social Science', chapterNum: 25, chapterTitle: 'Rural Administration (Civics)',
-    slug: 'rural-admin', name: 'Police Station & Patwari', icon: '👮',
-    description: 'Land records, the patwari and tehsildar, FIRs and equal access to the police.',
-    questions: [
-      Q.mcq('Land records in a village are kept by the', ['postman', 'patwari / lekhpal', 'pilot', 'chef'], 1, {
-        scene: 'Two farmers argue whose field ends at the neem tree. An official arrives with maps and measurement records.',
-        explanation: 'The patwari (or lekhpal) maintains village land records.',
-      }),
-      Q.mcq('A woman who wants to register a complaint at the police station', ['must send a man instead', 'has the same right as a man to register it', 'can only write to the UN', 'must own land first'], 1),
-      Q.short('The officer above the patwari at the tehsil is often the', 'tehsildar', { accepted: ['tehsildar', 'Tehsildar', 'tahsildar'] }),
-      Q.mcq('An FIR is', ['a festival', 'a First Information Report at the police station', 'a type of tax', 'a school exam'], 1),
-      Q.mcq('Measuring land fairly matters when', ['there is a dispute between farmers', 'nobody farms', 'only poems are written', 'maps are banned'], 1, {
-        scene: 'A new canal changes the value of a strip of land; neighbours need an official measurement.',
-        explanation: 'Fair measurement protects people in land disputes.',
-      }),
-      Q.short('The area a police station is responsible for is its', 'jurisdiction', { accepted: ['jurisdiction', 'area', 'circle', 'jurisdiction area'] }),
-      Q.mcq('Hindu Succession Amendment (2005) is discussed to show that', ['daughters cannot inherit', 'daughters can get a share in agricultural land like sons', 'only sons farm', 'patwaris own all land'], 1),
-      Q.mcq('If the local station refuses to file an FIR, a person may', ['give up all rights forever', 'approach a higher officer or use other legal remedies', 'only leave the country', 'never tell anyone'], 1, {
-        scene: 'Mohan’s family’s complaint is brushed aside; the chapter discusses what they can do next.',
-        explanation: 'There are higher authorities and legal paths if a station refuses.',
-      }),
-      Q.short('Khasra / land records help to show', 'ownership / area of land', { accepted: ['ownership', 'who owns the land', 'area', 'ownership / area of land', 'land ownership'] }),
-      Q.mcq('The District Collector / administration works with the police and revenue staff to', ['ignore all village problems', 'maintain law, land records and public order in the district', 'only run trains', 'print textbooks alone'], 1),
     ],
   }),
   activity({
@@ -1500,267 +915,6 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
     ],
   }),
 
-  // ── English (Honeycomb units + skill strands) ────────────────
-  activity({
-    classNum: C, subject: 'English', chapterNum: 1, chapterTitle: "Who Did Patrick's Homework?",
-    slug: 'patrick', name: "Patrick's Homework", icon: '📚',
-    description: 'Story facts, character inference, and the real reason Patrick’s grades improved.',
-    questions: [
-      Q.mcq('Patrick’s grades improved mainly because he', ['slept more', 'finally did the work himself (with the elf’s push)', 'left school', 'copied a robot'], 1, {
-        scene: 'Patrick hates homework until a tiny elf bargains for help. Still, the elf demands that Patrick look up words, read and think.',
-        explanation: 'The joke ending is that Patrick did the learning himself.',
-      }),
-      Q.mcq('The elf did', ['every bit of homework with no help from Patrick', 'not do it all alone; Patrick had to help', 'Patrick’s sports only', 'nothing at all ever'], 1),
-      Q.short('A word for a small magical creature in the story is', 'elf', { accepted: ['elf', 'an elf', 'the elf'] }),
-      Q.mcq('The opposite of “lazy” is', ['idle', 'hardworking', 'sleepy', 'late'], 1),
-      Q.mcq('The story suggests that', ['there is a lasting shortcut to learning', 'there is no real shortcut to learning', 'elves should take all exams', 'homework is never useful'], 1, {
-        scene: 'When the elf leaves, Patrick keeps the habits of reading and finishing tasks.',
-        explanation: 'The theme is that practice, not magic, builds skill.',
-      }),
-      Q.short('Write one adjective for Patrick at the start of the story.', 'lazy', { accepted: ['lazy', 'idle', 'careless', 'uninterested'] }),
-      Q.mcq('A “secret” of Patrick’s success, if we read between the lines, is', ['the elf’s magic wand alone', 'his own effort once he engaged with the work', 'cheating from a neighbour', 'never opening a book'], 1),
-      Q.mcq('Which sentence is in the past tense?', ['Patrick does his sums now.', 'Patrick did his homework last night.', 'Patrick will play tomorrow.', 'Patrick is playing.'], 1, {
-        scene: 'A diary line about last night’s sums uses a past-tense verb.',
-        explanation: '“Did” marks simple past.',
-      }),
-      Q.short('The little man agrees to help for how many days in the story bargain? (Write the number if you remember; else write “until the work is done.”)', '35', { accepted: ['35', 'thirty-five', '35 days', 'until the work is done', 'till the work is done'] }),
-      Q.mcq('“I don’t have to do it — he will.” This attitude is', ['responsible', 'dependent / avoiding work', 'brave', 'scientific'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'English', chapterNum: 2, chapterTitle: 'How the Dog Found Himself a New Master!',
-    slug: 'dog', name: 'A New Master', icon: '🐕',
-    description: 'Folk-tale sequence: why the dog left stronger beasts and chose man.',
-    questions: [
-      Q.mcq('The dog left the wolf, bear and lion because each', ['was kind', 'feared someone stronger', 'could not run', 'hated meat'], 1, {
-        scene: 'The dog seeks a master who will not tremble. The wolf fears the bear, the bear fears the lion, and the lion fears man.',
-        explanation: 'Each “master” is afraid of a stronger being.',
-      }),
-      Q.mcq('The dog wanted a master who would', ['be afraid of every beast', 'not be afraid of any other beast', 'never feed him', 'live only in the sea'], 1),
-      Q.short('A synonym for “fierce” is', 'ferocious', { accepted: ['ferocious', 'savage', 'wild', 'fierce', 'cruel'] }),
-      Q.mcq('Man was stronger in the story because even the lion', ['laughed', 'feared him', 'became a dog', 'flew away'], 1),
-      Q.mcq('The tale is a folk explanation of', ['why cats climb trees only', 'why dogs live with people', 'why lions farm', 'why wolves write books'], 1, {
-        scene: 'Storytellers imagine a time when the dog still chose a pack leader — and finally stayed with humans.',
-        explanation: 'It explains the dog’s bond with man.',
-      }),
-      Q.short('Whom did the dog serve first among the wild animals (after leaving independence)?', 'wolf', { accepted: ['wolf', 'the wolf', 'a wolf'] }),
-      Q.mcq('The dog’s character trait that drives the plot is', ['a wish for safety under a strong master', 'a love of homework', 'fear of food', 'hatred of man from the start'], 0),
-      Q.mcq('“Master” in this story means', ['a school subject', 'one who is served and who protects', 'a type of map', 'only a king’s title'], 1, {
-        scene: 'The dog offers loyalty in exchange for protection and a place in the household.',
-        explanation: 'Master = the being he obeys and who shelters him.',
-      }),
-      Q.short('Write the order of masters after the wolf: bear, then ____, then man.', 'lion', { accepted: ['lion', 'the lion', 'Lion'] }),
-      Q.mcq('A suitable moral is that', ['the weakest always rules the forest', 'people sought (and the dog found) the strongest protector', 'lions should do homework', 'wolves never fear anyone'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'English', chapterNum: 3, chapterTitle: "Taro's Reward",
-    slug: 'taro', name: "Taro's Reward", icon: '🍶',
-    description: 'Filial piety, the magic waterfall, and what happens when villagers become greedy.',
-    questions: [
-      Q.mcq('Taro worked hard mainly to', ['buy toys', 'get warm sake for his father', 'leave home', 'build a dam'], 1, {
-        scene: 'A poor woodcutter chops extra wood so he can buy a warming drink for his old father on a cold night.',
-        explanation: 'Taro’s motive is care for his father.',
-      }),
-      Q.mcq('The emperor rewarded Taro for', ['being a thoughtful son', 'winning a race', 'hiding the waterfall', 'leaving Japan'], 0),
-      Q.short('A drink made from rice in the story is', 'sake', { accepted: ['sake', 'saké', 'rice wine'] }),
-      Q.mcq('When villagers rushed to the waterfall they found', ['gold coins', 'only cold water (for the greedy)', 'a dragon', 'nothing at all'], 1),
-      Q.mcq('A theme of the story is', ['kindness to parents', 'cheating at a fair', 'space travel', 'street vending'], 0, {
-        scene: 'The waterfall gives Taro delicious sake, but selfish villagers taste only icy water.',
-        explanation: 'Reward follows sincere filial love, not greed.',
-      }),
-      Q.short('Taro’s job in the forest is that of a', 'woodcutter', { accepted: ['woodcutter', 'wood cutter', 'forester'] }),
-      Q.mcq('The magic waterfall answers Taro’s', ['wish to become emperor', 'wish to comfort his father', 'wish to stop working', 'wish to fly'], 1),
-      Q.mcq('“Filial” in “filial piety” relates to', ['rivers only', 'duty and love toward parents', 'only school marks', 'weather'], 1, {
-        scene: 'The emperor hears that a young man thinks first of his father’s comfort.',
-        explanation: 'Filial = of a son or daughter toward parents.',
-      }),
-      Q.short('What did the greedy neighbours get from the waterfall?', 'cold water', { accepted: ['cold water', 'water', 'only water', 'icy water'] }),
-      Q.mcq('The story is set in', ['a Japanese village in the forested hills', 'a desert in Rajasthan only', 'Kalpana’s spacecraft', 'Miss Beam’s school'], 0),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'English', chapterNum: 4, chapterTitle: 'An Indian-American Woman in Space',
-    slug: 'kalpana', name: 'Kalpana Chawla', icon: '🚀',
-    description: 'Kalpana Chawla’s life, work as an astronaut, and her message to students.',
-    questions: [
-      Q.mcq('Kalpana Chawla was', ['only a poet', 'an astronaut born in India', 'a cricketer', 'a medieval queen'], 1, {
-        scene: 'A girl from Karnal dreams of flying; years later she orbits Earth aboard a NASA space shuttle.',
-        explanation: 'She was an Indian-born American astronaut.',
-      }),
-      Q.mcq('She encouraged students to', ['give up science', 'dream and work hard', 'avoid exams', 'never leave their town'], 1),
-      Q.short('A vehicle that travels in space is a', 'spacecraft', { accepted: ['spacecraft', 'spaceship', 'shuttle', 'space shuttle'] }),
-      Q.mcq('A synonym for “inspire” is', ['discourage', 'motivate', 'hide', 'delay'], 1),
-      Q.mcq('Her story shows that girls', ['cannot study aeronautics', 'can become scientists and astronauts', 'must only write poems', 'are barred from NASA in the text’s message'], 1, {
-        scene: 'Kalpana tells Indian students that paths exist if they prepare — including paths to space.',
-        explanation: 'The lesson is that gender need not block scientific careers.',
-      }),
-      Q.short('Kalpana’s hometown in India, mentioned in the lesson, is', 'Karnal', { accepted: ['Karnal', 'Karnal, Haryana'] }),
-      Q.mcq('In space, ordinary things like eating or sleeping', ['are exactly as on Earth', 'need special arrangements because of microgravity', 'are impossible so astronauts never eat', 'use village wells'], 1),
-      Q.mcq('“Aeronautical engineering” is closest in meaning to the study of', ['cooking only', 'aircraft and flight', 'ancient inscriptions', 'monsoon winds only'], 1, {
-        scene: 'At college Kalpana chooses a branch that deals with machines that fly.',
-        explanation: 'Aeronautics = science of flight.',
-      }),
-      Q.short('Write one quality Kalpana’s life encourages: courage, hard work, or curiosity.', 'hard work', { accepted: ['hard work', 'courage', 'curiosity', 'determination', 'perseverance'] }),
-      Q.mcq('The Columbia disaster, in the lesson’s close, reminds us that', ['space travel has risks as well as wonder', 'she never flew', 'homework is magic', 'dogs choose masters'], 0),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'English', chapterNum: 5, chapterTitle: 'A Different Kind of School',
-    slug: 'school', name: 'Miss Beam’s School', icon: '🏫',
-    description: 'Empathy lessons: a day as blind, lame or mute at Miss Beam’s school.',
-    questions: [
-      Q.mcq('Miss Beam’s school makes children spend a day with a disability so they', ['fail exams', 'learn empathy', 'sleep more', 'leave school'], 1, {
-        scene: 'One child is blindfolded, another has an arm bound; classmates must guide and help them through the day.',
-        explanation: 'The method teaches what it feels like to need help.',
-      }),
-      Q.mcq('Helping a classmate who cannot see is', ['against the school’s method', 'part of the school’s method', 'only for teachers', 'a punishment'], 1),
-      Q.short('Understanding another person’s feelings is called', 'empathy', { accepted: ['empathy', 'Empathy', 'compassion'] }),
-      Q.mcq('The opposite of “kind” is', ['gentle', 'cruel', 'soft', 'fair'], 1),
-      Q.mcq('The story asks us to', ['ignore people who struggle', 'imagine life in someone else’s place', 'laugh at disabilities', 'ban all games'], 1, {
-        scene: 'The visitor realises that the “game” is serious training in thoughtfulness.',
-        explanation: 'Theme: walk in another’s shoes.',
-      }),
-      Q.short('Miss Beam wants children to become more', 'thoughtful', { accepted: ['thoughtful', 'kind', 'helpful', 'empathetic', 'caring'] }),
-      Q.mcq('A day as “lame” in the school means the child', ['runs races only', 'has movement limited so others must assist', 'teaches maths', 'goes to space'], 1),
-      Q.mcq('The visitor’s first impression of the school is that it looks', ['like a prison only', 'quite ordinary, then the method surprises him', 'like a space station', 'like a Gram Panchayat'], 1, {
-        scene: 'Gardens and a pleasant house — until he sees bandaged eyes and helping arms.',
-        explanation: 'The difference is in education of the heart, not the building.',
-      }),
-      Q.short('Write one word for “unable to speak” as used in the school’s roles.', 'dumb', { accepted: ['dumb', 'mute', 'speechless'] }),
-      Q.mcq('The best summary is that education should include', ['only marks in grammar', 'kindness and understanding of others’ difficulties', 'only sports', 'only punishment'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'English', chapterNum: 6, chapterTitle: 'Who I Am',
-    slug: 'who', name: 'Who I Am', icon: '🧒',
-    description: 'Different children describe talents, fears and hobbies — reading character from voice.',
-    questions: [
-      Q.mcq('The chapter shows that children', ['are all identical', 'have different talents and feelings', 'never feel afraid', 'hate games'], 1, {
-        scene: 'One child loves numbers, another talks to animals, a third wants to design buildings — each “I” sounds different.',
-        explanation: 'The unit celebrates varied selves.',
-      }),
-      Q.mcq('It is all right to', ['copy every hobby of your friends only', 'like different hobbies from your friends', 'hide all feelings always', 'mock someone’s fear'], 1),
-      Q.short('A person who designs buildings is an', 'architect', { accepted: ['architect', 'Architect', 'an architect'] }),
-      Q.mcq('A synonym for “talent” is', ['weakness', 'gift / skill', 'punishment', 'silence'], 1),
-      Q.mcq('Talking about what you enjoy', ['never helps anyone know you', 'helps others know you', 'is only for adults', 'is a stereotype'], 1, {
-        scene: 'Nasir speaks of his grandmother and cotton fields; Radha of climbing trees — we “meet” them through words.',
-        explanation: 'Self-description builds connection.',
-      }),
-      Q.short('Write one thing you might include in a “Who I Am” paragraph (e.g. a hobby).', 'reading', { accepted: ['reading', 'sports', 'music', 'drawing', 'dance', 'science', 'football', 'cricket', 'art'] }),
-      Q.mcq('Rohit’s interest in collecting things shows', ['he has no personality', 'a personal hobby that is part of identity', 'he must become a mayor', 'he dislikes all objects'], 1),
-      Q.mcq('Seriolin / Dolma’s ambition in the lesson points to', ['never leaving home', 'a public role (such as leadership) she imagines for herself', 'only copying Patrick', 'fearing all mountains'], 1, {
-        scene: 'A young speaker from a mountain region pictures a future of service and leadership.',
-        explanation: 'Ambition is part of “who I am”.',
-      }),
-      Q.short('The opposite of “confident” is', 'shy', { accepted: ['shy', 'nervous', 'insecure', 'timid', 'unsure'] }),
-      Q.mcq('A good “Who I Am” paragraph uses', ['only insults', 'first person (I) and specific details', 'only maps', 'only true/false ticks'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'English', chapterNum: 7, chapterTitle: 'Fair Play',
-    slug: 'fair', name: 'Fair Play', icon: '⚖️',
-    description: 'Jumman, Algu, the panchayat and why a judge must put justice above friendship.',
-    questions: [
-      Q.mcq('Algu decides the case fairly even though Jumman is his friend. This shows', ['cheating', 'integrity', 'fear', 'laziness'], 1, {
-        scene: 'Jumman’s old aunt asks for her rights. Algu, sitting as head panch, does not favour his friend.',
-        explanation: 'Integrity is doing right even when it costs a friendship — for a while.',
-      }),
-      Q.mcq('Later Jumman judges Algu’s case', ['with revenge only', 'without revenge, fairly', 'by running away', 'by tearing the bond'], 1),
-      Q.short('A village council that settles disputes is a', 'panchayat', { accepted: ['panchayat', 'panch', 'the panchayat'] }),
-      Q.mcq('The opposite of “just” is', ['fair', 'unjust', 'kind', 'honest'], 1),
-      Q.mcq('Friendship should not stop a judge from being', ['unfair on purpose', 'fair', 'silent forever', 'absent'], 1, {
-        scene: 'When Algu’s bullock dies and a buyer refuses to pay, Jumman now sits as panch — and the village watches his face.',
-        explanation: 'The second judgement restores the idea that the panch’s voice is God’s, not a friend’s.',
-      }),
-      Q.short('Jumman’s aunt first goes to the panchayat because she wants', 'her rights / money', { accepted: ['her rights', 'money', 'her property', 'a monthly allowance', 'her rights / money', 'justice'] }),
-      Q.mcq('The head panch is supposed to speak', ['only for his friend', 'for justice, as if for God', 'only in English', 'against all old people'], 1),
-      Q.mcq('After the first case, Jumman feels', ['grateful to Algu', 'angry with Algu', 'eager to gift land', 'ready to become an elf'], 1, {
-        scene: 'The two friends stop talking. Months later a new dispute puts Jumman in Algu’s old seat.',
-        explanation: 'Jumman’s bitterness tests whether he can still be fair.',
-      }),
-      Q.short('The moral is that a judge must be', 'impartial', { accepted: ['impartial', 'fair', 'just', 'honest', 'unbiased'] }),
-      Q.mcq('“Panch Parmeshwar” in the story suggests the panch’s word is', ['a joke', 'sacred / to be truthful', 'only about crops', 'the same as a stereotype'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'English', chapterNum: 8, chapterTitle: 'A Game of Chance',
-    slug: 'fairground', name: 'The Lucky Shop', icon: '🎡',
-    description: 'Rasheed at the Eid fair and why “lucky shops” are tricks, not fortune.',
-    questions: [
-      Q.mcq('Rasheed lost money because the shop', ['gave free prizes always', 'was a trick, not real luck', 'sold books', 'was closed'], 1, {
-        scene: 'At the Eid fair a man in a lucky shop makes a boy win easily — until Rasheed’s turn, when the “luck” vanishes.',
-        explanation: 'The shop is arranged to cheat eager players.',
-      }),
-      Q.mcq('Uncle warned Rasheed', ['to waste all his money there', 'not to waste money on such games', 'to sell the shop', 'to become the shopman'], 1),
-      Q.short('A place with rides and stalls is a', 'fair', { accepted: ['fair', 'fairground', 'the fair'] }),
-      Q.mcq('A synonym for “disappointed” is', ['thrilled', 'upset / let down', 'proud', 'asleep'], 1),
-      Q.mcq('If something looks too easy to win, it may be', ['always honest', 'a trick', 'a school exam', 'a map scale'], 1, {
-        scene: 'Bhaiya and Uncle stay calm while Rasheed throws coin after coin, hoping the next disc will be the prize.',
-        explanation: 'Easy early wins are bait.',
-      }),
-      Q.short('The festival when Rasheed goes to the fair is', 'Eid', { accepted: ['Eid', 'Id', 'Eid festival'] }),
-      Q.mcq('The shopman wants Rasheed to feel', ['wise and careful', 'that luck is about to change if he plays more', 'ready to go home', 'interested in science labs'], 1),
-      Q.mcq('Uncle’s attitude after the loss is', ['to scold without teaching', 'calm; he had expected a trick', 'to buy the shop', 'to call the elf'], 1, {
-        scene: 'Uncle pays no extra money to “win it back.” He lets Rasheed learn.',
-        explanation: 'The adult models not chasing a con.',
-      }),
-      Q.short('Write one word for a game that cheats players: a ____.', 'trick', { accepted: ['trick', 'fraud', 'con', 'cheat', 'swindle'] }),
-      Q.mcq('A good lesson from the chapter is', ['always trust a shouting shopman', 'do not throw good money after a dishonest game', 'fairs are illegal', ' Rasheed should never enjoy Eid'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'English', chapterNum: 9, chapterTitle: 'Desert Animals',
-    slug: 'desert', name: 'Desert Survivors', icon: '🐪',
-    description: 'How camels, gerbils, rattlesnakes and other desert animals get water and stay cool.',
-    questions: [
-      Q.mcq('A camel can travel far without water because it', ['never gets hot', 'is adapted to desert life', 'eats only ice', 'lives in the sea'], 1, {
-        scene: 'A caravan crosses dunes. The camel’s body stores fat in the hump and loses water slowly.',
-        explanation: 'Desert adaptations let camels go long without drinking.',
-      }),
-      Q.mcq('Many desert animals are active at night to', ['see the stars only', 'avoid the day’s heat', 'meet polar bears', 'find ice'], 1),
-      Q.short('A gerbil is a small ____ that lives in burrows.', 'rodent', { accepted: ['rodent', 'animal', 'mammal', 'mouse-like rodent'] }),
-      Q.mcq('Rattlesnakes warn others with', ['a song', 'their rattle', 'bright feathers', 'a roar'], 1),
-      Q.mcq('Deserts', ['have no living animals at all', 'have animals specially adapted to heat and little water', 'are the same as rainforests', 'never have night'], 1, {
-        scene: 'After sunset, gerbils pop from burrows and a mongoose hunts; the sand still holds the day’s warmth.',
-        explanation: 'Deserts are living habitats, not empty land.',
-      }),
-      Q.short('The camel’s hump stores', 'fat', { accepted: ['fat', 'fatty tissue', 'food as fat'] }),
-      Q.mcq('Fennec foxes have large ears that help them', ['swim faster', 'lose heat and hear prey', 'fly', 'store water like tanks'], 1),
-      Q.mcq('Darkling beetles in some deserts can', ['photosynthesise like trees', 'collect moisture in clever ways', 'live only in the Arctic', 'bark like dogs'], 1, {
-        scene: 'A beetle’s body catches fog or dew — a reading detail about desert survival.',
-        explanation: 'Some beetles harvest water from air.',
-      }),
-      Q.short('Animals that sleep by day and wake at night are', 'nocturnal', { accepted: ['nocturnal', 'night animals', 'nocturnal animals'] }),
-      Q.mcq('The chapter is mainly', ['a fairy tale about an elf', 'informational writing about real desert wildlife', 'a panchayat case', 'a notice format'], 1),
-    ],
-  }),
-  activity({
-    classNum: C, subject: 'English', chapterNum: 10, chapterTitle: 'The Banyan Tree',
-    slug: 'banyan', name: 'The Banyan Tree', icon: '🌳',
-    description: 'The boy in the banyan, the mongoose–cobra fight, and close observation of nature.',
-    questions: [
-      Q.mcq('The fight under the tree is between a', ['cat and mouse', 'mongoose and cobra', 'dog and deer', 'hawk and fish'], 1, {
-        scene: 'From a platform in the old banyan the narrator watches a grey mongoose face a cobra in the garden below.',
-        explanation: 'The climax is the mongoose–cobra battle.',
-      }),
-      Q.mcq('The narrator watches from the banyan like', ['a shopkeeper', 'a small naturalist', 'an astronaut', 'a sarpanch'], 1),
-      Q.short('A mongoose is known as an enemy of the', 'snake', { accepted: ['snake', 'cobra', 'snakes'] }),
-      Q.mcq('A banyan is special because it has', ['no leaves', 'many hanging roots', 'only thorns', 'blue flowers always'], 1),
-      Q.mcq('The chapter mixes', ['only grammar drills', 'adventure with close observation of nature', 'only a lost-and-found notice', 'Ashoka’s edicts'], 1, {
-        scene: 'Squirrels, birds and the changing light in the leaves matter as much as the fight.',
-        explanation: 'It is a nature narrative, not only action.',
-      }),
-      Q.short('The boy builds a ____ in the tree to sit and read.', 'platform', { accepted: ['platform', 'a platform', 'perch', 'tree house', 'wooden platform'] }),
-      Q.mcq('During the fight, other creatures', ['all sleep', 'gather to watch, as the boy describes', 'write notices', 'go to school'], 1),
-      Q.mcq('The cobra is dangerous because of its', ['feathers', 'venom / fangs', 'humps', 'rattle only like a desert toy'], 1, {
-        scene: 'The snake’s hood is raised; one bite could end the mongoose — yet the mongoose is quick.',
-        explanation: 'Cobras are venomous; speed and skill decide the fight.',
-      }),
-      Q.short('The setting of the fight is a', 'garden', { accepted: ['garden', 'the garden', 'under the banyan', 'grandfather’s garden'] }),
-      Q.mcq('A suitable title reason is that the banyan is', ['only a backdrop with no role', 'the boy’s world — lookout, library and theatre of nature', 'a desert animal', 'Miss Beam’s school'], 1),
-    ],
-  }),
   activity({
     classNum: C, subject: 'English', chapterNum: 11, chapterTitle: 'Grammar in Context',
     slug: 'grammar', name: 'Articles, Tenses, Prepositions', icon: '✍️',
@@ -1806,10 +960,7 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
         explanation: 'Inference reads between the lines.',
       }),
       Q.short('A word for a dog without a home is a ____ dog.', 'stray', { accepted: ['stray', 'homeless', 'street'] }),
-      Q.short('Write one sentence the boy might say to the dog.', 'You are safe with me now.', {
-        accepted: ['You are safe with me now.', 'You are safe.', 'Come, you are safe.', 'I will help you.', 'You are my friend now.'],
-        rubric: 'Any kind line that fits the rescue (safe / home / help / friend).',
-      }),
+      Q.mcq('Which line might the boy say to the dog?', ['You are safe with me now.', 'Go away from here!', 'Where is my jacket?', 'Dogs must pay for rice.'], 0, 'His actions show that he cares.'),
       Q.mcq('The stall owner’s rice plate suggests', ['he wants the dog gone only', 'the community can share kindness', 'the boy failed', 'it is a desert chapter'], 1),
       Q.mcq('“The dog’s shaking slows” implies the dog begins to', ['feel safer and warmer', 'run a race', 'read a notice', 'join a panchayat'], 0, {
         scene: 'After the jacket and food, the violent shiver eases — a clue, not a dictionary definition.',
@@ -1817,7 +968,7 @@ export const CLASS_6_ACTIVITIES: ChapterActivity[] = [
       }),
       Q.short('Find a word in the passage idea that means “thin and bony.” (from “ribs” picture)', 'thin', { accepted: ['thin', 'skinny', 'bony', 'underfed'] }),
       Q.mcq('The whisper “You’re safe now” is important because', ['it is a grammar error', 'it shows care, not just a physical act', 'dogs read English notices', 'it is a municipal tax'], 1),
-      Q.short('What is the main idea of the passage in a few words?', 'kindness to a stray', { accepted: ['kindness to a stray', 'compassion', 'helping a stray dog', 'kindness in the rain', 'rescue of a dog'] }),
+      Q.mcq('What is the main idea of the passage?', ['being kind to a stray animal', 'how to run a tea stall', 'why rain falls', 'how to train a dog'], 0, 'The boy and the stall owner both help.'),
     ],
   }),
   activity({

@@ -14,7 +14,7 @@ export const Batch2Notes: React.FC = () => {
     <div className="flex flex-col gap-6 font-sans select-none anim-fade-up">
       <div>
         <h2 className="font-display font-extrabold text-xl text-slate-800">My Study Notes</h2>
-        <p className="text-xs text-slate-400 font-medium mt-0.5">Create, edit, and filter your class revision notes.</p>
+        <p className="text-xs text-slate-500 font-medium mt-0.5">Create, edit, and filter your class revision notes.</p>
       </div>
       <NotesView accent="sky" />
     </div>
@@ -29,7 +29,7 @@ export const Batch2Pyq: React.FC = () => {
     <div className="flex flex-col gap-6 font-sans select-none anim-fade-up">
       <div>
         <h2 className="font-display font-extrabold text-xl text-slate-800">PYQ Hub</h2>
-        <p className="text-xs text-slate-400 font-medium mt-0.5">Browse past board exam questions by subject for practice.</p>
+        <p className="text-xs text-slate-500 font-medium mt-0.5">Browse past board exam questions by subject for practice.</p>
       </div>
       <PyqBrowser accent="sky" />
     </div>
@@ -44,7 +44,7 @@ export const Batch2DailyChallenges: React.FC = () => {
     <div className="flex flex-col gap-6 font-sans select-none anim-fade-up">
       <div>
         <h2 className="font-display font-extrabold text-xl text-slate-800">Daily Challenges</h2>
-        <p className="text-xs text-slate-400 font-medium mt-0.5">Complete goals in the lab today to earn extra XP rewards.</p>
+        <p className="text-xs text-slate-500 font-medium mt-0.5">Complete goals in the lab today to earn extra XP rewards.</p>
       </div>
       <ChallengeList accent="sky" />
     </div>
@@ -59,7 +59,7 @@ export const Batch2Streak: React.FC = () => {
     <div className="flex flex-col gap-6 font-sans select-none anim-fade-up">
       <div>
         <h2 className="font-display font-extrabold text-xl text-slate-800">My Attendance Streak</h2>
-        <p className="text-xs text-slate-400 font-medium mt-0.5">Keep coming to the lab to grow your check-in fire!</p>
+        <p className="text-xs text-slate-500 font-medium mt-0.5">Keep coming to the lab to grow your check-in fire!</p>
       </div>
       <StreakCalendar accent="sky" variant="calendar" />
     </div>
@@ -74,7 +74,7 @@ export const Batch2Badges: React.FC = () => {
     <div className="flex flex-col gap-6 font-sans select-none anim-fade-up">
       <div>
         <h2 className="font-display font-extrabold text-xl text-slate-800">My Medals &amp; Badges</h2>
-        <p className="text-xs text-slate-400 font-medium mt-0.5">Collect medals as you hit study milestones and task completions.</p>
+        <p className="text-xs text-slate-500 font-medium mt-0.5">Collect medals as you hit study milestones and task completions.</p>
       </div>
       <BadgeGrid accent="sky" />
     </div>
@@ -89,13 +89,13 @@ export const Batch2Profile: React.FC = () => {
     <div className="flex flex-col gap-6 font-sans select-none anim-fade-up">
       <div>
         <h2 className="font-display font-extrabold text-xl text-slate-800">Profile &amp; Streak</h2>
-        <p className="text-xs text-slate-400 font-medium mt-0.5">Customize your avatar and review your lab attendance.</p>
+        <p className="text-xs text-slate-500 font-medium mt-0.5">Customize your avatar and review your lab attendance.</p>
       </div>
       <ProfileCard accent="sky" />
       <section aria-labelledby="batch2-streak-heading" className="flex flex-col gap-3">
         <div>
           <h3 id="batch2-streak-heading" className="font-display font-bold text-base text-slate-800">Attendance streak</h3>
-          <p className="text-xs text-slate-400 mt-0.5">Your recent active lab days and longest streak.</p>
+          <p className="text-xs text-slate-500 mt-0.5">Your recent active lab days and longest streak.</p>
         </div>
         <StreakCalendar accent="sky" variant="calendar" />
       </section>

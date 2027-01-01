@@ -102,9 +102,9 @@ const MARKDOWN_STYLES =
   '[&_blockquote]:border-l-2 [&_blockquote]:border-slate-300 [&_blockquote]:pl-2.5 [&_blockquote]:italic [&_blockquote]:text-slate-500 ' +
   '[&_hr]:my-3 [&_hr]:border-slate-200 ' +
   '[&_a]:underline [&_a]:font-semibold ' +
-  '[&_code]:bg-slate-100 [&_code]:rounded [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[10px] [&_code]:font-mono ' +
+  '[&_code]:bg-slate-100 [&_code]:rounded [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-xs [&_code]:font-mono ' +
   '[&_pre]:bg-slate-100 [&_pre]:rounded-lg [&_pre]:p-2.5 [&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre_code]:bg-transparent [&_pre_code]:p-0 ' +
-  '[&_table]:my-2 [&_table]:border-collapse [&_table]:text-[11px] [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full ' +
+  '[&_table]:my-2 [&_table]:border-collapse [&_table]:text-xs [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full ' +
   '[&_th]:border [&_th]:border-slate-200 [&_th]:px-2 [&_th]:py-1 [&_th]:bg-slate-100 [&_th]:text-left [&_th]:font-bold ' +
   '[&_td]:border [&_td]:border-slate-200 [&_td]:px-2 [&_td]:py-1 [&_td]:align-top ' +
   '[&_.katex-display]:my-2 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex]:text-[13px]';
@@ -328,23 +328,23 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
         <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
           <div className="min-w-0">
             <h2 className="font-display text-sm font-bold text-slate-900">AI Tutor</h2>
-            <p className="mt-0.5 text-[11px] font-medium text-slate-500">Class {classNum} textbooks</p>
+            <p className="mt-0.5 text-xs font-medium text-slate-500">Class {classNum} textbooks</p>
           </div>
         </div>
         <div>
-          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Your subjects</span>
+          <span className="mb-3 block text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Your subjects</span>
           <div className="flex flex-col gap-1.5">
             {subjects === null ? (
               <Loader2 size={14} className={`animate-spin ${a.spinner}`} />
             ) : subjects.length === 0 ? (
-              <p className="text-[11px] text-slate-400">No subjects configured for your class yet.</p>
+              <p className="text-xs text-slate-500">No subjects configured for your class yet.</p>
             ) : (
               subjects.map((subject) => {
                 return (
                 <button key={subject} onClick={() => void startSession(subject)}
                   className="tutor-subject-link">
-                  <BookOpen size={16} className="shrink-0 text-slate-400" aria-hidden="true" />
-                  <span className="flex-1">{subject}</span> <Plus size={14} className="text-slate-400" aria-hidden="true" />
+                  <BookOpen size={16} className="shrink-0 text-slate-500" aria-hidden="true" />
+                  <span className="flex-1">{subject}</span> <Plus size={14} className="text-slate-500" aria-hidden="true" />
                 </button>
                 );
               })
@@ -354,7 +354,7 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
 
         {sessions.length > 0 && (
           <div>
-            <span className="mb-2 block text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Recent conversations</span>
+            <span className="mb-2 block text-xs font-extrabold uppercase tracking-[0.16em] text-slate-500">Recent conversations</span>
             <div className="flex flex-col gap-1">
               {sessions.map((s) => (
                 <div key={s.id}
@@ -381,17 +381,17 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                           activeSessionId === s.id ? 'font-bold text-slate-800' : 'text-slate-500'
                         }`}>
                         <span className="block truncate pr-12 lg:pr-0 lg:group-hover:pr-12 lg:group-focus-within:pr-12">{sessionLabel(s)}</span>
-                        <span className="block text-[9px] text-slate-400 font-normal">
+                        <span className="block text-xs text-slate-500 font-normal">
                           {new Date(s.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                         </span>
                       </button>
                       <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 bg-slate-50 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
                         <button onClick={() => startRename(s)} title="Rename chat"
-                          className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg cursor-pointer">
+                          className="p-1.5 text-slate-500 hover:text-slate-700 hover:bg-white rounded-lg cursor-pointer">
                           <Pencil size={11} />
                         </button>
                         <button onClick={() => void handleDeleteSession(s.id)} title="Delete chat"
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg cursor-pointer">
+                          className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-white rounded-lg cursor-pointer">
                           <Trash2 size={11} />
                         </button>
                       </div>
@@ -409,9 +409,9 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
             <header className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4">
               <div className="min-w-0 flex-1">
                 <h2 className="truncate font-display text-sm font-bold text-slate-900">{activeSession ? `${activeSession.subject} Tutor` : 'New conversation'}</h2>
-                <p className="mt-0.5 text-[10px] text-slate-500">Questions from your Class {classNum} textbooks</p>
+                <p className="mt-0.5 text-xs text-slate-500">Questions from your Class {classNum} textbooks</p>
               </div>
-              <span className="hidden items-center gap-1.5 text-[10px] font-semibold text-slate-500 sm:inline-flex"><ShieldCheck size={13} className={a.text} /> Textbook references</span>
+              <span className="hidden items-center gap-1.5 text-xs font-semibold text-slate-500 sm:inline-flex"><ShieldCheck size={13} className={a.text} /> Textbook references</span>
             </header>
             <div className="flex flex-1 flex-col gap-5 overflow-y-auto bg-slate-50/40 p-4 sm:p-6">
               {messages.length === 0 && (
@@ -426,13 +426,13 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                 const isUser = msg.role === 'user';
                 return (
                   <div key={msg.id} className={`flex max-w-[88%] flex-col gap-1.5 sm:max-w-[78%] ${isUser ? 'self-end items-end' : 'self-start items-start'}`}>
-                    <span className="px-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-slate-400">{isUser ? 'You' : 'EduAI Tutor'}</span>
+                    <span className="px-1 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-500">{isUser ? 'You' : 'EduAI Tutor'}</span>
                     {isUser && msg.image_url && (
                       <img src={msg.image_url} alt="Question you shared" loading="lazy"
                         className="max-w-[220px] max-h-56 object-contain rounded-2xl rounded-tr-sm border border-slate-100" />
                     )}
                     {!isUser && msg.subject_warning && (
-                      <div className="flex items-start gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-medium leading-relaxed rounded-xl px-3 py-2">
+                      <div className="flex items-start gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium leading-relaxed rounded-xl px-3 py-2">
                         <Info size={12} className="shrink-0 mt-0.5" /> {msg.subject_warning}
                       </div>
                     )}
@@ -448,7 +448,7 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                     {!isUser && msg.sources && msg.sources.length > 0 && (
                       <div className="mt-1 flex flex-wrap gap-1.5 border-t border-slate-200/80 pt-2">
                         {msg.sources.map((src, i) => (
-                          <span key={i} title={src.excerpt} className={`inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[9px] font-bold ${a.text}`}>
+                          <span key={i} title={src.excerpt} className={`inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-bold ${a.text}`}>
                             <BookOpen size={10} /> {src.bookTitle}{src.chapter ? `, ${src.chapter}` : ''}{src.page ? `, p. ${src.page}` : ''}
                           </span>
                         ))}
@@ -462,7 +462,7 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                             <img src={img.url} alt={img.caption ?? 'Textbook diagram'} loading="lazy"
                               onError={() => setBrokenImages((prev) => new Set(prev).add(img.url))}
                               className="w-full h-28 object-contain bg-white" />
-                            <span className="flex items-center gap-1 text-[9px] font-bold text-slate-500 px-2 py-1.5">
+                            <span className="flex items-center gap-1 text-xs font-bold text-slate-500 px-2 py-1.5">
                               <ImageIcon size={10} className="shrink-0" />
                               <span className="truncate">
                                 {img.caption ?? 'Diagram'}{img.page ? ` · Pg${img.page}` : ''}
@@ -480,7 +480,7 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                   that and a spinner reads as stuck even while text is
                   actively appearing. */}
               {isSending && !(messages[messages.length - 1]?.role === 'assistant' && messages[messages.length - 1]?.content) && (
-                <div className="self-start flex items-center gap-2 text-[11px] text-slate-400 font-bold">
+                <div className="self-start flex items-center gap-2 text-xs text-slate-500 font-bold">
                   <Loader2 size={12} className="animate-spin" /> Thinking…
                 </div>
               )}
@@ -503,7 +503,7 @@ export const ChatCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                       <X size={11} />
                     </button>
                   </div>
-                  <span className="text-[10px] text-slate-400 font-semibold">Photo attached — describe it or just send</span>
+                  <span className="text-xs text-slate-500 font-semibold">Photo attached — describe it or just send</span>
                 </div>
               )}
               <form onSubmit={handleSend} className="tutor-composer flex gap-2 p-4">

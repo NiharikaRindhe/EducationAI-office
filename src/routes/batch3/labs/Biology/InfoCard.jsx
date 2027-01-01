@@ -218,27 +218,12 @@ export default function InfoCard({
                       <BookOpen size={14} />
                     </div>
                     <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-sky-700 dark:text-sky-300">
-                      NCERT Textbook Definition
+                      What it is
                     </span>
                   </div>
 
                   <p className={`text-sm leading-relaxed ${isDark ? "text-slate-200" : "text-slate-700"}`}>
-                    {component.ncertDefinition || "Official NCERT definition available in core syllabus."}
-                  </p>
-                </div>
-
-                {/* Quick Insight / Summary Box */}
-                <div className={`p-4 rounded-2xl border transition-colors ${
-                  isDark
-                    ? "bg-slate-950/50 border-slate-800 text-slate-300"
-                    : "bg-slate-50 border-slate-200 text-slate-700 shadow-2xs"
-                }`}>
-                  <div className="flex items-center gap-2 mb-1.5 text-xs font-bold text-teal-600 dark:text-teal-400">
-                    <Sparkles size={14} />
-                    <span>Key Anatomy Highlight</span>
-                  </div>
-                  <p className="text-xs leading-relaxed opacity-90">
-                    Located at specific coordinates in the {topicTitle || "specimen"}, serving an essential biological function in cellular respiration, support, or genetic transmission.
+                    {component.ncertDefinition || "No description yet. Ask your teacher about this part."}
                   </p>
                 </div>
               </motion.div>
@@ -271,7 +256,7 @@ export default function InfoCard({
                   </div>
 
                   <p className={`text-sm leading-relaxed ${isDark ? "text-slate-200" : "text-slate-700"}`}>
-                    {component.detailedExplanation || component.keyFunction || "Performs vital functions supporting biological homeostasis."}
+                    {component.detailedExplanation || component.keyFunction || "No notes on this yet. See What it is, and the exam tip."}
                   </p>
                 </div>
               </motion.div>
@@ -304,7 +289,7 @@ export default function InfoCard({
                   </div>
 
                   <p className={`text-sm leading-relaxed italic ${isDark ? "text-amber-100/90" : "text-amber-900"}`}>
-                    "{component.examTip || "Practice drawing and labeling this exact structure as it frequently carries 1-2 marks in diagram questions."}"
+                    {component.examTip || "Practise drawing and labelling this part."}
                   </p>
                 </div>
               </motion.div>

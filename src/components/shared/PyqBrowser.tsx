@@ -40,20 +40,20 @@ const PyqCard: React.FC<{ item: PYQItem; accent: Accent; showRubric: boolean }> 
       {/* Header row */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-wrap gap-1.5 items-center">
-          <span className={`text-[9px] font-black px-2 py-0.5 rounded-full ${a.pill}`}>{item.subject}</span>
+          <span className={`text-xs font-black px-2 py-0.5 rounded-full ${a.pill}`}>{item.subject}</span>
           {item.pyq_year && (
-            <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
               {item.pyq_source ?? 'CBSE'} {item.pyq_year}
             </span>
           )}
-          <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full capitalize ${DIFF_COLOR[item.difficulty] ?? ''}`}>
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full capitalize ${DIFF_COLOR[item.difficulty] ?? ''}`}>
             {item.difficulty}
           </span>
-          <span className="text-[9px] font-bold text-slate-400">{item.marks}M</span>
+          <span className="text-xs font-bold text-slate-500">{item.marks}M</span>
         </div>
         <button
           onClick={() => setExpanded(e => !e)}
-          className="shrink-0 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+          className="shrink-0 text-slate-500 hover:text-slate-600 transition-colors cursor-pointer"
         >
           {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
@@ -72,7 +72,7 @@ const PyqCard: React.FC<{ item: PYQItem; accent: Accent; showRubric: boolean }> 
                 ${revealed && opt.isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-700 font-bold' : 'bg-slate-50 border-slate-100 text-slate-600'}`}
             >
               {opt.text}
-              {revealed && opt.isCorrect && <span className="ml-2 text-[9px] font-black text-emerald-600">✓ CORRECT</span>}
+              {revealed && opt.isCorrect && <span className="ml-2 text-xs font-black text-emerald-600">✓ CORRECT</span>}
             </div>
           ))}
         </div>
@@ -95,11 +95,11 @@ const PyqCard: React.FC<{ item: PYQItem; accent: Accent; showRubric: boolean }> 
       {/* Revealed answer for non-MCQ */}
       {expanded && revealed && item.type !== 'mcq' && item.correct_answer && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-col gap-1">
-          <span className="text-[10px] font-black text-emerald-700 uppercase tracking-wide">Answer</span>
+          <span className="text-xs font-black text-emerald-700 uppercase tracking-wide">Answer</span>
           <p className="text-xs text-emerald-800 font-medium">{item.correct_answer}</p>
           {showRubric && item.rubric && (
             <>
-              <span className="text-[10px] font-black text-emerald-700 uppercase tracking-wide mt-1">Examiner's Points</span>
+              <span className="text-xs font-black text-emerald-700 uppercase tracking-wide mt-1">Examiner's Points</span>
               <p className="text-xs text-emerald-700">{item.rubric}</p>
             </>
           )}
@@ -109,7 +109,6 @@ const PyqCard: React.FC<{ item: PYQItem; accent: Accent; showRubric: boolean }> 
   );
 };
 
-const SUBJECTS = ['All', 'English', 'Mathematics', 'Science', 'World Around Us', 'Social Science', 'ICT'];
 
 export const PyqBrowser: React.FC<{
   accent: Accent;
@@ -118,6 +117,13 @@ export const PyqBrowser: React.FC<{
   const a = ACCENT[accent];
   const [items, setItems] = useState<PYQItem[] | null>(null);
   const [subject, setSubject] = useState('All');
+  // This class's own subjects. A fixed list offered ICT to Class 5.
+  const [subjects, setSubjects] = useState<string[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    api.get<string[]>('/student/subjects').then((list) => { if (!cancelled) setSubjects(list); }).catch(() => { /* "All" still works */ });
+    return () => { cancelled = true; };
+  }, []);
   const [yearFilter, setYearFilter] = useState<string>('');
   const [search, setSearch] = useState('');
   const [boardBanner, setBoardBanner] = useState(false);
@@ -153,7 +159,7 @@ export const PyqBrowser: React.FC<{
 
       {/* Subject tabs */}
       <div className="flex gap-1.5 flex-wrap border-b border-slate-100 pb-3">
-        {SUBJECTS.map(s => (
+        {['All', ...subjects].map(s => (
           <button
             key={s}
             onClick={() => setSubject(s)}
@@ -168,7 +174,7 @@ export const PyqBrowser: React.FC<{
       {/* Search + year filter row */}
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
             type="text"
             placeholder="Search questions…"
@@ -195,12 +201,12 @@ export const PyqBrowser: React.FC<{
       {items === null ? (
         <div className="flex justify-center py-12"><Loader2 className={`animate-spin ${a.text}`} /></div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-12 text-slate-400 text-sm">
+        <div className="text-center py-12 text-slate-500 text-sm">
           {items.length === 0 ? 'No PYQ questions found for this subject yet.' : 'No results match your search.'}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <p className="text-[10px] text-slate-400 font-bold">{filtered.length} question{filtered.length !== 1 ? 's' : ''} • tap to expand</p>
+          <p className="text-xs text-slate-500 font-bold">{filtered.length} question{filtered.length !== 1 ? 's' : ''} • tap to expand</p>
           {filtered.map(item => (
             <PyqCard key={item.id} item={item} accent={accent} showRubric={showRubric} />
           ))}

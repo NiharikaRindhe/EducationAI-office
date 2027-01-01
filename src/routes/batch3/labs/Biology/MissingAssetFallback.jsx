@@ -1,109 +1,45 @@
-import React, { useState } from "react";
-import {
-  Upload,
-  AlertTriangle,
-  FileImage,
-  Sparkles,
-  CheckCircle2,
-  Image as ImageIcon
-} from "lucide-react";
+import { ImageOff } from "lucide-react";
 
-export default function MissingAssetFallback({
-  missingFilename,
-  onImageUploaded,
-  onUseSvgMockup,
-  topicTitle
-}) {
-  const [dragOver, setDragOver] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState(null);
-
-  const handleFileChange = (file) => {
-    if (!file || !file.type.startsWith("image/")) return;
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    if (onImageUploaded) {
-      onImageUploaded(url);
-    }
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setDragOver(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileChange(e.dataTransfer.files[0]);
-    }
-  };
-
+/**
+ * Shown when a diagram's picture has not been uploaded to this server.
+ *
+ * This used to be a developer's screen, shown to children: the storage path of
+ * the missing file, a box to upload a picture that nobody else would see, and a
+ * "Mockup" button that did nothing. The notes for every part are here even
+ * without the picture, so they can still be studied.
+ */
+export default function MissingAssetFallback({ topicTitle, components, selectedId, onSelect, isQuiz }) {
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center p-6 bg-slate-950/80 border border-slate-800 rounded-2xl relative overflow-hidden">
-      {/* Background Glow */}
-      <div className="absolute inset-0 bg-gradient-to-b from-amber-500/5 via-transparent to-emerald-500/5 pointer-events-none" />
-
-      <div className="max-w-lg w-full bg-slate-900/90 border border-amber-500/30 rounded-2xl p-6 shadow-2xl backdrop-blur-xl space-y-5 text-center relative z-10">
-        {/* Header Alert Icon */}
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-          <AlertTriangle className="w-7 h-7" />
-        </div>
-
-        {/* Text Details */}
-        <div className="space-y-1.5">
-          <h3 className="text-lg font-bold text-slate-100">
-            Diagram Image Missing
-          </h3>
-          <p className="text-xs text-slate-400">
-            Topic: <span className="font-semibold text-emerald-400">{topicTitle}</span>
-          </p>
-          <div className="mt-2 inline-block px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 font-mono text-xs text-amber-300">
-            Missing from lab-assets bucket: {missingFilename}
+    <div className="w-full h-full overflow-y-auto p-6 bg-white">
+      <div className="max-w-xl mx-auto flex flex-col gap-5">
+        <div className="flex items-start gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <ImageOff className="w-7 h-7 shrink-0 text-amber-600" />
+          <div>
+            <h3 className="text-base font-bold text-slate-900">The picture for this topic is not here yet</h3>
+            <p className="mt-1 text-sm text-slate-600">
+              {isQuiz
+                ? "The labelling quiz needs the picture. Switch to Study Mode to learn the parts."
+                : `You can still learn the parts of ${topicTitle}. Choose one to read about it.`}
+            </p>
           </div>
         </div>
-
-        {/* Drag and Drop Zone */}
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragOver(true);
-          }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={handleDrop}
-          className={`border-2 border-dashed rounded-xl p-5 transition-all flex flex-col items-center justify-center gap-2 cursor-pointer ${
-            dragOver
-              ? "border-emerald-500 bg-emerald-500/10 scale-[1.01]"
-              : "border-slate-700 bg-slate-950/50 hover:border-slate-600 hover:bg-slate-950/80"
-          }`}
-        >
-          <input
-            type="file"
-            accept="image/*"
-            className="hidden"
-            id="diagram-file-input"
-            onChange={(e) => {
-              if (e.target.files && e.target.files[0]) {
-                handleFileChange(e.target.files[0]);
-              }
-            }}
-          />
-          <label htmlFor="diagram-file-input" className="cursor-pointer flex flex-col items-center gap-2">
-            <Upload className="w-6 h-6 text-slate-400" />
-            <span className="text-xs font-semibold text-slate-200">
-              Drag & Drop PNG/JPG image here
-            </span>
-            <span className="text-[11px] text-slate-500">
-              or click to browse local files
-            </span>
-          </label>
-        </div>
-
-        {/* Alternative Action: SVG Mockup */}
-        <div className="pt-2 border-t border-slate-800 flex flex-col sm:flex-row items-center gap-3 justify-center">
-          <button
-            onClick={onUseSvgMockup}
-            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"
-          >
-            <Sparkles className="w-4 h-4 fill-slate-950" />
-            Use Interactive Vector SVG Mockup
-          </button>
-        </div>
+        {!isQuiz && (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {components.map((c, i) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => onSelect(c)}
+                className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors ${
+                  c.id === selectedId ? "border-emerald-500 bg-emerald-50 text-emerald-900" : "border-slate-200 text-slate-800 hover:border-emerald-300"
+                }`}
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-600">{i + 1}</span>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

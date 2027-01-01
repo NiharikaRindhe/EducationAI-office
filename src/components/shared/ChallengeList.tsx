@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, Zap, CheckCircle2, Clock } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import confetti from 'canvas-confetti';
 
@@ -25,10 +26,15 @@ interface Challenge {
 export const ChallengeList: React.FC<{ accent: Accent; dense?: boolean }> = ({ accent, dense = false }) => {
   const a = ACCENT[accent];
   const [challenges, setChallenges] = useState<Challenge[] | null>(null);
+  const { refreshUser } = useAuth();
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const load = () => {
-    api.get<Challenge[]>('/student/daily-challenges').then(setChallenges).catch(() => setChallenges([]));
+    // Opening this page is what pays out finished challenges, so the XP in the
+    // header has to be read again afterwards.
+    api.get<Challenge[]>('/student/daily-challenges')
+      .then((list) => { setChallenges(list); if (list.some((c) => c.xpAwarded)) void refreshUser(); })
+      .catch(() => setChallenges([]));
   };
 
   useEffect(() => { load(); }, []);
@@ -70,7 +76,7 @@ export const ChallengeList: React.FC<{ accent: Accent; dense?: boolean }> = ({ a
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-display font-bold text-sm text-slate-800">Today's Challenges</h3>
-          <p className="text-[10px] text-slate-400 font-medium mt-0.5">Resets at midnight · {earnedXp}/{totalXp} XP earned</p>
+          <p className="text-xs text-slate-500 font-medium mt-0.5">Resets at midnight · {earnedXp}/{totalXp} XP earned</p>
         </div>
         <div className={`text-xs font-bold px-3 py-1 rounded-full ${a.soft}`}>
           {challenges.filter(c => c.completedAt).length}/{challenges.length} done
@@ -81,7 +87,7 @@ export const ChallengeList: React.FC<{ accent: Accent; dense?: boolean }> = ({ a
         <div className={`rounded-3xl border p-8 text-center flex flex-col items-center gap-3 ${a.soft}`}>
           <CheckCircle2 size={40} className={a.text} />
           <h3 className="font-display font-bold text-base text-slate-800">All done for today!</h3>
-          <p className="text-xs text-slate-400">Come back tomorrow for new challenges.</p>
+          <p className="text-xs text-slate-500">Come back tomorrow for new challenges.</p>
         </div>
       ) : (
         <div className={`flex flex-col gap-3`}>
@@ -94,19 +100,19 @@ export const ChallengeList: React.FC<{ accent: Accent; dense?: boolean }> = ({ a
                 ${!ch.completedAt ? 'cursor-default' : ch.xpAwarded ? '' : 'cursor-pointer'}`}
             >
               <div className={`mt-0.5 shrink-0 w-8 h-8 rounded-xl flex items-center justify-center
-                ${ch.completedAt ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>
+                ${ch.completedAt ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500'}`}>
                 {ch.completedAt ? <CheckCircle2 size={16} /> : <Clock size={16} />}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className={`font-display font-bold text-xs ${ch.completedAt ? 'line-through text-slate-400' : 'text-slate-800'}`}>
+                  <h4 className={`font-display font-bold text-xs ${ch.completedAt ? 'line-through text-slate-500' : 'text-slate-800'}`}>
                     {ch.title}
                   </h4>
-                  <span className={`shrink-0 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 ${a.soft} ${a.text}`}>
+                  <span className={`shrink-0 text-xs font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 ${a.soft} ${a.text}`}>
                     <Zap size={9} />{ch.xpReward} XP
                   </span>
                 </div>
-                {!dense && <p className="text-[10px] text-slate-400 mt-0.5">{ch.description}</p>}
+                {!dense && <p className="text-xs text-slate-500 mt-0.5">{ch.description}</p>}
                 {/* Progress bar */}
                 <div className="mt-2 flex items-center gap-2">
                   <div className="flex-1 progress-bar h-1.5">
@@ -115,7 +121,7 @@ export const ChallengeList: React.FC<{ accent: Accent; dense?: boolean }> = ({ a
                       style={{ width: `${Math.min(100, Math.round((ch.progress / ch.targetValue) * 100))}%` }}
                     />
                   </div>
-                  <span className="text-[9px] font-bold text-slate-400 shrink-0">
+                  <span className="text-xs font-bold text-slate-500 shrink-0">
                     {ch.progress}/{ch.targetValue}
                   </span>
                 </div>

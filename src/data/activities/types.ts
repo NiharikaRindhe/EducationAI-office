@@ -27,6 +27,11 @@ export interface ChapterActivity {
   chapterNum: number;
   chapterRef: string;
   chapterTitle: string;
+  /** As printed in the book: Part 2 starts at 1 again. */
+  chapterLabel: number;
+  /** Unit or part heading the chapter sits under. */
+  group?: string;
+  book: string;
   name: string;
   icon: string;
   description: string;
@@ -60,6 +65,8 @@ export function activity(input: {
     chapterNum: input.chapterNum,
     chapterRef,
     chapterTitle: input.chapterTitle,
+    chapterLabel: input.chapterNum,
+    book: '',
     name: input.name,
     icon: input.icon,
     description: input.description,

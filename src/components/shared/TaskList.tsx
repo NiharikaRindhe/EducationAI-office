@@ -76,7 +76,7 @@ export const TaskList: React.FC<{ accent: Accent }> = ({ accent }) => {
         ].map((stat, idx) => (
           <div key={idx} className="bento-card border border-slate-100 bg-white p-4 flex items-center justify-between">
             <div>
-              <span className="font-sans text-[10px] font-bold text-slate-400 uppercase tracking-wide">{stat.label}</span>
+              <span className="font-sans text-xs font-bold text-slate-500 uppercase tracking-wide">{stat.label}</span>
               <h4 className="font-display font-black text-2xl text-slate-800 mt-1">{stat.val}</h4>
             </div>
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${stat.color}`}>
@@ -107,20 +107,20 @@ export const TaskList: React.FC<{ accent: Accent }> = ({ accent }) => {
               <div className="flex items-center gap-4">
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center gap-2">
-                    <span className={`badge ${a.subjectPill} text-[9px] font-black`}>{assignment.tasks.subject}</span>
-                    <span className={`badge ${STATUS_PILL[assignment.status]} text-[9px] font-bold`}>{STATUS_LABEL[assignment.status]}</span>
+                    <span className={`badge ${a.subjectPill} text-xs font-black`}>{assignment.tasks.subject}</span>
+                    <span className={`badge ${STATUS_PILL[assignment.status]} text-xs font-bold`}>{STATUS_LABEL[assignment.status]}</span>
                   </div>
                   <h4 className="font-display font-bold text-sm text-slate-800 mt-1">{assignment.tasks.title}</h4>
                 </div>
               </div>
 
-              <div className="flex items-center gap-5 select-none font-sans text-[11px] font-bold">
+              <div className="flex items-center gap-5 select-none font-sans text-xs font-bold">
                 {assignment.tasks.due_date && (
-                  <span className="text-slate-400 flex items-center gap-1">
+                  <span className="text-slate-500 flex items-center gap-1">
                     <Clock size={12} /> Due {assignment.tasks.due_date}
                   </span>
                 )}
-                <span className="badge pill-indigo text-[10px] font-black">+{assignment.tasks.xp_reward} XP</span>
+                <span className="badge pill-indigo text-xs font-black">+{assignment.tasks.xp_reward} XP</span>
               </div>
             </div>
           ))
@@ -128,7 +128,7 @@ export const TaskList: React.FC<{ accent: Accent }> = ({ accent }) => {
           <div className="text-center py-12 bg-white border border-slate-100 rounded-3xl flex flex-col items-center gap-3">
             <CheckCircle2 size={32} className="text-slate-300" />
             <h4 className="font-display font-bold text-sm text-slate-500">No tasks assigned yet!</h4>
-            <p className="font-sans text-[11px] text-slate-400">Your teacher hasn't assigned anything yet.</p>
+            <p className="font-sans text-xs text-slate-500">Your teacher hasn't assigned anything yet.</p>
           </div>
         )}
       </div>

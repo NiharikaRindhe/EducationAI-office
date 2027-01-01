@@ -91,7 +91,7 @@ export const NotesView: React.FC<{ accent: Accent }> = ({ accent }) => {
         <div className="flex gap-2 flex-wrap">
           {subjectTabs.map((tab) => (
             <button key={tab} onClick={() => setActiveSubject(tab)}
-              className={`py-2 px-5 rounded-full text-xs font-bold transition-all cursor-pointer ${activeSubject === tab ? a.active : 'text-slate-400 hover:text-slate-700'}`}>
+              className={`py-2 px-5 rounded-full text-xs font-bold transition-all cursor-pointer ${activeSubject === tab ? a.active : 'text-slate-500 hover:text-slate-700'}`}>
               {tab}
             </button>
           ))}
@@ -105,7 +105,7 @@ export const NotesView: React.FC<{ accent: Accent }> = ({ accent }) => {
       {notes === null ? (
         <div className="flex justify-center py-16"><Loader2 className={`animate-spin ${a.spinner}`} /></div>
       ) : filtered.length === 0 ? (
-        <p className="text-xs text-slate-400 text-center py-12">No notes yet — write your first one.</p>
+        <p className="text-xs text-slate-500 text-center py-12">No notes yet — write your first one.</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filtered.map((note) => (
@@ -113,8 +113,8 @@ export const NotesView: React.FC<{ accent: Accent }> = ({ accent }) => {
               className="bento-card border border-slate-100 bg-white p-6 flex flex-col justify-between gap-5 card-interactive text-left cursor-pointer">
               <div>
                 <div className="flex justify-between items-start">
-                  {note.subject && <span className={`badge ${a.pill} text-[9px] font-black`}>{note.subject}</span>}
-                  <span className="text-[10px] text-slate-400 font-semibold">
+                  {note.subject && <span className={`badge ${a.pill} text-xs font-black`}>{note.subject}</span>}
+                  <span className="text-xs text-slate-500 font-semibold">
                     {new Date(note.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                   </span>
                 </div>
@@ -135,13 +135,13 @@ export const NotesView: React.FC<{ accent: Accent }> = ({ accent }) => {
             <h3 className="font-display font-bold text-sm text-slate-800">Create New Note</h3>
             <form onSubmit={handleSave} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="font-label-caps text-[9px] font-bold text-slate-400">TITLE</label>
+                <label className="font-label-caps text-xs font-bold text-slate-500">TITLE</label>
                 <input required value={title} onChange={(e) => setTitle(e.target.value)}
                   className={`w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none ${a.ring}`}
                   placeholder="e.g. Newton's Laws of Motion" />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="font-label-caps text-[9px] font-bold text-slate-400">SUBJECT</label>
+                <label className="font-label-caps text-xs font-bold text-slate-500">SUBJECT</label>
                 <select value={subject} onChange={(e) => setSubject(e.target.value)}
                   className={`w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none ${a.ring}`}>
                   <option value="">No subject</option>
@@ -149,7 +149,7 @@ export const NotesView: React.FC<{ accent: Accent }> = ({ accent }) => {
                 </select>
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="font-label-caps text-[9px] font-bold text-slate-400">CONTENT</label>
+                <label className="font-label-caps text-xs font-bold text-slate-500">CONTENT</label>
                 <textarea rows={5} value={content} onChange={(e) => setContent(e.target.value)}
                   className={`w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none resize-none ${a.ring}`}
                   placeholder="Write your study notes here..." />
@@ -175,7 +175,7 @@ export const NotesView: React.FC<{ accent: Accent }> = ({ accent }) => {
           <div className="bg-white border border-slate-100 rounded-3xl p-6 md:p-8 max-w-lg w-full shadow-2xl flex flex-col gap-4 anim-fade-up max-h-[80vh] overflow-y-auto">
             <div className="flex justify-between items-start">
               <div>
-                {openNote.subject && <span className={`badge ${a.pill} text-[9px] font-black`}>{openNote.subject}</span>}
+                {openNote.subject && <span className={`badge ${a.pill} text-xs font-black`}>{openNote.subject}</span>}
                 <h3 className="font-display font-bold text-lg text-slate-800 mt-2">{openNote.title}</h3>
               </div>
               <button onClick={() => setOpenNote(null)} className="text-slate-300 hover:text-slate-600 cursor-pointer">

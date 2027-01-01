@@ -720,9 +720,11 @@ export default function DiagramViewer({
           {imageError && (
             <div className="absolute inset-0 flex items-center justify-center z-20">
               <MissingAssetFallback
-                missingFilename={topic.fallbackImage}
                 topicTitle={topic.title}
-                onImageUploaded={() => { setImageError(false); setImageLoaded(true); }}
+                components={components}
+                selectedId={selectedId}
+                onSelect={handleStudyClick}
+                isQuiz={mode === "test"}
               />
             </div>
           )}
@@ -876,7 +878,7 @@ export default function DiagramViewer({
         </div>
 
         {/* Quiz inventory panel */}
-        {mode === "test" && (
+        {mode === "test" && !imageError && (
           <QuizInventory
             components={components}
             solvedIds={solvedIds}

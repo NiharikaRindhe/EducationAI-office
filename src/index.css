@@ -161,7 +161,7 @@
   }
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+    to { opacity: 1; transform: none; }
   }
 }
 
@@ -402,7 +402,10 @@
 }
 
 .anim-fade-up {
-  animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  /* Not `forwards`: an animation that keeps hold of `transform` makes this the
+     frame for every `position: fixed` inside it, and dialogs open half off the
+     screen. The end state is the normal state, so nothing needs holding. */
+  animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .anim-spin-slow {

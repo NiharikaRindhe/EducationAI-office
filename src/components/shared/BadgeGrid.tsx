@@ -70,9 +70,9 @@ const BadgeDetail: React.FC<BadgeDetailModal & { onClose: () => void; accent: Ac
         </div>
         <div className="text-center">
           <h3 className="font-display font-bold text-lg text-slate-800">{badge.name}</h3>
-          <p className="text-xs text-slate-400 mt-1">{badge.description}</p>
+          <p className="text-xs text-slate-500 mt-1">{badge.description}</p>
           {badge.earned && badge.earned_at && (
-            <p className={`text-[11px] font-bold mt-2 flex items-center justify-center gap-1 ${a.text}`}>
+            <p className={`text-xs font-bold mt-2 flex items-center justify-center gap-1 ${a.text}`}>
               <Trophy size={11} className="shrink-0" /> Earned {new Date(badge.earned_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
             </p>
           )}
@@ -81,7 +81,7 @@ const BadgeDetail: React.FC<BadgeDetailModal & { onClose: () => void; accent: Ac
               <div className="progress-bar h-2">
                 <div className={`progress-fill ${a.fill}`} style={{ width: `${badge.progress * 100}%` }} />
               </div>
-              <p className="text-[10px] text-slate-400 font-bold mt-1">{badge.progress_label}</p>
+              <p className="text-xs text-slate-500 font-bold mt-1">{badge.progress_label}</p>
             </div>
           )}
         </div>
@@ -134,7 +134,7 @@ export const BadgeGrid: React.FC<{ accent: Accent; variant?: Variant }> = ({ acc
       )}
 
       {filtered.length === 0 && (
-        <div className="text-center py-12 text-slate-400 text-sm">No badges here yet — keep going! 🚀</div>
+        <div className="text-center py-12 text-slate-500 text-sm">No badges here yet — keep going! 🚀</div>
       )}
 
       <div className={`grid gap-4 ${isMedallion ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-2 md:grid-cols-4'}`}>
@@ -169,22 +169,22 @@ export const BadgeGrid: React.FC<{ accent: Accent; variant?: Variant }> = ({ acc
                 <BadgeFace name={badge.name} icon={badge.icon} earned={badge.earned} size={isMedallion ? 56 : 34} useArt={isMedallion} />
               </div>
               {badge.earned && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center text-white text-[8px]">✓</span>
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center text-white text-xs">✓</span>
               )}
             </div>
 
             <div className="flex flex-col gap-0.5">
               <span className={`font-display font-bold ${isMedallion ? 'text-sm' : 'text-xs'} text-slate-800 leading-tight`}>{badge.name}</span>
               {!isMedallion && badge.earned && badge.earned_at && (
-                <span className="text-[9px] text-slate-400 font-medium">
+                <span className="text-xs text-slate-500 font-medium">
                   {new Date(badge.earned_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                 </span>
               )}
               {!isMedallion && !badge.earned && badge.progress_label && (
-                <span className={`text-[9px] font-bold ${a.text}`}>{badge.progress_label}</span>
+                <span className={`text-xs font-bold ${a.text}`}>{badge.progress_label}</span>
               )}
               {isMedallion && !badge.earned && badge.progress_label && (
-                <span className={`text-[10px] font-bold ${a.text}`}>{badge.progress_label}</span>
+                <span className={`text-xs font-bold ${a.text}`}>{badge.progress_label}</span>
               )}
             </div>
           </button>
@@ -193,7 +193,7 @@ export const BadgeGrid: React.FC<{ accent: Accent; variant?: Variant }> = ({ acc
 
       {/* Earned count chip */}
       {badges.length > 0 && (
-        <div className="flex items-center gap-2 text-xs text-slate-400 font-medium">
+        <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
           <Trophy size={13} className={a.text} />
           <span>{badges.filter(b => b.earned).length} of {badges.length} badges earned</span>
         </div>

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronRight, Lightbulb, Pencil, Sparkles, Star, X } from 'lucide-react';
 import type { ChapterActivity, PracticeQuestion } from '../../data/activities';
 import { acceptedMatch } from '../../lib/answerMatch';
-import { varyRound } from '../../lib/practiceRound';
+import { mixOptions, varyRound } from '../../lib/practiceRound';
 
 interface Props {
   activity: ChapterActivity;
@@ -27,7 +27,9 @@ function isCorrect(q: PracticeQuestion, response: unknown): boolean {
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 export const PracticeEngine: React.FC<Props> = ({ activity, onFinish, onClose }) => {
-  const [questions, setQuestions] = useState(activity.questions);
+  // The choices are mixed every time. In the question lists the right one is
+  // nearly always B, so a child who only ever pressed B was given stars.
+  const [questions, setQuestions] = useState(() => mixOptions(activity.questions));
   const [roundKind, setRoundKind] = useState<'chapter' | 'again'>('chapter');
   const [idx, setIdx] = useState(0);
   const [responses, setResponses] = useState<unknown[]>(() => activity.questions.map(() => null));
@@ -72,13 +74,17 @@ export const PracticeEngine: React.FC<Props> = ({ activity, onFinish, onClose })
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key !== 'Enter') return;
+      if (e.key !== 'Enter' || e.repeat) return;
+      // On a focused button the browser also clicks it. Both together checked
+      // the answer and skipped past the result in one key press.
+      e.preventDefault();
+      if (done) return;
       if (checked) handleNext();
       else handleCheck();
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [checked, idx, responses]);
+  }, [checked, idx, responses, done]);
 
   function handleTryAgain() {
     startRound(varyRound(activity.questions), 'again');
@@ -100,7 +106,7 @@ export const PracticeEngine: React.FC<Props> = ({ activity, onFinish, onClose })
           <span className="font-semibold text-slate-700">{activity.name}</span>
           {roundKind === 'again' ? ' (new values)' : ''}.
         </p>
-        <p className="text-[11px] text-slate-400">3 stars = 90% · 2 stars = 70% · 1 star = 50%</p>
+        <p className="text-xs text-slate-500">3 stars = 90% · 2 stars = 70% · 1 star = 50%</p>
         <div className="flex flex-wrap justify-center gap-2 mt-2">
           <button
             type="button"
@@ -127,16 +133,16 @@ export const PracticeEngine: React.FC<Props> = ({ activity, onFinish, onClose })
     <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-500">
-            Chapter {activity.chapterNum} · {activity.subject}
+          <p className="text-xs font-bold uppercase tracking-wider text-indigo-500">
+            {activity.group?.startsWith('Part') ? `${activity.group}, ` : ''}Chapter {activity.chapterLabel} · {activity.subject}
           </p>
           <h2 className="font-display font-extrabold text-lg text-slate-800">{activity.name}</h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             {activity.chapterTitle}
             {roundKind === 'again' ? ' · New mix' : ''}
           </p>
         </div>
-        <button type="button" onClick={onClose} className="text-xs font-bold text-slate-400 hover:text-slate-700">
+        <button type="button" onClick={onClose} className="text-xs font-bold text-slate-500 hover:text-slate-700">
           Close
         </button>
       </div>
@@ -152,7 +158,7 @@ export const PracticeEngine: React.FC<Props> = ({ activity, onFinish, onClose })
           />
         ))}
       </div>
-      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400">
+      <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
         <span>
           Question {idx + 1} of {questions.length}
         </span>
@@ -167,7 +173,7 @@ export const PracticeEngine: React.FC<Props> = ({ activity, onFinish, onClose })
       <div className="bento-card border border-slate-100 bg-white p-5 flex flex-col gap-4">
         {q.scene && (
           <div className="rounded-2xl bg-gradient-to-br from-indigo-50 via-violet-50 to-amber-50 border border-indigo-100 px-4 py-3 text-[13px] leading-relaxed text-slate-700">
-            <p className="text-[10px] font-black uppercase tracking-wider text-indigo-500 mb-1">Story clue</p>
+            <p className="text-xs font-black uppercase tracking-wider text-indigo-500 mb-1">Story clue</p>
             {q.scene}
           </div>
         )}
@@ -183,13 +189,13 @@ export const PracticeEngine: React.FC<Props> = ({ activity, onFinish, onClose })
           >
             {ok ? <Check size={14} className="mt-0.5 shrink-0" /> : <X size={14} className="mt-0.5 shrink-0" />}
             <span>
-              <span className="font-black">{ok ? 'Yes!' : 'Not yet.'}</span> {feedback(q)}
+              <span className="font-black">{ok ? 'Yes!' : 'Not yet.'}</span> {ok && q.type === 'short_answer' && !q.rubric ? '' : feedback(q)}
             </span>
           </div>
         )}
 
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[10px] text-slate-400 hidden sm:block">Press Enter to {checked ? 'continue' : 'check'}</p>
+          <p className="text-xs text-slate-500 hidden sm:block">Press Enter to {checked ? 'continue' : 'check'}</p>
           {!checked ? (
             <button
               type="button"
@@ -216,7 +222,8 @@ export const PracticeEngine: React.FC<Props> = ({ activity, onFinish, onClose })
 
 function feedback(q: PracticeQuestion): string {
   if (q.type === 'mcq') return q.explanation ?? `The answer is ${q.options[q.correctIdx]}.`;
-  return q.rubric ?? `Expected: ${q.answer}`;
+  // A rubric alone ("Add 45678 + 32109") told the child how, but not what.
+  return q.rubric ? `Answer: ${q.answer}. ${q.rubric}` : `Answer: ${q.answer}.`;
 }
 
 function QuestionBody({
@@ -255,7 +262,7 @@ function QuestionBody({
               }`}
             >
               <span
-                className={`mt-0.5 w-6 h-6 rounded-lg text-[11px] font-black flex items-center justify-center shrink-0 ${
+                className={`mt-0.5 w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center shrink-0 ${
                   wrongPick
                     ? 'bg-rose-200 text-rose-800'
                     : reveal && right
@@ -277,7 +284,7 @@ function QuestionBody({
 
   return (
     <div className="flex flex-col gap-2">
-      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+      <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
         <Lightbulb size={11} /> Your answer
       </label>
       <input

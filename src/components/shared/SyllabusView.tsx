@@ -83,7 +83,7 @@ export const SyllabusView: React.FC<{ accent: Accent; chatHref: string; practice
 
   if (!data) {
     return (
-      <div className="flex items-center justify-center gap-2 py-16 text-slate-400">
+      <div className="flex items-center justify-center gap-2 py-16 text-slate-500">
         <Loader2 size={16} className="animate-spin" />
         <span className="font-sans text-xs font-bold">Loading your syllabus…</span>
       </div>
@@ -100,7 +100,7 @@ export const SyllabusView: React.FC<{ accent: Accent; chatHref: string; practice
               key={s.subject}
               onClick={() => { setActiveSubject(s.subject); setSearchQuery(''); }}
               className={`py-2 px-5 rounded-full font-sans text-xs font-bold transition-all cursor-pointer ${
-                activeSubject === s.subject ? a.active : 'text-slate-400 hover:text-slate-700'
+                activeSubject === s.subject ? a.active : 'text-slate-500 hover:text-slate-700'
               }`}
             >
               {s.subject}
@@ -109,7 +109,7 @@ export const SyllabusView: React.FC<{ accent: Accent; chatHref: string; practice
         </div>
 
         <div className="relative w-full md:w-64">
-          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
             type="text"
             value={searchQuery}
@@ -135,7 +135,7 @@ export const SyllabusView: React.FC<{ accent: Accent; chatHref: string; practice
               <div className={`px-3 py-1.5 rounded-xl font-display font-black text-sm ${a.chip}`}>
                 {current.averageScore}%
               </div>
-              <span className="font-sans text-[11px] text-slate-500 font-medium">
+              <span className="font-sans text-xs text-slate-500 font-medium">
                 Your average across {current.examsTaken} submitted {current.subject} exam
                 {current.examsTaken === 1 ? '' : 's'}
               </span>
@@ -155,7 +155,7 @@ export const SyllabusView: React.FC<{ accent: Accent; chatHref: string; practice
           ) : (
             <div className="flex flex-col gap-3">
               {filteredChapters.length === 0 && (
-                <p className="font-sans text-xs text-slate-400 px-1">No chapter matches “{searchQuery}”.</p>
+                <p className="font-sans text-xs text-slate-500 px-1">No chapter matches “{searchQuery}”.</p>
               )}
               {filteredChapters.map((ch) => {
                 const isOpen = expanded[ch.chapterNum] ?? false;
@@ -166,33 +166,33 @@ export const SyllabusView: React.FC<{ accent: Accent; chatHref: string; practice
                       className="w-full flex items-center justify-between gap-3 p-4 text-left cursor-pointer"
                     >
                       <span className="flex items-center gap-3 min-w-0">
-                        <span className="shrink-0 w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center font-display font-black text-[11px] text-slate-500">
+                        <span className="shrink-0 w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center font-display font-black text-xs text-slate-500">
                           {ch.chapterNum}
                         </span>
                         <span className="font-display font-bold text-xs text-slate-700 truncate">
                           {ch.title ?? `Chapter ${ch.chapterNum}`}
                         </span>
                       </span>
-                      <ChevronDown size={16} className={`shrink-0 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                      <ChevronDown size={16} className={`shrink-0 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
 
                     {isOpen && (
                       <div className="px-4 pb-4 pt-1 border-t border-slate-50 flex flex-col gap-3">
-                        <span className="font-sans text-[10px] text-slate-400 flex items-center gap-1.5">
+                        <span className="font-sans text-xs text-slate-500 flex items-center gap-1.5">
                           <BookOpen size={11} /> From {ch.bookTitle}
                         </span>
                         <div className="flex flex-wrap gap-3">
                           {practiceHref && (
                             <Link
                               to={practicePath(practiceHref, current.subject, ch.chapterNum)}
-                              className={`inline-flex items-center gap-1.5 font-sans text-[11px] font-bold ${a.link} hover:underline w-fit`}
+                              className={`inline-flex items-center gap-1.5 font-sans text-xs font-bold ${a.link} hover:underline w-fit`}
                             >
                               Practice this chapter
                             </Link>
                           )}
                           <Link
                             to={chatHref}
-                            className={`inline-flex items-center gap-1.5 font-sans text-[11px] font-bold ${a.link} hover:underline w-fit`}
+                            className={`inline-flex items-center gap-1.5 font-sans text-xs font-bold ${a.link} hover:underline w-fit`}
                           >
                             <MessageSquare size={12} /> Ask the AI tutor about this chapter
                           </Link>
@@ -214,6 +214,6 @@ const EmptyCard: React.FC<{ title: string; hint: string }> = ({ title, hint }) =
   <div className="bento-card border border-dashed border-slate-200 bg-white/60 p-10 flex flex-col items-center gap-2 text-center">
     <Inbox size={26} className="text-slate-300" />
     <span className="font-display font-bold text-xs text-slate-500">{title}</span>
-    <span className="font-sans text-[11px] text-slate-400 max-w-md">{hint}</span>
+    <span className="font-sans text-xs text-slate-500 max-w-md">{hint}</span>
   </div>
 );

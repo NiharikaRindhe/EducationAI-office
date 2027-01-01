@@ -136,7 +136,7 @@ export const ProfileCard: React.FC<{
       <div className="flex flex-col items-center gap-2 py-16 text-center">
         <AlertTriangle size={28} className="text-amber-500" strokeWidth={1.5} />
         <p className="text-[13px] font-semibold text-slate-700">Your profile could not be loaded.</p>
-        <p className="text-[12px] text-slate-400">{error}</p>
+        <p className="text-[12px] text-slate-500">{error}</p>
       </div>
     );
   }
@@ -174,12 +174,12 @@ export const ProfileCard: React.FC<{
           <p className={`text-xs font-bold mt-0.5 ${a.text}`}>
             Class {profile.class_num}{profile.section && ` – ${profile.section}`} · Level {profile.level}
           </p>
-          {savedMsg && <p className="text-[11px] text-emerald-600 font-bold mt-1">✓ Avatar updated!</p>}
+          {savedMsg && <p className="text-xs text-emerald-600 font-bold mt-1">✓ Avatar updated!</p>}
         </div>
 
         {/* XP bar */}
         <div className="w-full max-w-xs">
-          <div className="flex justify-between text-[10px] font-bold text-slate-400 mb-1">
+          <div className="flex justify-between text-xs font-bold text-slate-500 mb-1">
             <span>Level {profile.level}</span>
             <span>{profile.xp % 1000} / 1000 XP</span>
           </div>
@@ -195,14 +195,14 @@ export const ProfileCard: React.FC<{
           <div key={i} className="bento-card border border-slate-100 bg-white p-3 flex flex-col items-center gap-1.5 text-center">
             <div className={a.text}>{s.icon}</div>
             <span className="font-display font-black text-lg text-slate-800">{s.value}</span>
-            <span className="text-[9px] font-bold text-slate-400 uppercase">{s.label}</span>
+            <span className="text-xs font-bold text-slate-500 uppercase">{s.label}</span>
           </div>
         ))}
       </div>
 
       {/* Credential note (non-PIN) */}
       {!pinMode && (
-        <p className="text-[11px] text-slate-400 text-center font-medium flex items-center justify-center gap-1">
+        <p className="text-xs text-slate-500 text-center font-medium flex items-center justify-center gap-1">
           <Lock size={11} className="shrink-0" /> Forgot your password? Ask your teacher or lab in-charge to reset it.
         </p>
       )}
@@ -214,7 +214,7 @@ export const ProfileCard: React.FC<{
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead>
-                <tr className="border-b border-slate-100 text-slate-400 font-bold">
+                <tr className="border-b border-slate-100 text-slate-500 font-bold">
                   <th className="pb-2">Title</th>
                   <th className="pb-2">Subject</th>
                   <th className="pb-2 text-center">Score</th>
@@ -225,16 +225,16 @@ export const ProfileCard: React.FC<{
                 {profile.exam_history.map(e => (
                   <tr key={e.id} className="border-b border-slate-50 hover:bg-slate-50 transition-colors">
                     <td className="py-2.5 font-semibold text-slate-700 max-w-[140px] truncate">{e.title}</td>
-                    <td className="py-2.5 text-slate-400">{e.subject}</td>
+                    <td className="py-2.5 text-slate-500">{e.subject}</td>
                     <td className="py-2.5 text-center">
-                      <span className={`px-2 py-0.5 rounded-lg font-bold text-[10px] ${
+                      <span className={`px-2 py-0.5 rounded-lg font-bold text-xs ${
                         e.score_pct >= 70 ? 'bg-emerald-100 text-emerald-700' :
                         e.score_pct >= 40 ? 'bg-amber-100 text-amber-700' :
                         'bg-rose-100 text-rose-700'
                       }`}>{Math.round(e.score_pct)}%</span>
                     </td>
                     <td className="py-2.5 text-center">
-                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${e.is_reviewed ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${e.is_reviewed ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'}`}>
                         {e.is_reviewed ? 'Reviewed' : 'Pending'}
                       </span>
                     </td>
