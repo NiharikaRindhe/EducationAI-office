@@ -18,6 +18,9 @@ export default defineConfig([
     // source. Excluded for the same reason, not because they are exempt.
     'src/routes/batch3/labs/**/*.jsx',
     'src/routes/batch3/labs/**/*.js',
+    // And the chapter simulations, from TeamAI-work/education-ai-simulations.
+    // See src/simulations/README.md.
+    'src/simulations/chapters/**/*.{js,jsx}',
     // Same again: simulation templates ported unmodified from
     // pdf-simulation-master. Their own tests run in the API suite.
     'api/src/lib/simShared/templates/**/*.ts',

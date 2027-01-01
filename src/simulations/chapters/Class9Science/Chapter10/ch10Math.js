@@ -1,0 +1,25 @@
+export const TAU=2*Math.PI;
+export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+export const fmt=x=>typeof x==='number'?(Number.isFinite(x)?Number(x.toPrecision(6)).toString():'Undefined'):String(x);
+const positive=(x,name)=>{if(!Number.isFinite(x)||x<=0)throw new RangeError(name+' must be positive');return x};
+const nonnegative=(x,name)=>{if(!Number.isFinite(x)||x<0)throw new RangeError(name+' must be nonnegative');return x};
+export const period=f=>1/positive(f,'Frequency');
+export const wavelength=(v,f)=>positive(v,'Speed')/positive(f,'Frequency');
+export const frequency=(v,l)=>positive(v,'Speed')/positive(l,'Wavelength');
+export const travel=(d,v)=>nonnegative(d,'Distance')/positive(v,'Speed');
+export const echoTime=(d,v)=>2*travel(d,v);
+export const echoRange=(t,v)=>nonnegative(t,'Time')*positive(v,'Speed')/2;
+export const intensity=(energy,area,t)=>nonnegative(energy,'Energy')/(positive(area,'Area')*positive(t,'Time'));
+export const sphereIntensity=(power,r)=>nonnegative(power,'Power')/(4*Math.PI*positive(r,'Radius')**2);
+export const phase=(x,t,l,v)=>TAU*(x-positive(v,'Speed')*t)/positive(l,'Wavelength');
+export const displacement=(x,t,l,v,a)=>clamp(a,0,.9)*l/TAU*Math.sin(phase(x,t,l,v));
+export const density=(x,t,l,v,a,base=5)=>base-clamp(a,0,.9)*base*Math.cos(phase(x,t,l,v));
+export const densityGraph=(x,t,l,v,a,base=5)=>base+a*Math.cos(phase(x,t,l,v));
+export const NOTES=['Sa','Re','Ga','Ma','Pa','Dha','Ni','Sa↑'];
+export const noteFreq=(base,i)=>positive(base,'Base')*2**([0,2,4,5,7,9,11,12][i]/12);
+export const MEDIUM={Air:340,Water:1500,Steel:5000};
+export const earTimes=(distance,angle,separation,v=340)=>{const r=angle*Math.PI/180,x=distance*Math.sin(r),y=distance*Math.cos(r),left=Math.hypot(x+separation/2,y),right=Math.hypot(x-separation/2,y);return {x,y,left,right,tL:travel(left,v),tR:travel(right,v),delta:travel(right,v)-travel(left,v)}};
+export const reflected=(d,n)=>{const norm=Math.hypot(...n);positive(norm,'Normal');const u=n.map(x=>x/norm),dot=d[0]*u[0]+d[1]*u[1];return d.map((x,i)=>x-2*dot*u[i])};
+export function roomPaths(p){const L=p.width,W=p.depth,s=[L*p.source,W*.45],r=[L*p.receiver,W*.65],abs=1-(1-p.absorption)*(p.curtains==='Present'?.55:1)*(p.seats==='Occupied'?.75:1),out=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=i*L+(Math.abs(i)%2?L-s[0]:s[0]),y=j*W+(Math.abs(j)%2?W-s[1]:s[1]),dist=Math.hypot(x-r[0],y-r[1]),order=Math.abs(i)+Math.abs(j);out.push({order,distance:dist,delay:dist/340,amplitude:Math.sqrt((1-abs)**order)/Math.max(1,dist)})}return out.sort((a,b)=>a.delay-b.delay)}
+export const harmonic=(cycles,amps)=>amps.reduce((s,a,i)=>s+a*Math.sin(TAU*(i+1)*cycles),0)/Math.max(1,amps.reduce((s,a)=>s+Math.abs(a),0));
+export const samples=(end,fn,n=100)=>Array.from({length:n+1},(_,i)=>{const x=end*i/n;return [x,fn(x)]});

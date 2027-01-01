@@ -1,0 +1,71 @@
+/* Deterministic astronomical animations for Class 7 Science — Chapter 12 */
+
+@keyframes c7s12-spin-ccw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes c7s12-spin-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes c7s12-twinkle {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes c7s12-boat-drift {
+  0% { transform: translateX(-80px); }
+  100% { transform: translateX(80px); }
+}
+
+@keyframes c7s12-shore-back {
+  0% { transform: translateX(80px); }
+  100% { transform: translateX(-80px); }
+}
+
+@keyframes c7s12-pendulum {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(18deg); }
+}
+
+.c7s12-spin-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c7s12-spin-ccw 10s linear infinite;
+}
+
+.c7s12-spin-cw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c7s12-spin-cw 10s linear infinite;
+}
+
+.c7s12-twinkle {
+  animation: c7s12-twinkle 2.8s ease-in-out infinite;
+}
+
+.c7s12-boat {
+  animation: c7s12-boat-drift 4s ease-in-out infinite alternate;
+}
+
+.c7s12-shore {
+  animation: c7s12-shore-back 4s ease-in-out infinite alternate;
+}
+
+.c7s12-pendulum {
+  transform-origin: 0px 0px;
+  animation: c7s12-pendulum 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c7s12-spin-ccw,
+  .c7s12-spin-cw,
+  .c7s12-twinkle,
+  .c7s12-boat,
+  .c7s12-shore,
+  .c7s12-pendulum {
+    animation: none !important;
+  }
+}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Bot, ClipboardCheck, Compass, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Bot, ClipboardCheck, Compass, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { TodayPanel } from '../../components/shared/TodayPanel';
@@ -16,6 +16,7 @@ export const Batch2Home: React.FC = () => {
   const classActivities = activitiesForClass(currentClass);
   const shortcuts = [
     { to: '/batch2/activities', label: 'Chapter activities', description: `${classActivities.length} guided practices for Class ${currentClass}`, icon: Compass, iconClass: 'bg-sky-50 text-sky-700' },
+    ...(hasFeature('virtual_labs') ? [{ to: '/batch2/simulations', label: 'Simulations', description: 'Move things and see how Maths and Science work', icon: SlidersHorizontal, iconClass: 'bg-emerald-50 text-emerald-700' }] : []),
     ...(hasFeature('ai_tutor') ? [{ to: '/batch2/chat', label: 'Doubt tutor', description: 'Get help using your school books', icon: Bot, iconClass: 'bg-cyan-50 text-cyan-700' }] : []),
     { to: '/batch2/exams', label: 'Exams & mocks', description: 'View assigned papers and results', icon: ClipboardCheck, iconClass: 'bg-amber-50 text-amber-700' },
   ];

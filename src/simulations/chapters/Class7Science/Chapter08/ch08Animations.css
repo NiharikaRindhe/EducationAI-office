@@ -1,0 +1,83 @@
+/* Deterministic motion utilities for Class 7 Science — Chapter 8 */
+
+@keyframes c7s8-swing-fast {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+
+@keyframes c7s8-swing-med {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+
+@keyframes c7s8-swing-slow {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+
+@keyframes c7s8-flow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes c7s8-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+
+@keyframes c7s8-drop {
+  0% { transform: translateY(-6px); opacity: 0.25; }
+  50% { opacity: 1; }
+  100% { transform: translateY(16px); opacity: 0.2; }
+}
+
+@keyframes c7s8-glide-right {
+  0% { transform: translateX(0px); }
+  100% { transform: translateX(300px); }
+}
+
+.c7s8-swing-fast {
+  transform-origin: 0px 0px;
+  animation: c7s8-swing-fast 1.0s ease-in-out infinite;
+}
+
+.c7s8-swing-med {
+  transform-origin: 0px 0px;
+  animation: c7s8-swing-med 1.6s ease-in-out infinite;
+}
+
+.c7s8-swing-slow {
+  transform-origin: 0px 0px;
+  animation: c7s8-swing-slow 2.0s ease-in-out infinite;
+}
+
+.c7s8-flow {
+  stroke-dasharray: 6 6;
+  animation: c7s8-flow 1s linear infinite;
+}
+
+.c7s8-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c7s8-pulse 0.85s ease-in-out infinite;
+}
+
+.c7s8-drop {
+  animation: c7s8-drop 1s linear infinite;
+}
+
+.c7s8-glide {
+  animation: c7s8-glide-right 3.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c7s8-swing-fast,
+  .c7s8-swing-med,
+  .c7s8-swing-slow,
+  .c7s8-flow,
+  .c7s8-pulse,
+  .c7s8-drop,
+  .c7s8-glide {
+    animation: none !important;
+  }
+}

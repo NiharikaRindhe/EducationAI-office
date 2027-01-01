@@ -1,0 +1,27 @@
+export const range=n=>Array.from({length:n},(_,i)=>i);
+export const mod=(n,d)=>{if(!Number.isInteger(d)||d<=0)throw Error('Positive integer divisor required');return ((n%d)+d)%d;};
+export const delta=(a,b,m,n)=>a*n+b*m+m*n;
+export const gcd=(a,b)=>b===0n?(a<0n?-a:a):gcd(b,a%b);
+export function rat(n,d=1n){n=BigInt(n);d=BigInt(d);if(!d)throw Error('Zero denominator');if(d<0n){n=-n;d=-d;}const g=gcd(n,d);return [n/g,d/g];}
+const add=(a,b)=>rat(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
+const mul=(a,b)=>rat(a[0]*b[0],a[1]*b[1]);
+export const term=(n,d=1,vars='')=>({c:rat(n,d),key:[...vars].sort().join('')});
+export function combine(terms){const m=new Map();for(const t of terms)m.set(t.key,add(m.get(t.key)||rat(0),t.c));return [...m].filter(([,c])=>c[0]!==0n).sort(([a],[b])=>b.length-a.length||a.localeCompare(b)).map(([key,c])=>({key,c}));}
+export const multiply=(a,b)=>a.flatMap(x=>b.map(y=>({key:[...x.key+y.key].sort().join(''),c:mul(x.c,y.c)})));
+const supers='⁰¹²³⁴⁵⁶⁷⁸⁹';export const sup=n=>String(n).split('').map(c=>supers[Number(c)]||c).join('');
+export function monomial(key){return [...new Set(key)].map(k=>{const n=[...key].filter(x=>x===k).length;return k+(n>1?sup(n):'');}).join('');}
+export function fmtTerm(t,abs=false){const [n,d]=t.c,v=n<0n?-n:n;return (abs||n>=0n?'':'−')+((v===d&&t.key)?'':d===1n?String(v):`${v}/${d}`)+monomial(t.key);}
+export function polynomial(ts){return combine(ts).map((t,i)=>(i?(t.c[0]<0n?' − ':' + '):(t.c[0]<0n?'−':''))+fmtTerm(t,true)).join('')||'0';}
+export const equivalent=(a,b)=>polynomial(a)===polynomial(b);
+// Bounded polynomial grammar; no executable input. Variables are single lowercase letters.
+export function parsePolynomial(s){if(typeof s!=='string'||s.length>120)throw Error('Expression too long');s=s.replace(/−/g,'-').replace(/×/g,'*').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\s/g,'');const t=s.match(/\d+|[a-z]|[+*/^()-]/g)||[];if(t.join('')!==s||t.length>100)throw Error('Unsupported token');let i=0,depth=0;const neg=a=>a.map(x=>({...x,c:rat(-x.c[0],x.c[1])}));const times=(a,b)=>{if(a.length*b.length>2000)throw Error('Too many terms');const r=combine(multiply(a,b));if(r.some(x=>x.key.length>12))throw Error('Degree limit');return r;};function atom(){if(++depth>25)throw Error('Nesting limit');const z=t[i++];let r;if(z==='('){r=expr();if(t[i++]!==')')throw Error('Missing parenthesis');}else if(/^\d+$/.test(z||''))r=[term(BigInt(z))];else if(/^[a-z]$/.test(z||''))r=[term(1,1,z)];else throw Error('Expected term');depth--;return r;}function power(){let r=atom();if(t[i]==='^'){i++;const z=t[i++];if(!/^\d+$/.test(z||'')||Number(z)>8)throw Error('Power limit');const a=r;r=[term(1)];for(let j=0;j<Number(z);j++)r=times(r,a);}return r;}function unary(){if(t[i]==='-'){i++;return neg(unary());}if(t[i]==='+'){i++;return unary();}return power();}function prod(){let r=unary();while(i<t.length){const z=t[i];if(z==='*'||z==='/'||/^(\d+|[a-z]|\()$/.test(z)){if(z==='*'||z==='/')i++;const b=unary();if(z==='/'){const q=combine(b);if(q.length!==1||q[0].key||!q[0].c[0])throw Error('Only nonzero constant division');r=times(r,[{key:'',c:rat(q[0].c[1],q[0].c[0])}]);}else r=times(r,b);}else break;}return r;}function expr(){let r=prod();while(t[i]==='+'||t[i]==='-'){const z=t[i++],b=prod();r=combine([...r,...(z==='-'?neg(b):b)]);}return r;}const r=expr();if(i!==t.length)throw Error('Unexpected token');return combine(r);}
+export function digitWork(n,k,sign){if(!/^\d{1,12}$/.test(n)||![1,2,3].includes(k)||![1,-1].includes(sign))throw Error('Invalid input');const a=BigInt(n)*10n**BigInt(k),b=BigInt(n),width=Math.max(String(a).length,String(b).length)+1;const A=String(a).padStart(width,'0'),B=String(b).padStart(width,'0');let carry=0;const steps=[];for(let i=width-1;i>=0;i--){const x=+A[i],y=+B[i],incoming=carry,total=x+sign*y+carry;const digit=mod(total,10);carry=Math.floor(total/10);steps.push({i,x,y,incoming,total,digit,carry});}return {A,B,steps,result:String(a+BigInt(sign)*b)};}
+export function patternCells(kind,n){const size=kind==='circle'?n+1:kind==='frame'||kind==='yellow'?n+2:n+1;const cells=[];for(let y=0;y<size;y++)for(let x=0;x<size;x++){if(kind==='circle'&&x===size-1&&y===size-1)continue;if(kind==='frame'&&x>0&&y>0&&x<size-1&&y<size-1)continue;cells.push([x,y]);}if(kind==='blue')for(let x=0;x<n;x++)cells.push([x,size]);return cells;}
+export const coinKey=(i,j)=>`${i},${j}`;
+export function upright(n){return range(n).flatMap(i=>range(n-i).map(j=>coinKey(i,j)));}
+export function inverted(n,u,v){return upright(n).map(k=>{const [i,j]=k.split(',').map(Number);return coinKey(u-i,v-j);});}
+export function optimum(n){const U=new Set(upright(n));let max=-1,targets=[];for(let u=0;u<=2*(n-1);u++)for(let v=0;v<=2*(n-1);v++){const overlap=inverted(n,u,v).filter(k=>U.has(k)).length;if(overlap>max){max=overlap;targets=[];}if(overlap===max)targets.push([u,v]);}return {moves:U.size-max,overlap:max,targets};}
+export function newCoin(n){const best=optimum(n),[u,v]=best.targets[0];return {n,u,v,coins:upright(n),history:[],selected:null};}
+export function moveCoin(g,to){if(!g.coins.includes(g.selected)||g.coins.includes(to)||!inverted(g.n,g.u,g.v).includes(to))return g;return {...g,coins:g.coins.map(k=>k===g.selected?to:k),selected:null,history:[...g.history,g.coins]};}
+export function undoCoin(g){return g.history.length?{...g,coins:g.history[g.history.length-1],history:g.history.slice(0,-1),selected:null}:g;}
+export const coinSolved=g=>inverted(g.n,g.u,g.v).every(k=>g.coins.includes(k));

@@ -1,6 +1,6 @@
 import React, { useEffect, Suspense, useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Beaker, BookOpen, Bot, ClipboardCheck, Files, House, User, Maximize2, Minimize2 } from 'lucide-react';
+import { Beaker, BookOpen, Bot, ClipboardCheck, Files, House, User, Maximize2, Minimize2, SlidersHorizontal } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth, type FeatureKey } from '../../context/AuthContext';
 import { Sidebar, NavItem } from '../../components/shared/Sidebar';
@@ -41,6 +41,7 @@ export const Batch3Layout: React.FC = () => {
   // This is presentation only; each route's API is gated independently.
   const navItems: NavItem[] = ([
     { href: '/batch3/home', label: 'Home', iconName: 'home', icon: House },
+    { href: '/batch3/simulations', label: 'Simulations', iconName: 'animation', icon: SlidersHorizontal, feature: 'virtual_labs' },
     { href: '/batch3/labs', label: 'Science Labs', iconName: 'science', icon: Beaker, feature: 'virtual_labs' },
     ...(PDF_SIMULATOR_ENABLED
       ? [{ href: '/batch3/reader', label: 'PDF Simulator', iconName: 'auto_stories', icon: BookOpen, feature: 'pdf_simulator' as const }]
@@ -60,6 +61,7 @@ export const Batch3Layout: React.FC = () => {
     if (path.includes('/labs/physics')) return { title: 'Physics Lab', sub: `Interactive physics simulators for Class ${currentClass}.` };
     if (path.includes('/labs/chemistry')) return { title: 'Chemistry Lab', sub: 'Balance reactions, craft compounds, and run the free lab.' };
     if (path.includes('/labs/biology')) return { title: 'Biology Lab', sub: `NCERT diagrams and recall quizzes for Class ${currentClass}.` };
+    if (path.includes('/simulations')) return { title: 'Simulations', sub: `Try out the ideas in your Class ${currentClass} Maths and Science books.` };
     if (path.includes('/reader')) return { title: 'PDF Simulator', sub: 'Interactive simulations from your textbooks.' };
     if (path.includes('/chat')) return { title: 'AI Doubt Tutor', sub: 'Ask questions from your class textbooks and get source-backed explanations.' };
     if (path.includes('/exams')) return { title: 'Practice Exams', sub: 'CBSE Board exam pattern mock tests.' };

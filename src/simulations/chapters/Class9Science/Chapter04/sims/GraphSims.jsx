@@ -1,0 +1,2 @@
+import {Graph,Label} from './MotionKit.jsx';
+export function GraphScene({data,placed,onPlot}){const count=data.graphs.length;return <g>{data.graphs.map((g,i)=><Graph key={i} g={g} x={count===2?42+i*314:46} y={185} w={count===2?260:548} h={115} t={data.t} placed={placed} onPlot={onPlot}/>)}{count===0&&data.metrics.slice(0,4).map(([k,v,u],i)=><g key={k}><Label x={i%2?470:170} y={252+Math.floor(i/2)*40} size={11}>{k}</Label><Label x={i%2?470:170} y={269+Math.floor(i/2)*40} size={15} color="#0f766e">{v} {u}</Label></g>)}</g>}

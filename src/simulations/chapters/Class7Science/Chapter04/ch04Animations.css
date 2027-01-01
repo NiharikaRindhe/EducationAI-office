@@ -1,0 +1,61 @@
+/* Deterministic motion utilities for Class 7 Science — Chapter 4 */
+
+@keyframes c7s4-hammer {
+  0%, 100% { transform: rotate(-28deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes c7s4-flow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes c7s4-ring {
+  0% { transform: scale(0.75); opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+@keyframes c7s4-glow {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+@keyframes c7s4-heat {
+  0%, 100% { transform: translateY(0px); opacity: 0.45; }
+  50% { transform: translateY(-6px); opacity: 0.95; }
+}
+
+.c7s4-hammer {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: c7s4-hammer 1.2s ease-in-out infinite;
+}
+
+.c7s4-flow {
+  stroke-dasharray: 6 6;
+  animation: c7s4-flow 1.2s linear infinite;
+}
+
+.c7s4-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c7s4-ring 1.3s ease-out infinite;
+}
+
+.c7s4-glow {
+  animation: c7s4-glow 1.6s ease-in-out infinite;
+}
+
+.c7s4-heat {
+  animation: c7s4-heat 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c7s4-hammer,
+  .c7s4-flow,
+  .c7s4-ring,
+  .c7s4-glow,
+  .c7s4-heat {
+    animation: none !important;
+  }
+}

@@ -3,7 +3,7 @@ import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useAuth, type FeatureKey } from '../../context/AuthContext';
 import { Sidebar, NavItem } from '../../components/shared/Sidebar';
-import { Beaker, BookOpen, Bot, ClipboardCheck, Compass, House, User } from 'lucide-react';
+import { Beaker, BookOpen, Bot, ClipboardCheck, Compass, House, User, SlidersHorizontal } from 'lucide-react';
 import { TopBar } from '../../components/shared/TopBar';
 import { hasLabs } from '../../lib/labAccess';
 
@@ -39,6 +39,7 @@ export const Batch2Layout: React.FC = () => {
   const navItems: NavItem[] = ([
     { href: '/batch2/home', label: 'Home', iconName: 'home', icon: House },
     { href: '/batch2/activities', label: 'Activities', iconName: 'extension', icon: Compass },
+    { href: '/batch2/simulations', label: 'Simulations', iconName: 'animation', icon: SlidersHorizontal, feature: 'virtual_labs' },
     { href: '/batch2/chat', label: 'AI Doubt Tutor', iconName: 'chat', icon: Bot, feature: 'ai_tutor' },
     ...(PDF_SIMULATOR_ENABLED
       ? [{ href: '/batch2/reader', label: 'PDF Simulator', iconName: 'auto_stories', icon: BookOpen, feature: 'pdf_simulator' as const }]
@@ -57,6 +58,7 @@ export const Batch2Layout: React.FC = () => {
     if (path.includes('/activities')) return { title: 'Activities', sub: 'Practice chapters through focused learning activities.' };
     if (path.includes('/chat')) return { title: 'AI Doubt Tutor', sub: 'Ask questions from your class textbooks and get source-backed explanations.' };
     if (path.includes('/reader')) return { title: 'PDF Simulator', sub: 'Interactive simulations from your textbooks.' };
+    if (path.includes('/simulations')) return { title: 'Simulations', sub: `Try out the ideas in your Class ${currentClass} Maths and Science books.` };
     if (path.includes('/labs')) return { title: 'Science Labs', sub: `Interactive NCERT labs for Class ${currentClass}.` };
     if (path.includes('/exams')) return { title: 'Mock Exams', sub: 'Complete term exams and test your readiness.' };
     if (path.includes('/profile')) return { title: 'Profile & Streak', sub: 'Edit your avatar and review your lab attendance streak.' };

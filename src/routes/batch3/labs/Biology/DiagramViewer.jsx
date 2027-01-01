@@ -44,7 +44,15 @@ function computeImageBounds(nW, nH, cW, cH) {
     top:    padY + (availH - rH) / 2,
     width:  rW,
     height: rH,
+    areaWidth: cW,
   };
+}
+
+/** A label near the edge is moved in just enough to be read in full. */
+function labelLeft(comp, lx, bounds) {
+  const half = (String(comp.label).length * 5.8 + 24) / 2;
+  const wanted = bounds.left + (lx / 100) * bounds.width;
+  return Math.max(half + 4, Math.min(bounds.areaWidth - half - 4, wanted));
 }
 
 // ─── Helper: determine if a component should display a pointer dot & leader line ──
@@ -132,7 +140,7 @@ function StudyLabelChips({ components, bounds, selectedId, hoveredId, onHover, o
     <>
       {components.map((comp) => {
         const [lx, ly] = comp.labelPos || comp.coords || [50, 40];
-        const pxLeft = bounds.left + (lx / 100) * bounds.width;
+        const pxLeft = labelLeft(comp, lx, bounds);
         const pxTop  = bounds.top  + (ly / 100) * bounds.height;
 
         const isSelected = selectedId === comp.id;
@@ -203,7 +211,7 @@ function QuizLabelBoxes({ components, bounds, targetId, solvedIds, inventoryFeed
     <>
       {components.map((comp) => {
         const [lx, ly] = comp.labelPos || comp.coords || [50, 40];
-        const pxLeft = bounds.left + (lx / 100) * bounds.width;
+        const pxLeft = labelLeft(comp, lx, bounds);
         const pxTop  = bounds.top  + (ly / 100) * bounds.height;
 
         const isSolved = solvedSet.has(comp.id);

@@ -1,0 +1,57 @@
+/* Deterministic motion utilities for Class 7 Science — Chapter 5 */
+
+@keyframes c7s5-flow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes c7s5-fizz {
+  0% { transform: translateY(0px) scale(0.75); opacity: 0.9; }
+  100% { transform: translateY(-34px) scale(1.1); opacity: 0; }
+}
+
+@keyframes c7s5-flame {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.08); }
+}
+
+@keyframes c7s5-glow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes c7s5-fall {
+  0% { transform: translateY(-8px); opacity: 0.25; }
+  50% { opacity: 0.95; }
+  100% { transform: translateY(10px); opacity: 0.25; }
+}
+
+.c7s5-flow {
+  stroke-dasharray: 6 6;
+  animation: c7s5-flow 1.2s linear infinite;
+}
+
+.c7s5-fizz-1 { animation: c7s5-fizz 1.2s ease-out infinite; }
+.c7s5-fizz-2 { animation: c7s5-fizz 1.5s ease-out 0.35s infinite; }
+.c7s5-fizz-3 { animation: c7s5-fizz 1.1s ease-out 0.7s infinite; }
+
+.c7s5-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: c7s5-flame 0.9s ease-in-out infinite;
+}
+
+.c7s5-glow { animation: c7s5-glow 1.6s ease-in-out infinite; }
+.c7s5-fall { animation: c7s5-fall 1.4s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .c7s5-flow,
+  .c7s5-fizz-1,
+  .c7s5-fizz-2,
+  .c7s5-fizz-3,
+  .c7s5-flame,
+  .c7s5-glow,
+  .c7s5-fall {
+    animation: none !important;
+  }
+}

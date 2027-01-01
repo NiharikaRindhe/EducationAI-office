@@ -35,6 +35,7 @@ export const TeacherLayout: React.FC = () => {
     ...(PDF_SIMULATOR_ENABLED
       ? [{ href: '/teacher/reader', label: 'PDF Simulator', iconName: 'auto_stories', feature: 'pdf_simulator' as const }]
       : []),
+    { href: '/teacher/simulations', label: 'Simulations', iconName: 'animation', feature: 'virtual_labs' as const },
     { href: '/teacher/labs', label: 'Science Labs', iconName: 'biotech', feature: 'virtual_labs' as const },
     { href: '/teacher/chemistry-questions', label: 'Chemistry Questions', iconName: 'science', feature: 'virtual_labs' as const },
     QUESTION_BANK_NAV ? { href: '/teacher/question-bank', label: 'Question Bank', iconName: 'library_books' } : null,
@@ -53,6 +54,7 @@ export const TeacherLayout: React.FC = () => {
     if (path.includes('/create-exam')) return { title: 'Exam Builder Workspace', sub: 'Build customized quizzes using question types or NCERT question banks.' };
     if (path.includes('/reports')) return { title: 'Class Analytics & Heatmaps', sub: 'Analyze class averages and export final report cards.' };
     if (path.startsWith('/teacher/labs')) return { title: 'Science Labs', sub: "Open any class's labs exactly as its students see them." };
+    if (path.includes('/simulations')) return { title: 'Simulations', sub: 'Maths and Science simulations for every chapter, Classes 5–10. Open one to show it on the board.' };
     if (path.includes('/chemistry-questions')) return { title: 'Chemistry Questions', sub: 'Write reaction questions for the Class 9-10 Chemistry lab. Students see the ones marked for their class.' };
     if (path.includes('/reader')) return { title: 'PDF Simulator', sub: 'Open the simulated NCERT textbooks for the classes you teach.' };
     return { title: 'Teacher Dashboard', sub: 'Tracking classroom engagement, mock scores, and homework progress.' };

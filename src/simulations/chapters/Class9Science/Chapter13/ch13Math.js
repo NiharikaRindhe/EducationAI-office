@@ -1,0 +1,25 @@
+export const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+export const fmt=v=>typeof v==='number'?Number(v.toPrecision(5)).toString():String(v);
+export const sum=a=>Object.values(a).reduce((s,v)=>s+v,0);
+export const rad=d=>d*Math.PI/180;
+export const SIGMA=5.67e-8, OMEGA=7.29e-5;
+function nonnegative(...x){if(x.some(v=>!Number.isFinite(v)||v<0))throw new RangeError('Expected finite nonnegative input')}
+function fraction(x){nonnegative(x);if(x>1)throw new RangeError('Fraction must be 0–1')}
+export function radiation(I,a){nonnegative(I);fraction(a);return {reflected:I*a,absorbed:I*(1-a)}}
+export function solarEnergy(I,area,seconds){nonnegative(I,area,seconds);return I*area*seconds}
+export function heat(Q,m,c){nonnegative(Q,m,c);if(!m||!c)throw new RangeError('Mass and heat capacity must be positive');return Q/(m*c)}
+export function latitude(I,lat){nonnegative(I);if(!Number.isFinite(lat)||Math.abs(lat)>90)throw new RangeError('Latitude');return Math.abs(lat)===90?0:I*Math.cos(rad(lat))}
+export function seasons(lat,day,tilt){if(![lat,day,tilt].every(Number.isFinite)||Math.abs(lat)>66||day<1||day>365||tilt<0||tilt>23.44)throw new RangeError('Solar geometry outside supported range');const delta=tilt*Math.sin(2*Math.PI*(day-81)/365);return {delta,altitude:90-Math.abs(lat-delta),hours:24*Math.acos(clamp(-Math.tan(rad(lat))*Math.tan(rad(delta)),-1,1))/Math.PI}}
+export function greenhouse(S,a,e){nonnegative(S);fraction(a);fraction(e);const absorbed=S*(1-a)/4,surface=absorbed/(1-e/2),back=e*surface/2,space=(1-e)*surface+back;return {absorbed,surface,back,space,temperature:(surface/SIGMA)**.25}}
+export function density(T,S){if(!Number.isFinite(T)||!Number.isFinite(S)||T<5||T>30||S<30||S>40)throw new RangeError('Outside teaching range');return 1025-.2*(T-15)+.75*(S-35)}
+export function coriolis(lat,on=true){if(!Number.isFinite(lat)||Math.abs(lat)>90)throw new RangeError('Latitude');return on?2*OMEGA*Math.sin(rad(lat)):0}
+export function rainBudget(mm,area,infil,retain){nonnegative(mm,area);fraction(infil);fraction(retain);const rain=mm/1000*area,ground=rain*infil,stored=(rain-ground)*retain;return {rain,ground,stored,runoff:rain-ground-stored}}
+export function iceRise(m,a,kind='Land'){nonnegative(m,a);if(!a||!['Land','Floating'].includes(kind))throw new RangeError('Invalid tank');return kind==='Land'?m/(1000*a):0}
+export function hydrogenRatio(p1,p2){if(![p1,p2].every(Number.isFinite))throw new RangeError('pH');return 10**(p1-p2)}
+// Simultaneous transfers: all requests from a source share the available stock proportionally.
+export function transfer(stock,requests){const next={...stock},out={},moves=[];for(const v of Object.values(stock))nonnegative(v);for(const [a,b,n,label] of requests){if(!(a in stock)||!(b in stock)||a===b)throw new RangeError('Invalid reservoir');nonnegative(n);out[a]=(out[a]||0)+n}for(const [a,b,n,label] of requests){const actual=n*(out[a]>stock[a]?stock[a]/out[a]:1);next[a]-=actual;next[b]+=actual;moves.push({a,b,n:actual,label})}for(const k in next)if(next[k]<0&&next[k]>-1e-9)next[k]=0;return {stock:next,moves}}
+export function trajectory(initial,requests,steps){const history=[{stock:{...initial},moves:[]}];for(let i=0;i<steps;i++)history.push(transfer(history[i].stock,requests));return history}
+export function snowBudget(snow,melt,withdraw,q=1){nonnegative(snow,withdraw);fraction(melt);fraction(q);const M=snow*melt*q, taken=Math.min(M,withdraw*q),out=.2*(M-taken);return {snow:snow-M,lake:M-taken-out,withdraw:taken,out,melt:M,grass:clamp((M-taken-out)/80)}}
+export function bloom(p,steps=20){let algae=1,oxygen=8,detritus=0;const h=[{algae,oxygen,detritus}];for(let i=0;i<steps;i++){const grow=p.nutrient*p.growth*1.8*(1-algae/20),dead=algae*(.08+.12*p.decay),decomp=detritus*(.1+.35*p.decay);algae=Math.max(0,algae+Math.max(0,grow)-dead);detritus+=dead-decomp;oxygen=clamp(oxygen+.6*p.air*(8-oxygen)-decomp*1.4-.03*algae,0,8);h.push({algae,oxygen,detritus})}return h}
+// Restricted classroom CSV schema; quoted commas not supported. Reject rather than silently impute.
+export function rainfallCSV(text,station,source){if(!station.trim()||!source.trim())throw new Error('Station and source required');const lines=text.trim().split(/\r?\n/);if(lines.shift()?.trim()!=='date,rainfall_mm')throw new Error('Required header: date,rainfall_mm');const seen=new Set();const rows=lines.map((line,i)=>{const [date,raw,...rest]=line.split(',');const d=new Date(date+'T00:00:00Z'),mm=Number(raw);if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(+d)||d.toISOString().slice(0,10)!==date||raw===undefined||!raw.trim()||!Number.isFinite(mm)||mm<0||rest.length)throw new Error('Invalid row '+(i+2));if(seen.has(date))throw new Error('Duplicate date '+date);seen.add(date);return {date,mm}}).sort((a,b)=>a.date.localeCompare(b.date));if(!rows.length)throw new Error('No rows');let gaps=0;for(let i=1;i<rows.length;i++)gaps+=(Date.parse(rows[i].date)-Date.parse(rows[i-1].date))/86400000-1;return {station,source,rows,gaps,start:rows[0].date,end:rows.at(-1).date,heavy:rows.filter(r=>r.mm>50).length,total:sum(rows.map(r=>r.mm))}}

@@ -1,4 +1,4 @@
-import React, { lazy } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { AuthProvider } from './context/AuthContext';
@@ -126,6 +126,11 @@ import { LabInchargeStudents } from './routes/lab-incharge/Students';
 import { LabInchargeTeachers } from './routes/lab-incharge/Teachers';
 import { LabGate } from './components/shared/LabGate';
 
+// Chapter simulations for Classes 5-10 (src/simulations). Each chapter is a
+// separate download, so nobody pays for the ones they do not open.
+const SimulationsPage = lazy(() => import('./routes/shared/simulations/SimulationsPage').then((m) => ({ default: m.SimulationsPage })));
+const ChapterStage = lazy(() => import('./routes/shared/simulations/ChapterStage').then((m) => ({ default: m.ChapterStage })));
+
 function App() {
   return (
     <ErrorBoundary>
@@ -203,6 +208,7 @@ function App() {
               <Route path="labs/biology" element={<LabGate subject="biology"><BioHub /></LabGate>} />
               <Route path="labs/biology/diagram-hub" element={<LabGate subject="biology"><BiologyModule /></LabGate>} />
               <Route path="labs/*" element={<Navigate to="/batch2/labs" replace />} />
+              <Route path="simulations" element={<Suspense fallback={null}><SimulationsPage /></Suspense>} />
             </Route>
 
             {/* Student Batch 3 (Class 9-10) Dashboard Routes */}
@@ -244,7 +250,21 @@ function App() {
               <Route path="labs/physics/friction" element={<LabGate physicsTab="friction"><FrictionSimulator /></LabGate>} />
               <Route path="labs/physics/sound" element={<LabGate physicsTab="sound"><SoundWaveTank /></LabGate>} />
               <Route path="labs/*" element={<Navigate to="/batch3/labs" replace />} />
+              <Route path="simulations" element={<Suspense fallback={null}><SimulationsPage /></Suspense>} />
             </Route>
+
+            {/* One chapter's simulations. Outside the portal layouts because they use the whole window. */}
+            {(['batch2', 'batch3', 'teacher'] as const).map((portal) => (
+              <Route
+                key={portal}
+                path={`/${portal}/simulations/:chapterKey/:simId?`}
+                element={
+                  <ProtectedRoute allow={[portal === 'teacher' ? 'teacher' : 'student']}>
+                    <Suspense fallback={null}><ChapterStage /></Suspense>
+                  </ProtectedRoute>
+                }
+              />
+            ))}
 
             {/* Teacher Portal Routes */}
             <Route
@@ -285,6 +305,7 @@ function App() {
               <Route path="labs/physics/friction" element={<LabGate physicsTab="friction"><FrictionSimulator /></LabGate>} />
               <Route path="labs/physics/sound" element={<LabGate physicsTab="sound"><SoundWaveTank /></LabGate>} />
               <Route path="labs/*" element={<Navigate to="/teacher/labs" replace />} />
+              <Route path="simulations" element={<Suspense fallback={null}><SimulationsPage /></Suspense>} />
             </Route>
 
             {/* School Admin Portal Routes */}

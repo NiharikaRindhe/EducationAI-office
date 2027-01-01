@@ -1,0 +1,22 @@
+export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+export const fmt=x=>typeof x==='number'?Number(x.toPrecision(6)).toString():String(x);
+const positive=(x,name)=>{if(!Number.isFinite(x)||x<=0)throw RangeError(name+' must be positive');return x};
+const nonnegative=(x,name)=>{if(!Number.isFinite(x)||x<0)throw RangeError(name+' must be nonnegative');return x};
+export const kinetic=(m,v)=>.5*positive(m,'Mass')*v*v;
+export const potential=(m,h,g=10)=>positive(m,'Mass')*positive(g,'Gravity')*h;
+export const work=(segments)=>segments.reduce((s,[f,d])=>s+f*nonnegative(d,'Distance'),0);
+export const power=(w,t)=>w/positive(t,'Time');
+export function brake(m,v,f,t=Infinity){positive(f,'Force');nonnegative(v,'Speed');const a=f/positive(m,'Mass'),end=v/a,q=clamp(t,0,end),speed=Math.max(0,v-a*q),x=v*q-.5*a*q*q;return {end,v:speed,x,K:kinetic(m,speed),thermal:kinetic(m,v)-kinetic(m,speed),distance:v*v/(2*a)};}
+export function fall(m,h,g,t){nonnegative(h,'Height');positive(g,'Gravity');const end=Math.sqrt(2*h/g),q=clamp(t,0,end),y=Math.max(0,h-g*q*q/2),v=g*q;return {end,y,v,K:kinetic(m,v),U:potential(m,y,g),E:potential(m,h,g)};}
+export function toss(m,v,g,t){nonnegative(v,'Speed');positive(g,'Gravity');const end=2*v/g,q=clamp(t,0,end),y=Math.max(0,v*q-g*q*q/2),speed=v-g*q;return {end,y,v:speed,K:kinetic(m,speed),U:potential(m,y,g),E:kinetic(m,v),peak:v*v/(2*g)};}
+export function spring(m,k,x,t){positive(m,'Mass');positive(k,'Stiffness');nonnegative(x,'Compression');const w=Math.sqrt(k/m),end=Math.PI/(2*w),q=clamp(t,0,end),compression=t>=end?0:x*Math.cos(w*q),v=x*w*Math.sin(w*q),U=.5*k*compression**2,K=kinetic(m,v);return {end,compression,v,U,K,E:.5*k*x*x,travel:x-compression+Math.max(0,t-end)*v};}
+// RK4, fixed small time step, damping work tracked independently as an integral.
+export function pendulum(m,L,angle,g,b,t){positive(m,'Mass');positive(L,'Length');positive(g,'Gravity');nonnegative(b,'Damping');nonnegative(t,'Time');let a=angle*Math.PI/180,v=0,Q=0;const E=potential(m,L*(1-Math.cos(a)),g),f=(a,v)=>[v,-g/L*Math.sin(a)-b*v,m*L*L*b*v*v];for(let left=t;left>1e-10;){const h=Math.min(.005,left),k1=f(a,v),k2=f(a+h*k1[0]/2,v+h*k1[1]/2),k3=f(a+h*k2[0]/2,v+h*k2[1]/2),k4=f(a+h*k3[0],v+h*k3[1]);const inc=i=>h*(k1[i]+2*k2[i]+2*k3[i]+k4[i])/6;a+=inc(0);v+=inc(1);Q+=inc(2);left-=h;}return {a,v,U:potential(m,L*(1-Math.cos(a)),g),K:.5*m*L*L*v*v,thermal:Q,E};}
+export function machine(m,h,g,ma,eta=1){positive(ma,'Mechanical advantage');if(!(eta>0&&eta<=1))throw RangeError('Efficiency');const Wout=potential(m,nonnegative(h,'Height'),g),effort=m*g/(ma*eta),travel=ma*h,Win=effort*travel;return {ma,effort,travel,Win,Wout,thermal:Win-Wout};}
+export function ramp(m,h,L,g,mu=0){positive(L,'Length');nonnegative(h,'Height');nonnegative(mu,'Friction');if(h>L)throw RangeError('Height exceeds ramp length');const sin=h/L,cos=Math.sqrt(Math.max(0,1-sin*sin)),effort=m*g*(sin+mu*cos),Wout=potential(m,h,g),Win=effort*L;return {effort,Win,Wout,thermal:Win-Wout,angle:Math.asin(sin)*180/Math.PI,ma:h?L/h:Infinity};}
+export function truck(m,v,angle,R,g,t=Infinity){const a=g*Math.sin(angle*Math.PI/180);return brake(m,v,R+m*a,t);}
+export function collision(m,u,v,e=1){positive(m,'Mass');if(e<0||e>1)throw RangeError('Restitution');const a=((1-e)*u+(1+e)*v)/2,b=((1+e)*u+(1-e)*v)/2;return {a,b,thermal:kinetic(m,u)+kinetic(m,v)-kinetic(m,a)-kinetic(m,b)};}
+// Piecewise straight track, distance in metres, exact constant acceleration on each segment.
+// Stops at first inaccessible point (does not model reverse motion).
+export function coaster(m,g,h,peak,loss){positive(m,'Mass');nonnegative(loss,'Loss');let E=m*g*h,K=0,time=0,s=0;const pts=[[0,h],[10,0],[20,peak],[30,0]],legs=[];for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],len=Math.hypot(x1-x0,y1-y0),slope=(y1-y0)/len,a=-g*slope-loss/m,u=Math.sqrt(Math.max(0,2*K/m));if(u===0&&a<=0)break;let d=len,stopped=false;if(a<0&&u*u+2*a*len<=0){d=u*u/(-2*a);stopped=true}const v=Math.sqrt(Math.max(0,u*u+2*a*d)),dt=2*d/(u+v||1);legs.push({x0,y0,x1,y1,len,d,u,a,t0:time,t1:time+dt,s0:s});time+=dt;s+=d;K=.5*m*v*v;if(stopped)break;}return {E,legs,end:time,pts};}
+export function coasterAt(r,m,g,loss,t){let x=0,y=r.pts[0][1],s=0,v=0;for(const leg of r.legs){const q=clamp(t-leg.t0,0,leg.t1-leg.t0),d=clamp(leg.u*q+.5*leg.a*q*q,0,leg.d);x=leg.x0+(leg.x1-leg.x0)*d/leg.len;y=leg.y0+(leg.y1-leg.y0)*d/leg.len;s=leg.s0+d;v=Math.max(0,leg.u+leg.a*q);if(t<=leg.t1)break}return {x,y,s,v,K:kinetic(m,v),U:potential(m,y,g),thermal:loss*s,E:r.E};}

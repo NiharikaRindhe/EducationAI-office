@@ -1,0 +1,120 @@
+/* Deterministic motion utilities for Class 7 Science — Chapter 7 */
+
+@keyframes c7s7-flow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes c7s7-flow-rev {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 24; }
+}
+
+@keyframes c7s7-vibrate {
+  0%, 100% { transform: translate(0px, 0px); }
+  25% { transform: translate(2.5px, -1.5px); }
+  50% { transform: translate(-2.2px, 1.8px); }
+  75% { transform: translate(1.8px, 1.4px); }
+}
+
+@keyframes c7s7-vibrate-slow {
+  0%, 100% { transform: translate(0px, 0px); }
+  50% { transform: translate(1px, -0.8px); }
+}
+
+@keyframes c7s7-rise {
+  0% { transform: translateY(10px); opacity: 0.15; }
+  45% { opacity: 0.9; }
+  100% { transform: translateY(-28px); opacity: 0; }
+}
+
+@keyframes c7s7-drop {
+  0% { transform: translateY(-8px); opacity: 0.2; }
+  50% { opacity: 0.95; }
+  100% { transform: translateY(16px); opacity: 0.2; }
+}
+
+@keyframes c7s7-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+@keyframes c7s7-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.c7s7-flow {
+  stroke-dasharray: 6 6;
+  animation: c7s7-flow 1.1s linear infinite;
+}
+
+.c7s7-flow-slow {
+  stroke-dasharray: 6 6;
+  animation: c7s7-flow 2.2s linear infinite;
+}
+
+.c7s7-flow-rev {
+  stroke-dasharray: 6 6;
+  animation: c7s7-flow-rev 1.1s linear infinite;
+}
+
+.c7s7-vib-fast {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c7s7-vibrate 0.28s linear infinite;
+}
+
+.c7s7-vib-med {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c7s7-vibrate 0.55s linear infinite;
+}
+
+.c7s7-vib-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c7s7-vibrate-slow 1.1s ease-in-out infinite;
+}
+
+.c7s7-rise-1 { animation: c7s7-rise 1.6s ease-out infinite; }
+.c7s7-rise-2 { animation: c7s7-rise 1.9s ease-out 0.45s infinite; }
+.c7s7-rise-3 { animation: c7s7-rise 1.7s ease-out 0.9s infinite; }
+
+.c7s7-drop-1 { animation: c7s7-drop 1.2s linear infinite; }
+.c7s7-drop-2 { animation: c7s7-drop 1.5s linear 0.35s infinite; }
+.c7s7-drop-3 { animation: c7s7-drop 1.3s linear 0.7s infinite; }
+
+.c7s7-pulse { animation: c7s7-pulse 1.5s ease-in-out infinite; }
+
+.c7s7-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c7s7-spin 2.4s linear infinite;
+}
+
+.c7s7-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c7s7-spin 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c7s7-flow,
+  .c7s7-flow-slow,
+  .c7s7-flow-rev,
+  .c7s7-vib-fast,
+  .c7s7-vib-med,
+  .c7s7-vib-slow,
+  .c7s7-rise-1,
+  .c7s7-rise-2,
+  .c7s7-rise-3,
+  .c7s7-drop-1,
+  .c7s7-drop-2,
+  .c7s7-drop-3,
+  .c7s7-pulse,
+  .c7s7-spin,
+  .c7s7-spin-slow {
+    animation: none !important;
+  }
+}

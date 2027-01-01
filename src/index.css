@@ -516,6 +516,19 @@
   text-transform: none !important;
 }
 
+/* A chapter's simulations fill the window (routes/shared/simulations). */
+.sim-stage {
+  height: 100dvh;
+  overflow: hidden;
+  background: #f5f7f6;
+}
+/* These drawings are placed by a transform attribute, and their animation also
+   sets transform, which replaced the placing: a candle's flame dropped to the
+   candle's foot. Adding keeps both. */
+.sim-stage svg :is(.ch01-particle-osc, .c7s4-hammer, .c7s5-flame, .c7s11-flicker)[transform] {
+  animation-composition: add;
+}
+
 /* ── Lab range sliders ──────────────────────────────────────
    Every Physics simulator drives its variables from range inputs, and the lab
    source styles only the thumb colour (via `currentColor`), assuming the track

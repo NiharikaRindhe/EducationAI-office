@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Beaker, Clock3, Files, Loader2 } from 'lucide-react';
+import { ArrowRight, Beaker, Clock3, Files, Loader2, SlidersHorizontal } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { TodayPanel } from '../../components/shared/TodayPanel';
@@ -16,7 +16,7 @@ export const Batch3Home: React.FC = () => {
   useEffect(() => { api.get<ExamListItem[]>('/student/exams').then(setExams).catch(() => setExams([])); }, []);
   const nextExam = (exams ?? []).find((exam) => exam.state === 'open');
   const resources = [
-    ...(hasFeature('virtual_labs') ? [{ to: '/batch3/labs', label: 'Science labs', detail: 'Run interactive experiments', icon: Beaker }] : []),
+    ...(hasFeature('virtual_labs') ? [{ to: '/batch3/simulations', label: 'Simulations', detail: 'See every chapter in action', icon: SlidersHorizontal }, { to: '/batch3/labs', label: 'Science labs', detail: 'Run interactive experiments', icon: Beaker }] : []),
     { to: '/batch3/pyq', label: 'Past papers', detail: 'Review previous-year questions', icon: Files },
   ];
 
@@ -42,7 +42,7 @@ export const Batch3Home: React.FC = () => {
 
       <section>
         <div className="mb-3"><p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">Study tools</p><h2 className="mt-1 font-display text-xl font-bold text-slate-900">Continue your preparation</h2></div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={`grid gap-3 ${resources.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
           {resources.map((item) => <Link key={item.to} to={item.to} className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md"><div className="flex items-center justify-between"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 group-hover:bg-teal-50 group-hover:text-teal-700"><item.icon size={18} /></span><ArrowRight size={15} className="text-slate-300 group-hover:text-teal-600" /></div><h3 className="mt-4 font-display text-sm font-bold text-slate-900">{item.label}</h3><p className="mt-1 text-xs text-slate-500">{item.detail}</p></Link>)}
         </div>
       </section>

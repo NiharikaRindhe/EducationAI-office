@@ -1,0 +1,8 @@
+import { fmt, radical } from '../bpMath';
+import { Label, TriangleView, colors } from './bpKit';
+import { CutScene, Sim01 } from './ConstructionSims';
+export function Sim07({m,v,hide,scene,poses,selected,onSelect,onDrag,showTarget}){if(!scene)return <Sim01 m={{s:m.a,area:m.a*m.a,double:m.area,quad:4*m.a*m.a}} v={v} hide={hide}/>;return <CutScene scene={scene} poses={poses} selected={selected} onSelect={onSelect} onDrag={onDrag} showTarget={showTarget} hide={hide}/>}
+export function Sim08(props){return <CutScene {...props}/>}
+export function Sim09({m,hide}){return <TriangleView a={m.a} b={m.b} angle={m.angle} rot={m.rot} squares hide={hide} missing="c"/>}
+export function Sim10({m,hide,mode}){return <g><TriangleView a={m.a} b={m.b} rot={m.rot} hide={hide} missing={mode==='missingB'?'b':'c'} box={{x:95,y:60,w:450,h:178}}/><Label x={320} y={263}>{hide?'Identify the side opposite the right angle.':`Measured ≈ ${fmt(mode==='missingB'?m.b:m.c,2)} units (model ruler precision 0.01)`}</Label></g>}
+export function Sim11({m,v,hide}){const seq=m.history.slice(0,Math.max(1,(v.step??4)+1)),max=Math.max(...m.history),w=530/seq.length;return <g>{seq.map((k,i)=>{const ss=126*Math.sqrt(k/max),x=55+i*w+(w-ss)/2;return <g key={k}><rect x={x} y={220-ss} width={ss} height={ss} fill={i?'#ccfbf1':'#e0e7ff'} stroke={colors[i]}/><path d={`M${x} ${220-ss} L${x+ss} 220`} stroke={colors[i]} strokeDasharray="4 3"/><Label x={x+ss/2} y={241} bold>{hide?`${k} × base`:`${fmt(k*m.s*m.s)} units²`}</Label><Label x={x+ss/2} y={257} size={10}>{hide?'':radical(k*m.s*m.s)}</Label></g>;})}<Label x={320} y={70} bold>Combine areas, not side lengths</Label></g>}

@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Loader2, Star } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { AlertTriangle, Loader2, SlidersHorizontal, Star } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { SUBJECT_ORDER, activitiesForClass, activityByGameId, normalizePracticeSubject, type ChapterActivity } from '../../data/activities';
+import { simulationsPath } from '../../simulations/links';
 import { PracticeEngine } from './PracticeEngine';
 
 interface GameProgress {
@@ -20,7 +21,7 @@ interface AttemptResponse {
 
 export const Batch2Activities: React.FC = () => {
   const { currentClass } = useApp();
-  const { refreshUser } = useAuth();
+  const { refreshUser, hasFeature } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [progress, setProgress] = useState<Map<string, GameProgress>>(new Map());
   const [loading, setLoading] = useState(true);
@@ -137,6 +138,9 @@ export const Batch2Activities: React.FC = () => {
     [refreshUser],
   );
 
+  const simulationsFor = (chapterNum: number) =>
+    hasFeature('virtual_labs') ? simulationsPath(currentClass, subject, chapterNum) : null;
+
   const saveErrorToast = saveError && (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl shadow-lg text-white text-sm font-bold bg-rose-500 anim-fade-up">
       <AlertTriangle size={14} className="shrink-0" />
@@ -225,7 +229,15 @@ export const Batch2Activities: React.FC = () => {
                 <span className="shrink-0 w-8 h-8 rounded-lg bg-sky-50 flex items-center justify-center font-display font-black text-xs text-sky-600">
                   {ch.label}
                 </span>
-                <span className="font-display font-bold text-sm text-slate-800">{ch.title}</span>
+                <span className="min-w-0 flex-1 font-display font-bold text-sm text-slate-800">{ch.title}</span>
+                {simulationsFor(ch.chapterNum) && (
+                  <Link
+                    to={simulationsFor(ch.chapterNum)!}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-sky-200 px-3 py-1.5 text-xs font-bold text-sky-700 hover:bg-sky-50"
+                  >
+                    <SlidersHorizontal size={13} aria-hidden="true" /> Simulations
+                  </Link>
+                )}
               </div>
               <div className="flex flex-col gap-2">
                 {ch.activities.map((a) => {

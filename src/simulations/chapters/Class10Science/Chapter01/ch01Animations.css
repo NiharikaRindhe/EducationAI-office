@@ -1,0 +1,304 @@
+/* Smooth deterministic SVG/CSS animations for Chapter 1 simulations.
+   All SVG transforms use transform-box: fill-box so origins stay local to each element. */
+
+@keyframes ch01BubbleRise {
+  0% {
+    transform: translate(0px, var(--ch01-from, 12px)) scale(0.7);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--ch01-drift, 0px), var(--ch01-to, -36px)) scale(1.04);
+    opacity: 0;
+  }
+}
+
+@keyframes ch01FlameOuter {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1) skewX(0deg);
+  }
+  25% {
+    transform: scaleX(0.95) scaleY(1.06) skewX(1.6deg);
+  }
+  50% {
+    transform: scaleX(1.04) scaleY(0.96) skewX(-1.4deg);
+  }
+  75% {
+    transform: scaleX(0.97) scaleY(1.04) skewX(1deg);
+  }
+}
+
+@keyframes ch01FlameInner {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1);
+    opacity: 0.96;
+  }
+  50% {
+    transform: scaleX(0.93) scaleY(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes ch01PlumeSwirl {
+  0% {
+    transform: translate(0px, var(--ch01-from, 8px)) scale(0.72);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(var(--ch01-drift, 4px), var(--ch01-to, -48px)) scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes ch01SteamDrift {
+  0% {
+    transform: translate(0px, var(--ch01-from, 6px)) scale(0.78);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(var(--ch01-drift, 3px), var(--ch01-to, -40px)) scale(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes ch01ParticleOsc {
+  0%, 100% {
+    transform: translate(0px, 0px);
+  }
+  25% {
+    transform: translate(2.2px, -1.8px);
+  }
+  50% {
+    transform: translate(-1.8px, 2px);
+  }
+  75% {
+    transform: translate(1.4px, 1.4px);
+  }
+}
+
+@keyframes ch01PrecipitateSettle {
+  0% {
+    transform: translate(0px, var(--ch01-from, -22px)) scale(0.8);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(0px, var(--ch01-to, 0px)) scale(1);
+    opacity: 0.92;
+  }
+}
+
+@keyframes ch01AshFall {
+  0% {
+    transform: translate(0px, var(--ch01-from, -10px)) rotate(0deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate(var(--ch01-drift, 4px), var(--ch01-to, 36px)) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ch01HeatShimmer {
+  0% {
+    transform: translateY(var(--ch01-from, 2px)) scaleX(1);
+    opacity: 0.15;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(var(--ch01-to, -28px)) scaleX(1.08);
+    opacity: 0;
+  }
+}
+
+@keyframes ch01MeniscusRipple {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1);
+  }
+  50% {
+    transform: scaleX(1.015) scaleY(0.88);
+  }
+}
+
+@keyframes ch01Drip {
+  0% {
+    transform: translateY(-4px) scale(0.8);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  80% {
+    transform: translateY(18px) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(24px) scale(0.75);
+    opacity: 0;
+  }
+}
+
+@keyframes ch01FlowDash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes ch01RayTravel {
+  to {
+    stroke-dashoffset: -49;
+  }
+}
+
+@keyframes ch01GlowPulse {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.96;
+  }
+}
+
+@keyframes ch01FloatSlow {
+  0%, 100% {
+    transform: translate(0px, 0px);
+  }
+  50% {
+    transform: translate(0px, -4.5px);
+  }
+}
+
+.ch01-bubble-rise {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ch01BubbleRise var(--ch01-dur, 2.2s) ease-in infinite;
+  animation-delay: var(--ch01-delay, 0s);
+}
+
+.ch01-flame-outer {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: ch01FlameOuter 1.15s ease-in-out infinite;
+}
+
+.ch01-flame-inner {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: ch01FlameInner 0.75s ease-in-out infinite;
+}
+
+.ch01-plume-swirl {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ch01PlumeSwirl var(--ch01-dur, 2.8s) ease-out infinite;
+  animation-delay: var(--ch01-delay, 0s);
+}
+
+.ch01-steam-drift {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ch01SteamDrift var(--ch01-dur, 2.6s) ease-out infinite;
+  animation-delay: var(--ch01-delay, 0s);
+}
+
+.ch01-particle-osc {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ch01ParticleOsc var(--ch01-dur, 2.4s) ease-in-out infinite;
+  animation-delay: var(--ch01-delay, 0s);
+}
+
+.ch01-precipitate-settle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ch01PrecipitateSettle var(--ch01-dur, 2.6s) ease-in forwards;
+  animation-delay: var(--ch01-delay, 0s);
+}
+
+.ch01-ash-fall {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ch01AshFall var(--ch01-dur, 2.5s) ease-in infinite;
+  animation-delay: var(--ch01-delay, 0s);
+}
+
+.ch01-heat-shimmer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ch01HeatShimmer var(--ch01-dur, 1.8s) ease-out infinite;
+  animation-delay: var(--ch01-delay, 0s);
+}
+
+.ch01-meniscus-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ch01MeniscusRipple 2.2s ease-in-out infinite;
+}
+
+.ch01-drip {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ch01Drip var(--ch01-dur, 1.6s) ease-in infinite;
+  animation-delay: var(--ch01-delay, 0s);
+}
+
+.ch01-flow-dash {
+  stroke-dasharray: 8 6;
+  animation: ch01FlowDash var(--ch01-dur, 1.2s) linear infinite;
+}
+
+.ch01-ray-travel {
+  stroke-dasharray: 9 40;
+  stroke-linecap: round;
+  animation: ch01RayTravel var(--ch01-dur, 1.15s) linear infinite;
+}
+
+.ch01-glow-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ch01GlowPulse var(--ch01-dur, 2.4s) ease-in-out infinite;
+}
+
+.ch01-float-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ch01FloatSlow var(--ch01-dur, 2.8s) ease-in-out infinite;
+  animation-delay: var(--ch01-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch01-bubble-rise,
+  .ch01-flame-outer,
+  .ch01-flame-inner,
+  .ch01-plume-swirl,
+  .ch01-steam-drift,
+  .ch01-particle-osc,
+  .ch01-precipitate-settle,
+  .ch01-ash-fall,
+  .ch01-heat-shimmer,
+  .ch01-meniscus-ripple,
+  .ch01-drip,
+  .ch01-flow-dash,
+  .ch01-ray-travel,
+  .ch01-glow-pulse,
+  .ch01-float-slow {
+    animation: none !important;
+  }
+}

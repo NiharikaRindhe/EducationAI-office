@@ -1,0 +1,63 @@
+/* Deterministic motion utilities for Class 7 Science — Chapter 9 */
+
+@keyframes c7s9-flow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes c7s9-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.78; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes c7s9-breathe-slow {
+  0%, 100% { transform: scale(0.94); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes c7s9-breathe-fast {
+  0%, 100% { transform: scale(0.92); }
+  50% { transform: scale(1.1); }
+}
+
+@keyframes c7s9-bubble {
+  0% { transform: translateY(0px); opacity: 0.85; }
+  100% { transform: translateY(-34px); opacity: 0; }
+}
+
+.c7s9-flow {
+  stroke-dasharray: 6 6;
+  animation: c7s9-flow 1.2s linear infinite;
+}
+
+.c7s9-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c7s9-pulse 1.4s ease-in-out infinite;
+}
+
+.c7s9-breathe-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c7s9-breathe-slow 3.2s ease-in-out infinite;
+}
+
+.c7s9-breathe-fast {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c7s9-breathe-fast 1.2s ease-in-out infinite;
+}
+
+.c7s9-bubble-1 { animation: c7s9-bubble 1.4s ease-out infinite; }
+.c7s9-bubble-2 { animation: c7s9-bubble 1.7s ease-out 0.5s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .c7s9-flow,
+  .c7s9-pulse,
+  .c7s9-breathe-slow,
+  .c7s9-breathe-fast,
+  .c7s9-bubble-1,
+  .c7s9-bubble-2 {
+    animation: none !important;
+  }
+}

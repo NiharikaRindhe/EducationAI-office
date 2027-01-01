@@ -1,0 +1,8 @@
+import React from 'react';
+import {C,Label,Choices,TextInput} from './mathKit';
+import {range} from '../ch05Math';
+export function Digits({value,onChange,label='Number'}){return <TextInput label={label} value={value} maxLength={9} onChange={s=>{if(/^\d{0,9}$/.test(s))onChange(s);}}/>;}
+export function Cards({items,x=30,y=80,w=70,h=48,gap=8,cols=7}){return <g>{items.map((o,i)=>{const a=typeof o==='object'?o:{text:o},X=x+(i%cols)*(w+gap),Y=y+Math.floor(i/cols)*(h+gap);return <g key={i}><rect x={X} y={Y} width={w} height={h} rx="6" fill={a.fill||C.paper} stroke={a.color||C.line}/><Label x={X+w/2} y={Y+(a.sub!==undefined?19:h/2+5)} size={a.size||15} color={a.color||C.ink} bold>{a.text}</Label>{a.sub!==undefined&&<Label x={X+w/2} y={Y+h-8} size={11}>{a.sub}</Label>}</g>;})}</g>;}
+export function Dots({n,x=35,y=80,group=4,max=48,color=C.teal}){return <g>{range(Math.min(n,max)).map(i=><circle key={i} cx={x+i%group*18} cy={y+Math.floor(i/group)*18} r="6.5" fill={color}/>)}{n>max&&<Label x={x} y={y+Math.ceil(max/group)*18+5} anchor="start">+ {n-max} more</Label>}</g>;}
+export function NumberLine({items,x=35,y=145,width=570}){const step=width/Math.max(1,items.length-1);return <g><line x1={x} x2={x+width} y1={y} y2={y} stroke={C.line} strokeWidth="2"/>{items.map((o,i)=><g key={i}><circle cx={x+i*step} cy={y} r={o.active?9:4} fill={o.active?C.teal:C.line}/><Label x={x+i*step} y={y+25} size={items.length>15?10:13} bold={o.active} color={o.active?C.teal:C.muted}>{o.n}</Label>{o.active&&<Label x={x+i*step} y={y-17} size={10}>✓</Label>}</g>)}</g>;}
+export function Pick({label,value,onChange,min=0,max=9,step=1}){return <Choices label={label} value={value} onChange={onChange} options={range(Math.floor((max-min)/step)+1).map(i=>min+i*step)}/>;}

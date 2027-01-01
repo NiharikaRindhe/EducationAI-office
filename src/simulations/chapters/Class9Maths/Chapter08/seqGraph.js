@@ -1,0 +1,4 @@
+// Same equal-axis coordinate transform as Class 9 Chapter 1 cgMath.js; copied locally for standalone chapter integration.
+export function transform(bounds,frame={x:22,y:35,w:384,h:284}){const [xmin,xmax,ymin,ymax]=bounds;const s=Math.min(frame.w/(xmax-xmin),frame.h/(ymax-ymin));const left=frame.x+(frame.w-s*(xmax-xmin))/2,top=frame.y+(frame.h-s*(ymax-ymin))/2;return {s,left,top,w:s*(xmax-xmin),h:s*(ymax-ymin),X:x=>left+(x-xmin)*s,Y:y=>top+(ymax-y)*s,inv:(x,y)=>[xmin+(x-left)/s,ymax-(y-top)/s]};}
+// Clip infinite y=ax+b to rectangular mathematical bounds.
+export function lineSegment(a,b,[xmin,xmax,ymin,ymax]){const p=[];const add=(x,y)=>{if(x>=xmin-1e-8&&x<=xmax+1e-8&&y>=ymin-1e-8&&y<=ymax+1e-8&&!p.some(q=>Math.hypot(q[0]-x,q[1]-y)<1e-7))p.push([x,y]);};add(xmin,a*xmin+b);add(xmax,a*xmax+b);if(a!==0){add((ymin-b)/a,ymin);add((ymax-b)/a,ymax);}return p.length>=2?p.slice(0,2):[];}
