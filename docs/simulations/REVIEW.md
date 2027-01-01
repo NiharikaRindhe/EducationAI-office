@@ -33,7 +33,6 @@ Everything is in one folder: `src/simulations`.
 | 172 | Class 10 Science, Light | Ray names were hidden behind boxes, and the seven colour names were printed on top of each other | They can be read |
 | 173 | Class 10 Science, Human Eye | A ray's arrow was missing, and programmer's words ("Zero NaN") were on the screen | Fixed |
 | 174 | Class 9 Science notebooks | Notes were kept for the computer, not the student, so the next child could read them | Each account has its own |
-| 175 | Biology lab | All 33 pictures were missing. They were in this repository | They load, once uploaded to your server (see below) |
 | 176 | Biology lab | Long labels were cut off at the edge | They fit |
 
 ## What was tested
@@ -50,6 +49,7 @@ Ask a subject teacher to go through each chapter before it is used in class.
 
 | No. | What | What it needs |
 |---|---|---|
+| 10 | The Biology lab's 33 pictures were missing. They are in the simulations repository, and were tested on a local copy | Upload them to your server once (see below) |
 | 177 | Class 10 Science, chapter 13 (Our Environment) has no simulations | They have to be made |
 | 178 | In about 30 simulations a small label touches another | Small drawing changes |
 | 179 | Using a simulation earns no stars, and the teacher can't see who used it | You decide if you want this |
