@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
+import { assertNoOverlap } from './timetable.service.js';
 import { currentAcademicYearForSchool } from '../lib/schoolAcademicYear.js';
 import { writeAuditLog } from './auditLog.service.js';
 
@@ -332,6 +333,17 @@ export async function importTimetable(
   // that row and not the whole file.
   let created = 0;
   for (const p of usable) {
+    try {
+      await assertNoOverlap(schoolId, p);
+    } catch (err) {
+      errors.push({
+        row: p.row,
+        reason: err instanceof ApiError ? err.message : 'Could not check this period',
+        detail: 'Change the times, tick "Replace existing timetable", or remove the row.',
+      });
+      continue;
+    }
+
     const { error } = await supabaseAdmin.from('timetable_slots').insert({
       school_id: schoolId,
       academic_year: year,

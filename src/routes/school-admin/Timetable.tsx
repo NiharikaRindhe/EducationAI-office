@@ -227,7 +227,7 @@ export const SchoolAdminTimetable: React.FC = () => {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-[15px] font-semibold text-slate-800">Lab Timetable Builder</h2>
-          <p className="text-[12px] text-slate-400 mt-0.5">
+          <p className="text-[12px] text-slate-500 mt-0.5">
             Build the weekly period grid per section — assign subject, teacher and lab per period. Conflicts are checked automatically.
           </p>
         </div>
@@ -258,7 +258,7 @@ export const SchoolAdminTimetable: React.FC = () => {
           <div className="w-full max-w-xl rounded-xl bg-white shadow-2xl max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
               <h2 className="text-[15px] font-semibold text-slate-800">Import a timetable</h2>
-              <button onClick={() => setShowImport(false)} className="p-1.5 text-slate-400 hover:text-slate-600 cursor-pointer"><X size={17} /></button>
+              <button onClick={() => setShowImport(false)} className="p-1.5 text-slate-500 hover:text-slate-600 cursor-pointer"><X size={17} /></button>
             </div>
 
             <div className="flex flex-col gap-4 px-6 py-5">
@@ -283,7 +283,7 @@ export const SchoolAdminTimetable: React.FC = () => {
                     />
                     <span>
                       Replace the existing timetable for the classes in this file
-                      <span className="block text-slate-400">
+                      <span className="block text-slate-500">
                         Clears current periods for only those classes first. Leave unticked to add alongside what is already there.
                       </span>
                     </span>
@@ -296,7 +296,7 @@ export const SchoolAdminTimetable: React.FC = () => {
                   )}
 
                   <label className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition ${isImporting ? 'border-slate-200 opacity-60' : 'border-slate-300 hover:border-slate-400'}`}>
-                    {isImporting ? <Loader2 size={22} className="animate-spin text-slate-400" /> : <UploadCloud size={22} className="text-slate-400" />}
+                    {isImporting ? <Loader2 size={22} className="animate-spin text-slate-500" /> : <UploadCloud size={22} className="text-slate-500" />}
                     <span className="text-[13px] font-semibold text-slate-700">
                       {isImporting ? 'Reading the file…' : 'Choose a .csv or .xlsx file'}
                     </span>
@@ -328,7 +328,7 @@ export const SchoolAdminTimetable: React.FC = () => {
                               <td className="px-3 py-2 font-mono text-slate-500">{e.row}</td>
                               <td className="px-3 py-2 text-slate-700">
                                 {e.reason}
-                                {e.detail && <span className="block text-slate-400">{e.detail}</span>}
+                                {e.detail && <span className="block text-slate-500">{e.detail}</span>}
                               </td>
                             </tr>
                           ))}
@@ -365,15 +365,15 @@ export const SchoolAdminTimetable: React.FC = () => {
           blocker, and shouldn't point at a page that isn't there anymore. */}
       {labs.length === 0 && (
         <div className="bg-slate-50 border border-slate-200 text-slate-600 text-[13px] rounded-lg px-4 py-3 flex items-center gap-2">
-          <FlaskConical size={15} className="text-slate-400" /> No computer labs on file for your school — periods can still be scheduled without one.
+          <FlaskConical size={15} className="text-slate-500" /> No computer labs on file for your school — periods can still be scheduled without one.
         </div>
       )}
 
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         {isLoading ? (
-          <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-400" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-500" /></div>
         ) : !selectedSectionId ? (
-          <p className="text-[13px] text-slate-400 text-center py-16">Set up a section first under Classes &amp; Sections.</p>
+          <p className="text-[13px] text-slate-500 text-center py-16">Set up a section first under Classes &amp; Sections.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
@@ -401,12 +401,13 @@ export const SchoolAdminTimetable: React.FC = () => {
                             >
                               <Pencil size={11} className="absolute top-1.5 right-1.5 text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity" />
                               <span className="block text-[12px] font-semibold text-indigo-900 truncate pr-3">{slot.subject}</span>
-                              <span className="block text-[10px] text-indigo-500 truncate">{slot.teacherName ?? 'No teacher'}</span>
-                              <span className="block text-[10px] text-indigo-500 truncate">{slot.labName ?? 'No lab'}</span>
+                              <span className="block text-[11px] text-indigo-500 truncate">{slot.teacherName ?? 'No teacher'}</span>
+                              <span className="block text-[11px] text-indigo-500 truncate">{slot.labName ?? 'No lab'}</span>
                             </button>
                           ) : (
                             <button
                               onClick={() => openCell(d.num, periodNo)}
+                              aria-label={`Add ${d.label}, period ${periodNo}`}
                               className="w-full flex items-center justify-center py-2.5 rounded-lg border border-dashed border-slate-200 text-slate-300 hover:border-slate-300 hover:text-slate-400 transition-colors cursor-pointer"
                             >
                               <Plus size={13} />
@@ -431,9 +432,9 @@ export const SchoolAdminTimetable: React.FC = () => {
                 <h2 className="text-[15px] font-semibold text-slate-800">
                   Class {selectedSection.class_num}-{selectedSection.section_label} · {DAYS.find((d) => d.num === modalCell.dayOfWeek)?.label} · Period {modalCell.periodNo}
                 </h2>
-                <p className="text-[12px] text-slate-400 mt-0.5">{modalCell.slot ? 'Edit this period' : 'Assign this period'}</p>
+                <p className="text-[12px] text-slate-500 mt-0.5">{modalCell.slot ? 'Edit this period' : 'Assign this period'}</p>
               </div>
-              <button onClick={() => setModalCell(null)} className="text-slate-400 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
+              <button onClick={() => setModalCell(null)} className="text-slate-500 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
             </div>
             <form onSubmit={handleSave} className="px-6 py-5 flex flex-col gap-4">
               {formError && (

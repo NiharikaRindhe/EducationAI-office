@@ -64,7 +64,40 @@ async function getSchoolCode(schoolId: string): Promise<string> {
 //  accepted natively. Headers are normalized ("Full Name" ->
 //  "full_name") since real files rarely match the template exactly.
 // ─────────────────────────────────────────────────────────────
-const normalizeHeader = (h: string) => h.trim().toLowerCase().replace(/\s+/g, '_');
+/** What schools call these columns in their own registers. */
+const HEADER_ALIASES: Record<string, string> = {
+  name: 'full_name', fullname: 'full_name', student: 'full_name', student_name: 'full_name', name_of_student: 'full_name',
+  teacher: 'full_name', teacher_name: 'full_name',
+  class: 'class_num', class_no: 'class_num', grade: 'class_num', std: 'class_num', standard: 'class_num',
+  sec: 'section', div: 'section', division: 'section',
+  roll: 'roll_number', roll_no: 'roll_number', rollno: 'roll_number',
+  emp_id: 'employee_id', employee_no: 'employee_id', staff_id: 'employee_id',
+  subject: 'specialization', subjects: 'specialization', classes: 'classes_taught',
+};
+const normalizeHeader = (h: string) => {
+  const key = h.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  return HEADER_ALIASES[key] ?? key;
+};
+
+const ROMAN = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
+
+/** "6", "Class 6", "6th", "VI", "6-A" and "VI B" all name a class. */
+export function readClassCell(raw: string | undefined): { classNum: string; section?: string } {
+  const text = (raw ?? '').trim().replace(/^(class|grade|std\.?|standard)\s*/i, '');
+  const m = text.match(/^(\d{1,2}|[ivx]+)(?:st|nd|rd|th)?(?:[\s\-/]*([a-z]{1,4}))?$/i);
+  if (!m) return { classNum: text };
+  const roman = ROMAN.indexOf(m[1]!.toLowerCase());
+  return { classNum: roman > 0 ? String(roman) : m[1]!, section: m[2]?.toUpperCase() };
+}
+
+/** One clear sentence, instead of the same refusal against every row. */
+function requireColumns(records: Record<string, string>[], columns: Record<string, string>) {
+  if (records.length === 0) throw new ApiError('VALIDATION_ERROR', 'That file has no rows under its heading line.');
+  const missing = Object.entries(columns).filter(([key]) => !records.some((r) => key in r)).map(([, label]) => label);
+  if (missing.length > 0) {
+    throw new ApiError('VALIDATION_ERROR', `The file needs a column for ${missing.join(' and ')}. Check the headings in the first row.`);
+  }
+}
 
 async function bufferToRecords(buffer: Buffer, filename: string): Promise<Record<string, string>[]> {
   const lower = filename.toLowerCase();
@@ -128,12 +161,16 @@ export async function parseStudentSheet(
   scope?: { classNum: number; section: string },
 ): Promise<{ rows: SheetRow<StudentCsvRow>[]; errors: ImportError[] }> {
   const rawRows = await bufferToRecords(buffer, filename);
+  requireColumns(rawRows, { full_name: 'Name', ...(scope ? {} : { class_num: 'Class' }) });
 
   const rows: SheetRow<StudentCsvRow>[] = [];
   const errors: ImportError[] = [];
 
   rawRows.forEach((raw, index) => {
-    const candidate = scope ? { ...raw, class_num: String(scope.classNum), section: scope.section } : raw;
+    const cell = readClassCell(raw.class_num);
+    const candidate = scope
+      ? { ...raw, class_num: String(scope.classNum), section: scope.section }
+      : { ...raw, class_num: cell.classNum, section: raw.section?.trim() || cell.section || undefined };
     const parsed = studentCsvRowSchema.safeParse(candidate);
     if (parsed.success) {
       rows.push({ ...parsed.data, sheetRow: index + 2 });
@@ -150,6 +187,7 @@ export async function parseTeacherSheet(
   filename: string,
 ): Promise<{ rows: SheetRow<TeacherCsvRow>[]; errors: ImportError[] }> {
   const rawRows = await bufferToRecords(buffer, filename);
+  requireColumns(rawRows, { full_name: 'Name' });
 
   const rows: SheetRow<TeacherCsvRow>[] = [];
   const errors: ImportError[] = [];

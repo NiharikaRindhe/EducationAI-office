@@ -120,7 +120,7 @@ export const SchoolAdminContentLibrary: React.FC = () => {
         quotaActionLabel="Raise a ticket to add more"
         footerNote={
           <span className="flex items-start gap-2">
-            <Info size={14} className="mt-px shrink-0 text-slate-400" />
+            <Info size={14} className="mt-px shrink-0 text-slate-500" />
             <span>
               Indexing runs in the background — you can leave this page. A book becomes
               <span className="font-semibold text-emerald-700"> Ready</span> once the tutor can cite it,

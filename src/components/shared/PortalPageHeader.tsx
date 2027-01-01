@@ -59,10 +59,10 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       {icon}
     </div>
     <div className="min-w-0">
-      <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-slate-400">{label}</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">{label}</p>
       <div className="flex items-baseline gap-1.5">
         <p className="text-[14px] font-bold leading-tight tabular-nums text-slate-900">{value}</p>
-        {hint && <span className="truncate text-[10px] text-slate-400">{hint}</span>}
+        {hint && <span className="truncate text-[11px] text-slate-400">{hint}</span>}
       </div>
     </div>
   </div>

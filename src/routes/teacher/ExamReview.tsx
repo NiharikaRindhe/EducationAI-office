@@ -138,7 +138,7 @@ export const TeacherExamReview: React.FC = () => {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <Link to="/teacher/create-exam" className="flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-slate-600">
+        <Link to="/teacher/create-exam" className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-600">
           <ArrowLeft size={14} /> Back to Exams
         </Link>
         <div className="flex gap-2">
@@ -179,12 +179,12 @@ export const TeacherExamReview: React.FC = () => {
             {isLoading ? (
               <div className="flex justify-center py-8"><Loader2 className="animate-spin text-indigo-400" /></div>
             ) : submissions.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-8">No submissions yet.</p>
+              <p className="text-xs text-slate-500 text-center py-8">No submissions yet.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="text-left text-slate-400 font-label-caps text-[9px] border-b border-slate-100">
+                    <tr className="text-left text-slate-500 font-label-caps text-[11px] border-b border-slate-100">
                       <th className="pb-2">Student</th><th className="pb-2">Submitted</th><th className="pb-2">Score</th><th className="pb-2">Review</th><th className="pb-2"></th>
                     </tr>
                   </thead>
@@ -194,7 +194,7 @@ export const TeacherExamReview: React.FC = () => {
                         <td className="py-2.5 font-semibold text-slate-700">
                           {studentName(s)}
                           {s.auto_submitted && (
-                            <span className="ml-2 inline-flex items-center gap-1 text-[9px] font-bold text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded">
+                            <span className="ml-2 inline-flex items-center gap-1 text-[11px] font-bold text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded">
                               <ShieldAlert size={9} /> AUTO-SUBMITTED
                             </span>
                           )}
@@ -236,12 +236,12 @@ export const TeacherExamReview: React.FC = () => {
           {merit === null ? (
             <div className="flex justify-center py-8"><Loader2 className="animate-spin text-indigo-400" /></div>
           ) : merit.length === 0 ? (
-            <p className="text-xs text-slate-400 text-center py-8">No graded submissions yet.</p>
+            <p className="text-xs text-slate-500 text-center py-8">No graded submissions yet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="text-left text-slate-400 font-label-caps text-[9px] border-b border-slate-100">
+                  <tr className="text-left text-slate-500 font-label-caps text-[11px] border-b border-slate-100">
                     <th className="pb-2">Rank</th><th className="pb-2">Student</th><th className="pb-2">Score</th><th className="pb-2">%</th><th className="pb-2">Result</th>
                   </tr>
                 </thead>
@@ -253,7 +253,7 @@ export const TeacherExamReview: React.FC = () => {
                       </td>
                       <td className="py-2.5 font-semibold text-slate-700">
                         {r.fullName}
-                        {!r.isReviewed && <span className="ml-2 text-[9px] font-bold text-amber-500">PENDING REVIEW</span>}
+                        {!r.isReviewed && <span className="ml-2 text-[11px] font-bold text-amber-500">PENDING REVIEW</span>}
                       </td>
                       <td className="py-2.5">{r.totalScore ?? 0}/{r.maxScore ?? 0}</td>
                       <td className="py-2.5 font-bold">{r.percentage}%</td>
@@ -285,10 +285,10 @@ const SubmissionReview: React.FC<{
     <div className="flex flex-col gap-4">
       <div className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <button onClick={onBack} className="p-2 rounded-xl hover:bg-slate-100 text-slate-400 cursor-pointer"><ArrowLeft size={16} /></button>
+          <button onClick={onBack} className="p-2 rounded-xl hover:bg-slate-100 text-slate-500 cursor-pointer"><ArrowLeft size={16} /></button>
           <div>
             <h2 className="font-display font-bold text-lg text-slate-800">{name}</h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Score {detail.submission.total_score ?? '—'}/{detail.submission.max_score ?? '—'}
               {detail.submission.is_reviewed ? ' · fully reviewed' : ' · review pending'}
             </p>
@@ -302,19 +302,19 @@ const SubmissionReview: React.FC<{
         return (
           <div key={a.id} className="bg-white border border-slate-100 rounded-3xl p-5 shadow-sm flex flex-col gap-2.5">
             <p className="text-xs font-semibold text-slate-700">
-              <span className="text-slate-400 mr-1.5">Q{i + 1}.</span>{q?.text}
-              <span className="ml-2 text-[10px] text-slate-400 font-bold uppercase">{q?.type} · {q?.marks} mark{(q?.marks ?? 1) === 1 ? '' : 's'}</span>
+              <span className="text-slate-500 mr-1.5">Q{i + 1}.</span>{q?.text}
+              <span className="ml-2 text-[11px] text-slate-500 font-bold uppercase">{q?.type} · {q?.marks} mark{(q?.marks ?? 1) === 1 ? '' : 's'}</span>
             </p>
             <div className="bg-slate-50 rounded-xl px-3.5 py-2.5 text-xs text-slate-700">
-              <span className="text-[9px] font-label-caps text-slate-400 tracking-wider block mb-1">STUDENT'S ANSWER</span>
-              {a.student_answer ?? (a.selected_option_id ? `Option "${a.selected_option_id.toUpperCase()}"` : <span className="text-slate-400">Not answered</span>)}
+              <span className="text-[11px] font-label-caps text-slate-500 tracking-wider block mb-1">STUDENT'S ANSWER</span>
+              {a.student_answer ?? (a.selected_option_id ? `Option "${a.selected_option_id.toUpperCase()}"` : <span className="text-slate-500">Not answered</span>)}
             </div>
 
             {isObjective ? (
               <p className="text-xs font-bold">
                 {a.is_correct === true && <span className="text-emerald-600">✓ Correct — {a.auto_score} mark{Number(a.auto_score) === 1 ? '' : 's'} (auto-graded)</span>}
                 {a.is_correct === false && <span className="text-rose-500">✗ Incorrect — 0 marks (auto-graded)</span>}
-                {a.is_correct === null && <span className="text-slate-400">Not auto-gradable</span>}
+                {a.is_correct === null && <span className="text-slate-500">Not auto-gradable</span>}
               </p>
             ) : (
               <SubjectiveScorer answer={a} maxMarks={q?.marks ?? 1} onSave={onSave} />
@@ -357,10 +357,10 @@ const SubjectiveScorer: React.FC<{
           </p>
           {answer.ai_feedback && <p className="text-[11px] text-indigo-600/80 mt-1">{answer.ai_feedback}</p>}
           {(answer.ai_covered_points?.length ?? 0) > 0 && (
-            <p className="text-[10px] text-emerald-600 mt-1">Covered: {answer.ai_covered_points!.join('; ')}</p>
+            <p className="text-[11px] text-emerald-600 mt-1">Covered: {answer.ai_covered_points!.join('; ')}</p>
           )}
           {(answer.ai_missing_points?.length ?? 0) > 0 && (
-            <p className="text-[10px] text-rose-500 mt-0.5">Missing: {answer.ai_missing_points!.join('; ')}</p>
+            <p className="text-[11px] text-rose-500 mt-0.5">Missing: {answer.ai_missing_points!.join('; ')}</p>
           )}
         </div>
       )}
@@ -368,7 +368,7 @@ const SubjectiveScorer: React.FC<{
         <label className="text-xs text-slate-500 font-bold">Final score</label>
         <input type="number" min={0} max={maxMarks} step={0.5} value={score} onChange={(e) => setScore(e.target.value)}
           className="w-20 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:border-indigo-400" />
-        <span className="text-xs text-slate-400">/ {maxMarks}</span>
+        <span className="text-xs text-slate-500">/ {maxMarks}</span>
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note to the audit log (optional)"
           className="flex-1 min-w-48 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:border-indigo-400" />
         <button onClick={() => void handleSave()} disabled={isSaving || score === ''}
@@ -376,7 +376,7 @@ const SubjectiveScorer: React.FC<{
           {isSaving ? <Loader2 size={12} className="animate-spin" /> : <CheckCircle2 size={12} />}
           {answer.final_score !== null ? 'Update' : 'Confirm'}
         </button>
-        {answer.final_score !== null && <span className="text-[10px] font-bold text-emerald-600">✓ Finalized: {answer.final_score}</span>}
+        {answer.final_score !== null && <span className="text-[11px] font-bold text-emerald-600">✓ Finalized: {answer.final_score}</span>}
         {problem && <p role="alert" className="w-full text-xs font-bold text-rose-600">{problem}</p>}
       </div>
     </div>

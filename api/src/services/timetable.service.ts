@@ -128,6 +128,46 @@ async function assertTeacherFree(
   throw new ApiError('VALIDATION_ERROR', `That teacher is already booked for ${where} in this period`);
 }
 
+/**
+ * A teacher, a class and a room can each be in one place at a time. The unique
+ * indexes only compare period NUMBERS, so 9:00-9:40 as period 1 and 9:20-10:00
+ * as period 2 both went in for the same teacher.
+ */
+export async function assertNoOverlap(
+  schoolId: string,
+  slot: { classSectionId: string; teacherId?: string | null; labId?: string | null; dayOfWeek: number; startsAt: string; endsAt: string },
+  exceptSlotId?: string,
+) {
+  const same = [`class_section_id.eq.${slot.classSectionId}`];
+  if (slot.teacherId) same.push(`teacher_id.eq.${slot.teacherId}`);
+  if (slot.labId) same.push(`lab_id.eq.${slot.labId}`);
+
+  let query = supabaseAdmin
+    .from('timetable_slots')
+    .select(SLOT_SELECT)
+    .eq('school_id', schoolId)
+    .eq('academic_year', await currentAcademicYearForSchool(schoolId))
+    .eq('day_of_week', slot.dayOfWeek)
+    .lt('starts_at', slot.endsAt)
+    .gt('ends_at', slot.startsAt)
+    .or(same.join(','))
+    .limit(1);
+  if (exceptSlotId) query = query.neq('id', exceptSlotId);
+
+  const { data } = await query;
+  if (!data?.[0]) return;
+  const clash = shapeSlot(data[0]);
+  const when = `${clash.startsAt.slice(0, 5)} to ${clash.endsAt.slice(0, 5)}`;
+  const where = `Class ${clash.classNum}-${clash.sectionLabel}`;
+  if (clash.classSectionId === slot.classSectionId) {
+    throw new ApiError('VALIDATION_ERROR', `${where} already has ${clash.subject} from ${when}`);
+  }
+  if (slot.teacherId && clash.teacherId === slot.teacherId) {
+    throw new ApiError('VALIDATION_ERROR', `${clash.teacherName ?? 'That teacher'} is already booked for ${where} from ${when}`);
+  }
+  throw new ApiError('VALIDATION_ERROR', `${clash.labName ?? 'That lab'} is already booked for ${where} from ${when}`);
+}
+
 function friendlyConflictError(message: string): ApiError {
   if (message.includes('timetable_slots_teacher_period_uq')) {
     return new ApiError('VALIDATION_ERROR', 'That teacher is already teaching another section in this period');
@@ -160,6 +200,7 @@ async function capacityWarning(schoolId: string, classSectionId: string, labId: 
     .select('id, student_profiles!inner(class_num, section)', { count: 'exact', head: true })
     .eq('school_id', schoolId)
     .eq('role', 'student')
+    .eq('is_active', true)
     .eq('student_profiles.class_num', section.class_num)
     .eq('student_profiles.section', section.section_label);
 
@@ -192,6 +233,7 @@ export async function createSlot(schoolId: string, input: CreateSlotInput) {
     await assertTeacherFree(schoolId, input.teacherId, input.dayOfWeek, input.periodNo);
   }
   if (input.labId) await assertLabInSchool(schoolId, input.labId);
+  await assertNoOverlap(schoolId, input);
 
   const { data, error } = await supabaseAdmin
     .from('timetable_slots')
@@ -225,20 +267,26 @@ export async function updateSlot(schoolId: string, slotId: string, patch: Update
   if (patch.teacherId) await assertTeacherInSchool(schoolId, patch.teacherId);
   if (patch.labId) await assertLabInSchool(schoolId, patch.labId);
 
-  if (patch.teacherId || patch.dayOfWeek !== undefined || patch.periodNo !== undefined) {
-    const { data: current } = await supabaseAdmin
-      .from('timetable_slots')
-      .select('teacher_id, day_of_week, period_no')
-      .eq('id', slotId)
-      .eq('school_id', schoolId)
-      .maybeSingle();
-    const teacherId = patch.teacherId !== undefined ? patch.teacherId : current?.teacher_id;
-    const dayOfWeek = patch.dayOfWeek ?? current?.day_of_week;
-    const periodNo = patch.periodNo ?? current?.period_no;
-    if (teacherId && dayOfWeek != null && periodNo != null) {
-      await assertTeacherFree(schoolId, teacherId, dayOfWeek, periodNo, slotId);
-    }
+  const { data: current } = await supabaseAdmin
+    .from('timetable_slots')
+    .select('class_section_id, teacher_id, lab_id, day_of_week, period_no, starts_at, ends_at')
+    .eq('id', slotId)
+    .eq('school_id', schoolId)
+    .maybeSingle();
+  if (!current) throw new ApiError('NOT_FOUND', 'Timetable slot not found');
+
+  const merged = {
+    classSectionId: patch.classSectionId ?? (current.class_section_id as string),
+    teacherId: patch.teacherId !== undefined ? patch.teacherId : (current.teacher_id as string | null),
+    labId: patch.labId !== undefined ? patch.labId : (current.lab_id as string | null),
+    dayOfWeek: patch.dayOfWeek ?? (current.day_of_week as number),
+    startsAt: patch.startsAt ?? (current.starts_at as string),
+    endsAt: patch.endsAt ?? (current.ends_at as string),
+  };
+  if (merged.teacherId) {
+    await assertTeacherFree(schoolId, merged.teacherId, merged.dayOfWeek, patch.periodNo ?? (current.period_no as number), slotId);
   }
+  await assertNoOverlap(schoolId, merged, slotId);
 
   const updates: Record<string, unknown> = {};
   if (patch.classSectionId !== undefined) updates.class_section_id = patch.classSectionId;

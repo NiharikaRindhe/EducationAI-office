@@ -232,7 +232,7 @@ export const SuperAdminContentPortal: React.FC = () => {
               titlePlaceholder="Science — Curiosity (Class 7)"
               footerNote={
                 <span className="flex items-start gap-2">
-                  <Info size={14} className="mt-px shrink-0 text-slate-400" />
+                  <Info size={14} className="mt-px shrink-0 text-slate-500" />
                   <span>
                     Books uploaded here are platform-wide. Open Uploaded content to review their indexing status.
                     A school's own supplementary uploads remain scoped to its students.
@@ -272,7 +272,7 @@ export const SuperAdminContentPortal: React.FC = () => {
           {/* Filter toolbar */}
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative max-w-xs flex-1 min-w-[200px]">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -298,9 +298,9 @@ export const SuperAdminContentPortal: React.FC = () => {
           {/* Questions table */}
           <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
             {questions === null ? (
-              <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-400" /></div>
+              <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-500" /></div>
             ) : questions.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 py-16 text-slate-400">
+              <div className="flex flex-col items-center gap-2 py-16 text-slate-500">
                 <FileText size={28} strokeWidth={1.5} />
                 <p className="text-[13px]">No questions match these filters.</p>
               </div>
@@ -326,13 +326,13 @@ export const SuperAdminContentPortal: React.FC = () => {
                           {q.is_pyq ? (
                             <span className="inline-flex text-[11px] font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-700">PYQ {q.pyq_year ?? ''}</span>
                           ) : (
-                            <span className="text-[12px] text-slate-400">Original</span>
+                            <span className="text-[12px] text-slate-500">Original</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-right">
                           <button
                             onClick={() => setDeleteTarget(q)}
-                            className="inline-flex items-center gap-1 text-[12px] font-semibold text-slate-400 hover:text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[12px] font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
                           >
                             <Trash2 size={12} /> Delete
                           </button>
@@ -349,7 +349,7 @@ export const SuperAdminContentPortal: React.FC = () => {
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
           <div className="px-5 py-4 border-b border-slate-100">
             <h2 className="text-[14px] font-semibold text-slate-800">Class → Subject whitelist</h2>
-            <p className="text-[12px] text-slate-400 mt-0.5">
+            <p className="text-[12px] text-slate-500 mt-0.5">
               Controls which subjects are valid for tasks, exams, chat scope, and teaching assignments in each class. Only the finalized subject list can be assigned.
             </p>
           </div>
@@ -361,7 +361,7 @@ export const SuperAdminContentPortal: React.FC = () => {
           )}
 
           {classSubjects === null ? (
-            <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-400" /></div>
+            <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-500" /></div>
           ) : (
             <div className="divide-y divide-slate-100">
               {Array.from({ length: 10 }, (_, i) => i + 1).map((classNum) => {
@@ -371,14 +371,14 @@ export const SuperAdminContentPortal: React.FC = () => {
                   <div key={classNum} className="px-5 py-4 flex items-center gap-4 flex-wrap">
                     <span className="text-[13px] font-semibold text-slate-700 w-20 shrink-0">Class {classNum}</span>
                     <div className="flex items-center gap-2 flex-wrap flex-1">
-                      {assigned.length === 0 && <span className="text-[12px] text-slate-400 italic">No subjects yet</span>}
+                      {assigned.length === 0 && <span className="text-[12px] text-slate-500 italic">No subjects yet</span>}
                       {assigned.map((subject) => (
                         <span key={subject} className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 text-[12px] font-medium pl-2.5 pr-1.5 py-1 rounded-full">
                           {subject}
                           <button
                             onClick={() => void handleRemoveSubject(classNum, subject)}
                             disabled={subjectsBusy === `${classNum}-${subject}`}
-                            className="text-slate-400 hover:text-rose-600 cursor-pointer disabled:opacity-50 leading-none"
+                            className="text-slate-500 hover:text-rose-600 cursor-pointer disabled:opacity-50 leading-none"
                             title={`Remove ${subject} from Class ${classNum}`}
                           >
                             ×
@@ -419,7 +419,7 @@ export const SuperAdminContentPortal: React.FC = () => {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6">
             <h3 className="text-[15px] font-semibold text-slate-800">Delete this question?</h3>
             <p className="text-[13px] text-slate-500 mt-2 line-clamp-3">"{deleteTarget.text}"</p>
-            <p className="text-[12px] text-slate-400 mt-2">It will no longer appear in any school's question bank. This cannot be undone.</p>
+            <p className="text-[12px] text-slate-500 mt-2">It will no longer appear in any school's question bank. This cannot be undone.</p>
             <div className="flex items-center justify-end gap-3 mt-5">
               <button onClick={() => setDeleteTarget(null)} className="text-[13px] font-semibold text-slate-500 hover:text-slate-700 px-4 py-2 rounded-lg cursor-pointer">Cancel</button>
               <button onClick={() => void confirmDeleteQuestion()} className="bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer">

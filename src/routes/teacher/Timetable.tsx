@@ -169,36 +169,36 @@ export const TeacherTimetable: React.FC = () => {
               <div key={dateStr} className={`bento-card border p-4 flex flex-col gap-2.5 ${isToday ? 'border-indigo-200 bg-indigo-50/30' : 'border-slate-100 bg-white'}`}>
                 <div className="flex items-center justify-between">
                   <span className="font-display font-bold text-xs text-slate-700">{DAY_LABEL[d.getDay()]} · {d.getDate()}</span>
-                  {isToday && <span className="text-[9px] font-bold text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded-full">Today</span>}
+                  {isToday && <span className="text-[11px] font-bold text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded-full">Today</span>}
                 </div>
                 {dayOccs.length === 0 ? (
-                  <p className="text-[11px] text-slate-400 py-2">No periods.</p>
+                  <p className="text-[11px] text-slate-500 py-2">No periods.</p>
                 ) : (
                   dayOccs.map((o, i) => (
                     <div key={i} className={`rounded-lg px-3 py-2.5 border ${o.status === 'cancelled' ? 'bg-slate-50 border-slate-100 opacity-60' : 'bg-white border-slate-100'}`}>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <span className={`block text-[12px] font-bold truncate ${o.status === 'cancelled' ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
+                          <span className={`block text-[12px] font-bold truncate ${o.status === 'cancelled' ? 'text-slate-500 line-through' : 'text-slate-800'}`}>
                             P{o.periodNo} · {o.subject}
                           </span>
-                          <span className="block text-[10px] text-slate-400 truncate">
+                          <span className="block text-[11px] text-slate-500 truncate">
                             Class {o.classNum}-{o.sectionLabel} · {shortTime(o.startsAt)}–{shortTime(o.endsAt)}
                           </span>
                           {o.labName && (
-                            <span className="flex items-center gap-1 text-[10px] text-slate-400 truncate mt-0.5">
+                            <span className="flex items-center gap-1 text-[11px] text-slate-500 truncate mt-0.5">
                               <FlaskConical size={10} /> {o.labName}
                             </span>
                           )}
                           {o.status === 'rescheduled_in' && (
-                            <span className="block text-[10px] text-amber-600 font-semibold mt-0.5">Moved here from {o.movedFrom}</span>
+                            <span className="block text-[11px] text-amber-600 font-semibold mt-0.5">Moved here from {o.movedFrom}</span>
                           )}
                           {o.status === 'cancelled' && o.reason && (
-                            <span className="block text-[10px] text-rose-500 mt-0.5">{o.reason}</span>
+                            <span className="block text-[11px] text-rose-500 mt-0.5">{o.reason}</span>
                           )}
                         </div>
                         {(o.status === 'scheduled' || o.status === 'rescheduled_in') && (
                           <button onClick={() => openModal(o)} title="Reschedule or cancel"
-                            className="shrink-0 p-1.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer">
+                            className="shrink-0 p-1.5 rounded-md text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer">
                             <RefreshCcw size={13} />
                           </button>
                         )}
@@ -221,9 +221,9 @@ export const TeacherTimetable: React.FC = () => {
                 <h2 className="text-[15px] font-semibold text-slate-800">
                   Class {modalOcc.classNum}-{modalOcc.sectionLabel} · {modalOcc.subject}
                 </h2>
-                <p className="text-[12px] text-slate-400 mt-0.5">{modalOcc.date}, Period {modalOcc.periodNo}</p>
+                <p className="text-[12px] text-slate-500 mt-0.5">{modalOcc.date}, Period {modalOcc.periodNo}</p>
               </div>
-              <button onClick={() => setModalOcc(null)} className="text-slate-400 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
+              <button onClick={() => setModalOcc(null)} className="text-slate-500 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
             </div>
             <form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-4">
               {formError && (

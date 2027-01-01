@@ -69,7 +69,7 @@ export const SuperAdminStudents: React.FC = () => {
       render: (r) => (
         <div className="min-w-0">
           <span className="block truncate font-medium text-slate-700">{r.school_name}</span>
-          <span className="block text-[11px] text-slate-400">{r.school_code}</span>
+          <span className="block text-[11px] text-slate-500">{r.school_code}</span>
         </div>
       ),
     },
@@ -175,7 +175,7 @@ export const SuperAdminStudents: React.FC = () => {
           <div className="h-full w-full max-w-md overflow-y-auto bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4">
               <h2 className="text-[15px] font-semibold text-slate-800">Student details</h2>
-              <button onClick={() => setSelected(null)} className="p-1.5 text-slate-400 hover:text-slate-600 cursor-pointer"><X size={17} /></button>
+              <button onClick={() => setSelected(null)} className="p-1.5 text-slate-500 hover:text-slate-600 cursor-pointer"><X size={17} /></button>
             </div>
             <div className="flex flex-col gap-6 p-6">
               <div className="flex items-center gap-4">
@@ -183,7 +183,7 @@ export const SuperAdminStudents: React.FC = () => {
                 <div>
                   <span className="block text-[16px] font-semibold text-slate-900">{selected.full_name}</span>
                   <span className="block text-[13px] text-slate-500">Class {selected.class_num}-{selected.section}</span>
-                  <span className="block text-[12px] text-slate-400">{selected.school_name} · {selected.school_code}</span>
+                  <span className="block text-[12px] text-slate-500">{selected.school_name} · {selected.school_code}</span>
                 </div>
               </div>
               <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
@@ -198,7 +198,7 @@ export const SuperAdminStudents: React.FC = () => {
                   ['Last seen', formatLastSeen(selected.last_seen_at)],
                 ] as const).map(([label, value]) => (
                   <div key={label}>
-                    <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</dt>
+                    <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</dt>
                     <dd className="mt-1 text-[13px] text-slate-800">{value}</dd>
                   </div>
                 ))}

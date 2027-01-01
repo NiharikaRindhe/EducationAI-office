@@ -326,12 +326,12 @@ export const TicketsInbox: React.FC<TicketsInboxProps> = ({ accentColor, canTria
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <span className={`badge px-2 py-0.5 rounded-full text-[10px] font-bold border ${STATUS_STYLES[selected.status]}`}>
+                <span className={`badge px-2 py-0.5 rounded-full text-[11px] font-bold border ${STATUS_STYLES[selected.status]}`}>
                   {STATUS_LABELS[selected.status]}
                 </span>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${accent.chip}`}>{CATEGORY_LABELS[selected.category]}</span>
+                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${accent.chip}`}>{CATEGORY_LABELS[selected.category]}</span>
                 {selected.escalated_to_super && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-600">Escalated</span>
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-600">Escalated</span>
                 )}
               </div>
               <h2 className="font-display font-bold text-lg text-slate-800">{selected.subject}</h2>
@@ -384,7 +384,7 @@ export const TicketsInbox: React.FC<TicketsInboxProps> = ({ accentColor, canTria
               <div key={m.id} className="flex flex-col gap-1 bg-slate-50 rounded-2xl p-3.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold text-slate-700">{m.sender?.full_name ?? 'Unknown'}</span>
-                  <span className="text-[10px] text-slate-400">{new Date(m.created_at).toLocaleString()}</span>
+                  <span className="text-[11px] text-slate-400">{new Date(m.created_at).toLocaleString()}</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">{m.body}</p>
               </div>
@@ -563,7 +563,7 @@ export const TicketsInbox: React.FC<TicketsInboxProps> = ({ accentColor, canTria
         {isLoading || isDetailLoading ? (
           <div className="flex justify-center py-8"><Loader2 className="animate-spin text-slate-400" /></div>
         ) : tickets.length === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-8">No tickets here.</p>
+          <p className="text-xs text-slate-500 text-center py-8">{showSchoolFilter && !schoolFilter ? 'No tickets have been passed up to you. Choose a school to see the ones its own admin is handling.' : 'No tickets here.'}</p>
         ) : (
           <div className="flex flex-col gap-2">
             {tickets.map((t) => (
@@ -588,13 +588,13 @@ export const TicketsInbox: React.FC<TicketsInboxProps> = ({ accentColor, canTria
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       {!hideStatus && (
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_STYLES[t.status]}`}>{STATUS_LABELS[t.status]}</span>
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${STATUS_STYLES[t.status]}`}>{STATUS_LABELS[t.status]}</span>
                       )}
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${accent.chip}`}>{CATEGORY_LABELS[t.category]}</span>
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${accent.chip}`}>{CATEGORY_LABELS[t.category]}</span>
                       {canTriage && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">{ROLE_LABELS[t.raised_role]}</span>
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">{ROLE_LABELS[t.raised_role]}</span>
                       )}
-                      {t.escalated_to_super && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-600">Escalated</span>}
+                      {t.escalated_to_super && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-600">Escalated</span>}
                     </div>
                     <span className="font-semibold text-sm text-slate-800 block truncate">{t.subject}</span>
                     <span className="text-[11px] text-slate-400">

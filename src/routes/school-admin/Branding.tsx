@@ -81,7 +81,7 @@ export const SchoolAdminBranding: React.FC = () => {
     <div className="flex flex-col gap-6 max-w-[720px]">
       <div>
         <h2 className="text-[15px] font-bold text-slate-800">School branding</h2>
-        <p className="text-[12px] text-slate-400 mt-0.5">
+        <p className="text-[12px] text-slate-500 mt-0.5">
           Your logo and name appear in the sidebar for every teacher and student at your school.
         </p>
       </div>
@@ -100,7 +100,7 @@ export const SchoolAdminBranding: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
         <div className="px-5 py-4 border-b border-slate-100">
           <h3 className="text-[13px] font-bold text-slate-800">School logo</h3>
-          <p className="text-[12px] text-slate-400 mt-0.5">PNG, JPG or WEBP · up to 2MB · square works best.</p>
+          <p className="text-[12px] text-slate-500 mt-0.5">PNG, JPG or WEBP · up to 2MB · square works best.</p>
         </div>
 
         <div className="px-5 py-5 flex items-center gap-5">
@@ -116,7 +116,7 @@ export const SchoolAdminBranding: React.FC = () => {
             <div className="text-[13px] font-semibold text-slate-800">
               {school?.name ?? 'Your school'}
             </div>
-            <div className="text-[12px] text-slate-400">
+            <div className="text-[12px] text-slate-500">
               {pending
                 ? `Ready to upload: ${pending.name}`
                 : currentLogo

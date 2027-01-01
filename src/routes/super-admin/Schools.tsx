@@ -183,7 +183,7 @@ export const SuperAdminSchools: React.FC = () => {
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[220px] max-w-xs flex-1">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -235,7 +235,7 @@ export const SuperAdminSchools: React.FC = () => {
       </div>
 
       {hasFilters && !isLoading && (
-        <p className="-mt-2 text-[12px] text-slate-400">
+        <p className="-mt-2 text-[12px] text-slate-500">
           {filtered.length} of {schools.length} schools match these filters.
         </p>
       )}
@@ -243,9 +243,9 @@ export const SuperAdminSchools: React.FC = () => {
       {/* Table */}
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         {isLoading ? (
-          <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-400" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-500" /></div>
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-16 text-slate-400">
+          <div className="flex flex-col items-center gap-2 py-16 text-slate-500">
             <Building2 size={28} strokeWidth={1.5} />
             <p className="text-[13px]">{schools.length === 0 ? 'No schools yet — add the first one.' : 'No schools match your search.'}</p>
           </div>
@@ -276,15 +276,15 @@ export const SuperAdminSchools: React.FC = () => {
                         <Link to={`/super-admin/schools/${s.id}`} className="block text-[13px] font-semibold text-slate-800 hover:text-indigo-600 hover:underline">
                           {s.name}
                         </Link>
-                        <span className="block text-[12px] font-mono text-slate-400">{s.code}</span>
+                        <span className="block text-[12px] font-mono text-slate-500">{s.code}</span>
                       </td>
                       <td className="px-4 py-3 text-[13px] text-slate-600 whitespace-nowrap">
                         {[s.city, s.state].filter(Boolean).join(', ') || '—'}
-                        {s.pincode && <span className="block text-[12px] text-slate-400">{s.pincode}</span>}
+                        {s.pincode && <span className="block text-[12px] text-slate-500">{s.pincode}</span>}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span className="text-[13px] text-slate-700">{s.board}</span>
-                        <span className="block text-[12px] text-slate-400 capitalize">{s.plan}</span>
+                        <span className="block text-[12px] text-slate-500 capitalize">{s.plan}</span>
                       </td>
                       <td className="px-4 py-3 text-[13px] text-slate-700 tabular-nums">{c?.studentCount ?? 0}</td>
                       <td className="px-4 py-3 text-[13px] text-slate-700 tabular-nums">{c?.teacherCount ?? 0}</td>
@@ -292,10 +292,10 @@ export const SuperAdminSchools: React.FC = () => {
                         {s.contact_name ? (
                           <>
                             <span className="block text-[13px] text-slate-700">{s.contact_name}</span>
-                            <span className="block text-[12px] text-slate-400">{s.contact_phone ?? s.contact_email ?? ''}</span>
+                            <span className="block text-[12px] text-slate-500">{s.contact_phone ?? s.contact_email ?? ''}</span>
                           </>
                         ) : (
-                          <span className="text-[13px] text-slate-400">—</span>
+                          <span className="text-[13px] text-slate-500">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">

@@ -190,7 +190,7 @@ export const SuperAdminSimQa: React.FC = () => {
       <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
         <div className="min-w-0">
           <h1 className="font-display text-lg font-extrabold tracking-tight text-slate-800">Test simulations</h1>
-          <p className="text-xs font-semibold text-slate-400">
+          <p className="text-xs font-semibold text-slate-500">
             {filtered.length === 0 ? '0 / 0' : `${Math.max(1, idx + 1)} / ${filtered.length}`}
             {def ? ` · Class ${def.ncertClass} · ${def.domain}` : ''}
             {chapterHint ? ` · ${chapterHint}` : ''}
@@ -200,7 +200,7 @@ export const SuperAdminSimQa: React.FC = () => {
         </div>
 
         <div className="relative min-w-[12rem] flex-1">
-          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
             type="search"
             value={search}
@@ -277,7 +277,7 @@ export const SuperAdminSimQa: React.FC = () => {
                 }`}
               >
                 <span className="font-display text-sm font-bold text-slate-800">{row.label}</span>
-                <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">
                   <span>C{row.ncertClass}</span>
                   <span className={`rounded-md px-1.5 py-0.5 ${DOMAIN_CHIP[row.domain]}`}>{row.domain}</span>
                   {bookByTemplate.has(id) ? (
@@ -288,7 +288,7 @@ export const SuperAdminSimQa: React.FC = () => {
             )
           })}
           {filtered.length === 0 && (
-            <p className="px-3 py-8 text-center text-sm text-slate-400">No templates match these filters.</p>
+            <p className="px-3 py-8 text-center text-sm text-slate-500">No templates match these filters.</p>
           )}
         </aside>
 

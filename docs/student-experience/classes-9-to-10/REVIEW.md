@@ -62,7 +62,7 @@ For CBSE Classes 9 and 10, on PC, laptop and tablet. Written after the fixes bel
 - All 118 elements: every electron arrangement, and the atomic mass of 28 common elements.
 - The notes for all 17 biology topics were read.
 - A full Class 10 exam: made by a teacher, taken with a refresh in the middle, marked, released, and 5/5 seen by the student.
-- The AI in the chemistry Free Lab gave a correct answer, but took about 20 seconds. AI marking of a written exam answer also worked.
+- The AI in the chemistry Free Lab gave correct answers. It took about 20 seconds at first, and takes about 3 seconds now. AI marking of a written exam answer also worked.
 - 300 automatic tests pass. 36 of them are new and cover the faults above.
 
 **Not tested:** the AI Doubt Tutor with real books, the PDF Simulator, the biology quiz (it needs the pictures), and questions that teachers build for the chemistry lab.
@@ -75,7 +75,6 @@ For CBSE Classes 9 and 10, on PC, laptop and tablet. Written after the fixes bel
 | 140 | Only two past-paper questions for each class, with no answers. I could not check that they are real CBSE questions | Real papers with marking schemes |
 | 141 | After an exam, students see only the total. They can't see which answers were wrong, or the teacher's note | A results page |
 | 142 | The Motion and Friction labs teach projectiles and friction on a slope, which go beyond the usual Class 9 level | A teacher to decide. Simple speed and time graphs would fit better |
-| 143 | The AI takes about 20 seconds in the chemistry lab | A faster AI model |
 | 10 | Biology pictures are missing | Your `Virtual-LAB-master` picture folder |
 
 ## Which books to follow

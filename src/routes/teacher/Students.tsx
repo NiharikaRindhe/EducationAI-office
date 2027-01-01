@@ -82,7 +82,7 @@ export const TeacherStudents: React.FC = () => {
         <div className="flex items-center gap-2">
           <StudentNameCell row={r} />
           {atRisk[r.id] && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-rose-600">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-rose-50 px-1.5 py-0.5 text-[11px] font-bold uppercase text-rose-600">
               <TriangleAlert size={10} /> At risk
             </span>
           )}
@@ -129,28 +129,28 @@ export const TeacherStudents: React.FC = () => {
                 </span>
                 <div>
                   <h3 className="font-display text-2xl font-extrabold tracking-tight">{detail.full_name}</h3>
-                  <span className="mt-0.5 block text-[10px] font-bold text-indigo-100">
+                  <span className="mt-0.5 block text-[11px] font-bold text-indigo-100">
                     Class {detail.student_profiles?.class_num}-{detail.student_profiles?.section}
                   </span>
                 </div>
               </div>
               <div className="flex flex-col items-center rounded-2xl border border-white/10 bg-white/10 p-4 px-6 backdrop-blur-md select-none">
                 <span className="font-display text-3xl font-black">Lvl {detail.student_profiles?.level ?? 0}</span>
-                <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-100">{detail.student_profiles?.xp} XP</span>
+                <span className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-100">{detail.student_profiles?.xp} XP</span>
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-4">
               <div className="bento-card border border-slate-100 bg-white p-4 text-center">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Streak</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Streak</span>
                 <h4 className="mt-1 flex items-center justify-center gap-1.5 font-display text-xl font-black text-slate-800"><Flame size={18} className="text-orange-500" /> {detail.student_profiles?.streak} Days</h4>
               </div>
               <div className="bento-card border border-slate-100 bg-white p-4 text-center">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Longest Streak</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Longest Streak</span>
                 <h4 className="mt-1.5 font-display text-sm font-bold text-slate-800">{detail.student_profiles?.longest_streak} Days</h4>
               </div>
               <div className="bento-card border border-slate-100 bg-white p-4 text-center">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Badges Earned</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Badges Earned</span>
                 <h4 className="mt-1 flex items-center justify-center gap-1.5 font-display text-xl font-black text-indigo-600"><Medal size={18} /> {detail.student_badges.length}</h4>
               </div>
             </div>
@@ -158,7 +158,7 @@ export const TeacherStudents: React.FC = () => {
             <div className="bento-card flex flex-col gap-4 border border-slate-100 bg-white p-5 text-left">
               <span className="font-display text-sm font-bold text-slate-800">Subject Progress</span>
               {detail.subject_progress.length === 0 ? (
-                <p className="text-xs text-slate-400">No subject progress recorded yet.</p>
+                <p className="text-xs text-slate-500">No subject progress recorded yet.</p>
               ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {detail.subject_progress.map((sp) => {
@@ -167,7 +167,7 @@ export const TeacherStudents: React.FC = () => {
                       <div key={sp.subject} className="flex flex-col gap-1.5">
                         <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
                           <span>{sp.subject}</span>
-                          <span className={`badge ${pct < 60 ? 'pill-rose' : 'pill-indigo'} text-[9px] font-black`}>{pct}%</span>
+                          <span className={`badge ${pct < 60 ? 'pill-rose' : 'pill-indigo'} text-[11px] font-black`}>{pct}%</span>
                         </div>
                         <div className="progress-bar h-1.5 bg-slate-100">
                           <div className={`progress-fill ${pct < 60 ? 'bg-red-500' : 'bg-indigo-600'}`} style={{ width: `${pct}%` }} />

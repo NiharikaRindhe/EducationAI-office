@@ -86,12 +86,12 @@ export const LabInchargeTeachers: React.FC = () => {
         {isLoading ? (
           <div className="flex justify-center py-8"><Loader2 className="animate-spin text-teal-400" /></div>
         ) : teachers.length === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-8">No teachers yet.</p>
+          <p className="text-xs text-slate-500 text-center py-8">No teachers yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-left text-slate-400 font-label-caps text-[9px] border-b border-slate-100">
+                <tr className="text-left text-slate-500 font-label-caps text-[11px] border-b border-slate-100">
                   <th className="pb-2">Name</th><th className="pb-2">Specialization</th><th className="pb-2">Status</th><th className="pb-2"></th>
                 </tr>
               </thead>
@@ -111,7 +111,7 @@ export const LabInchargeTeachers: React.FC = () => {
                       <button
                         onClick={() => void handleReset(t)}
                         disabled={resettingId === t.id}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400 hover:text-teal-600 hover:bg-teal-50 px-2 py-1 rounded-lg transition-all cursor-pointer disabled:opacity-40"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-teal-600 hover:bg-teal-50 px-2 py-1 rounded-lg transition-all cursor-pointer disabled:opacity-40"
                       >
                         {resettingId === t.id ? <Loader2 size={11} className="animate-spin" /> : <KeyRound size={11} />}
                         Reset Password

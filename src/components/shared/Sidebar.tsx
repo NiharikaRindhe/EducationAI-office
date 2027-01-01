@@ -205,7 +205,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {brandName}
             </span>
             {brandSubtitle && (
-              <span className="text-[10px] text-slate-400 font-label-caps tracking-wider block truncate mt-0.5">
+              <span className="text-[11px] text-slate-400 font-label-caps tracking-wider block truncate mt-0.5">
                 {brandSubtitle}
               </span>
             )}
@@ -289,12 +289,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <span className="text-2xl">{studentAvatar}</span>
               <div className={`min-w-0 ${collapsed ? 'hidden' : 'hidden md:block'}`}>
                 <span className="font-display font-bold text-xs text-slate-800 block truncate">{studentName}</span>
-                <span className="text-[10px] text-slate-400 block font-label-caps tracking-wider">{studentXP} XP</span>
+                <span className="text-[11px] text-slate-400 block font-label-caps tracking-wider">{studentXP} XP</span>
               </div>
             </div>
             {showStreak && <div className={`items-center gap-0.5 text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-lg border border-amber-100 ${collapsed ? 'hidden' : 'hidden md:flex'}`}>
               {iconFamily === 'lucide' ? <Flame size={12} aria-hidden="true" /> : <span className="material-symbols-outlined text-xs font-fill">local_fire_department</span>}
-              <span className="text-[10px] font-bold">{studentStreak}d</span>
+              <span className="text-[11px] font-bold">{studentStreak}d</span>
             </div>}
           </div>
         )}
@@ -307,7 +307,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             <div className={`min-w-0 ${collapsed ? 'hidden' : 'hidden md:block'}`}>
               <span className="font-display font-semibold text-xs text-slate-800 block truncate">{user?.full_name ?? '—'}</span>
-              <span className="text-[10px] text-slate-400 block font-label-caps">
+              <span className="text-[11px] text-slate-400 block font-label-caps">
                 {batchColor === 'teacher'
                   ? 'Teacher'
                   : batchColor === 'schoolAdmin'

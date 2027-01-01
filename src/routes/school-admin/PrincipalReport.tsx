@@ -38,7 +38,7 @@ export const SchoolAdminPrincipalReport: React.FC = () => {
       <div className="flex flex-col items-center gap-3 py-16 text-center">
         <AlertTriangle size={28} className="text-amber-500" strokeWidth={1.5} />
         <p className="text-[13px] font-semibold text-slate-700">This report could not be loaded.</p>
-        <p className="text-[12px] text-slate-400">{error}</p>
+        <p className="text-[12px] text-slate-500">{error}</p>
         <button onClick={load} className="mt-2 text-[12px] font-semibold text-rose-600 hover:underline cursor-pointer">Try again</button>
       </div>
     );
@@ -64,7 +64,7 @@ export const SchoolAdminPrincipalReport: React.FC = () => {
       <div className="flex justify-between items-center no-print">
         <div>
           <h2 className="font-display font-extrabold text-xl text-slate-800">Principal Summary Report</h2>
-          <p className="text-xs text-slate-400 font-medium mt-0.5">Printable platform engagement sheet designed for school leadership.</p>
+          <p className="text-xs text-slate-500 font-medium mt-0.5">Printable platform engagement sheet designed for school leadership.</p>
         </div>
         <button
           onClick={handlePrint}
@@ -80,10 +80,10 @@ export const SchoolAdminPrincipalReport: React.FC = () => {
         <div className="border-b border-slate-200 pb-5 flex justify-between items-start">
           <div>
             <h1 className="font-display font-black text-xl text-slate-900">{report.school_name}</h1>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mt-1">Platform Activity &amp; Roster Report</p>
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1">Platform Activity &amp; Roster Report</p>
           </div>
           <div className="text-right">
-            <span className="text-[10px] font-bold text-slate-400 block uppercase">Report Date</span>
+            <span className="text-[11px] font-bold text-slate-500 block uppercase">Report Date</span>
             <span className="text-xs font-black text-slate-700">{new Date(report.report_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
           </div>
         </div>
@@ -97,7 +97,7 @@ export const SchoolAdminPrincipalReport: React.FC = () => {
             { label: 'Exams Run', value: report.exams_conducted }
           ].map((stat, idx) => (
             <div key={idx} className="bg-slate-50 border border-slate-100 p-4 rounded-2xl flex flex-col gap-1">
-              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wide">{stat.label}</span>
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">{stat.label}</span>
               <span className="font-display font-black text-2xl text-slate-800">{stat.value}</span>
             </div>
           ))}
@@ -110,14 +110,14 @@ export const SchoolAdminPrincipalReport: React.FC = () => {
             <div className="flex flex-col gap-2 bg-slate-50 p-4 border border-slate-100 rounded-3xl">
               {report.enrollment_by_class.map(c => (
                 <div key={c.class_num} className="flex items-center gap-3 text-xs">
-                  <span className="text-[10px] font-bold text-slate-500 w-12 shrink-0">Class {c.class_num}</span>
+                  <span className="text-[11px] font-bold text-slate-500 w-12 shrink-0">Class {c.class_num}</span>
                   <div className="flex-1 h-3.5 bg-slate-200/50 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-rose-400 rounded-full"
                       style={{ width: `${(c.count / maxEnrollment) * 100}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-bold text-slate-600 w-8 text-right shrink-0">{c.count}</span>
+                  <span className="text-[11px] font-bold text-slate-600 w-8 text-right shrink-0">{c.count}</span>
                 </div>
               ))}
             </div>
@@ -133,13 +133,13 @@ export const SchoolAdminPrincipalReport: React.FC = () => {
                   <span className="font-black text-base text-rose-500">{report.sessions_this_week} sessions</span>
                 </div>
                 <div className="w-full h-[1px] bg-slate-200" />
-                <p className="text-[11px] text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-slate-500 leading-relaxed">
                   Live sessions denote active computer lab periods. Students in these periods join their teacher's active stream and log attendance automatically.
                 </p>
               </div>
             </div>
 
-            <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider text-right border-t border-slate-100 pt-4">
+            <div className="text-[11px] text-slate-500 font-bold uppercase tracking-wider text-right border-t border-slate-100 pt-4">
               Generated by EduAI · School Server Box Admin
             </div>
           </div>

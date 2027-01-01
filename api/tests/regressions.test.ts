@@ -330,3 +330,59 @@ describe('games one class up', () => {
     expect(after.challengeGames.find((g) => g.gameId === harder.game_id)!.stars).toBe(3);
   });
 });
+
+describe('management rules', () => {
+  const send = async (who: Actor, method: string, path: string, body?: object) => {
+    const r = await api(who, path, { method, body: body && JSON.stringify(body) });
+    return { ...((await r.json().catch(() => ({}))) as Record<string, unknown> & { id: string }), status: r.status };
+  };
+
+  it('a teacher cannot be in two classes at overlapping times', async () => {
+    const { data: secs } = await sb.from('class_sections').select('id').eq('school_id', f.schoolAId).limit(2);
+    const day = 6;
+    const slot = (section: string, periodNo: number, startsAt: string, endsAt: string) =>
+      send(schoolAdmin, 'POST', '/school-admin/timetable', { classSectionId: section, dayOfWeek: day, periodNo, startsAt, endsAt, subject: 'English', teacherId: f.teacherA.id });
+    try {
+      expect((await slot(secs![0]!.id, 10, '18:00', '18:40')).status).toBe(201);
+      expect((await slot(secs![1]!.id, 11, '18:20', '19:00')).status).toBe(422);
+      expect((await slot(secs![1]!.id, 11, '18:40', '19:20')).status).toBe(201); // back to back is fine
+    } finally {
+      await sb.from('timetable_slots').delete().eq('school_id', f.schoolAId).eq('day_of_week', day).gte('period_no', 10);
+    }
+  });
+
+  it('an import reads the headings a school would write, and says what is wrong', async () => {
+    const good = await importCsv('Student Name,Class,Section,Roll No.\nZz Heading One,VI,A,901\nZz Heading Two,Class 6 - B,,902\n');
+    expect(good.body).toMatchObject({ created: 2, errors: [] });
+    const bad = await importCsv('Pupil,Age\nSomeone,9\n');
+    expect(bad.status).toBe(422);
+    expect(JSON.stringify(bad.body)).toContain('needs a column for Name and Class');
+  });
+
+  it('moving a student into a new section creates it, and class sizes leave out those who left', async () => {
+    const kid = await send(schoolAdmin, 'POST', '/school-admin/students', { fullName: 'Zz Mover', classNum: 8, section: 'A' });
+    const { data: row } = await sb.from('user_profiles').select('id').eq('school_id', f.schoolAId).eq('full_name', 'Zz Mover').single();
+    expect(kid.status).toBeLessThan(300);
+    const size = async () => {
+      const list = (await (await api(schoolAdmin, '/school-admin/class-sections')).json()) as { class_num: number; section_label: string; studentCount: number }[];
+      return list.find((s) => s.class_num === 8 && s.section_label === 'Q')?.studentCount;
+    };
+    await send(schoolAdmin, 'POST', '/school-admin/students/bulk/move', { studentIds: [row!.id], classNum: 8, section: 'Q' });
+    expect(await size()).toBe(1);
+    await send(schoolAdmin, 'POST', '/school-admin/students/bulk/exit', { studentIds: [row!.id] });
+    expect(await size()).toBe(0);
+  });
+
+  it('taking away the last class leaves a teacher with none, not with the whole year group', async () => {
+    const t = await send(schoolAdmin, 'POST', '/school-admin/teachers', { fullName: 'Zz Unmapped' });
+    const { data: row } = await sb.from('user_profiles').select('id').eq('school_id', f.schoolAId).eq('full_name', 'Zz Unmapped').single();
+    const { data: sec } = await sb.from('class_sections').select('id').eq('school_id', f.schoolAId).eq('class_num', 6).limit(1).single();
+    const who = await login(t.username as string, t.password as string);
+    const mapped = await send(schoolAdmin, 'POST', '/school-admin/teaching-assignments', { teacherId: row!.id, classSectionId: sec!.id, subject: 'English' });
+    const seen = async () => ((await (await api(who, '/teacher/students/directory')).json()) as { rows: unknown[] }).rows.length;
+    expect(await seen()).toBeGreaterThan(0);
+    await api(schoolAdmin, `/school-admin/teaching-assignments/${mapped.id}`, { method: 'DELETE' });
+    expect(await seen()).toBe(0);
+    expect((await send(who, 'POST', '/teacher/sessions/start', { classNum: 6, section: 'A' })).status).toBe(403);
+  });
+});

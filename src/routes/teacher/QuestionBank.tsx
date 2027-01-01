@@ -145,7 +145,7 @@ export const TeacherQuestionBank: React.FC = () => {
       <div className="flex justify-between items-center">
         <div>
           <h2 className="font-display font-extrabold text-xl text-slate-800 font-black">Question Bank</h2>
-          <p className="text-xs text-slate-400 font-medium mt-0.5">Browse CBSE mock questions &amp; add school-scoped challenges.</p>
+          <p className="text-xs text-slate-500 font-medium mt-0.5">Browse CBSE mock questions &amp; add school-scoped challenges.</p>
         </div>
         <div className="flex items-center gap-2">
           {/* Generation lives in Exams, where the questions have somewhere to
@@ -185,12 +185,12 @@ export const TeacherQuestionBank: React.FC = () => {
           <div className="bento-card border border-slate-100 bg-white p-5 flex flex-col gap-4">
             <div className="flex justify-between items-center pb-2 border-b border-slate-100">
               <span className="font-display font-bold text-xs text-slate-700">Filters</span>
-              <button onClick={clearFilters} className="text-[10px] font-bold text-slate-400 hover:text-slate-600">Clear All</button>
+              <button onClick={clearFilters} className="text-[11px] font-bold text-slate-500 hover:text-slate-600">Clear All</button>
             </div>
 
             {/* Class filter */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Class Level</label>
+              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Class Level</label>
               <select
                 value={classNum}
                 onChange={e => setClassNum(e.target.value)}
@@ -205,7 +205,7 @@ export const TeacherQuestionBank: React.FC = () => {
 
             {/* Subject filter */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Subject</label>
+              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Subject</label>
               <select
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
@@ -220,7 +220,7 @@ export const TeacherQuestionBank: React.FC = () => {
 
             {/* Type filter */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Question Type</label>
+              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Question Type</label>
               <select
                 value={type}
                 onChange={e => setType(e.target.value)}
@@ -235,7 +235,7 @@ export const TeacherQuestionBank: React.FC = () => {
 
             {/* Source filter — mainly so a teacher can review the AI batch */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Written by</label>
+              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Written by</label>
               <select
                 value={source}
                 onChange={e => setSource(e.target.value)}
@@ -265,7 +265,7 @@ export const TeacherQuestionBank: React.FC = () => {
         <div className="col-span-12 md:col-span-8 lg:col-span-9 flex flex-col gap-4">
           <form onSubmit={handleSearchSubmit} className="flex gap-2">
             <div className="relative flex-1">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input
                 type="text"
                 placeholder="Search question bank content…"
@@ -285,12 +285,12 @@ export const TeacherQuestionBank: React.FC = () => {
           {questions === null ? (
             <div className="flex justify-center py-16"><Loader2 className="animate-spin text-indigo-600" size={32} /></div>
           ) : questions.length === 0 ? (
-            <div className="text-center py-16 bento-card bg-white border border-slate-100 text-slate-400 text-sm">
+            <div className="text-center py-16 bento-card bg-white border border-slate-100 text-slate-500 text-sm">
               No questions found matching the selected filters.
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">{questions.length} questions available</p>
+              <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wide">{questions.length} questions available</p>
               {questions.map(q => (
                 <QuestionCard key={q.id} item={q} onDeleted={fetchQuestions} onError={setErrorMsg} />
               ))}
@@ -444,20 +444,20 @@ const QuestionCard: React.FC<{
     <div className="bento-card border border-slate-100 bg-white p-4 flex flex-col gap-3 transition-all hover:border-slate-200">
       <div className="flex justify-between items-start gap-2">
         <div className="flex flex-wrap gap-1.5 items-center">
-          <span className="text-[9px] font-black bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">{item.subject}</span>
-          <span className="text-[9px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Class {item.class_num}</span>
-          <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full capitalize ${diffColors[item.difficulty] ?? ''}`}>
+          <span className="text-[11px] font-black bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">{item.subject}</span>
+          <span className="text-[11px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Class {item.class_num}</span>
+          <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full capitalize ${diffColors[item.difficulty] ?? ''}`}>
             {item.difficulty}
           </span>
-          <span className="text-[9px] font-bold text-slate-400">{item.marks}M</span>
+          <span className="text-[11px] font-bold text-slate-500">{item.marks}M</span>
           {item.is_pyq && (
-            <span className="text-[9px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
               PYQ {item.pyq_year}
             </span>
           )}
           {item.source === 'ai_generated' && (
             <span
-              className="inline-flex items-center gap-1 text-[9px] font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full"
+              className="inline-flex items-center gap-1 text-[11px] font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full"
               title={
                 item.source_citation
                   ? `Generated from ${item.source_citation.bookTitle}${item.source_citation.chapterNum !== null ? `, chapter ${item.source_citation.chapterNum}` : ''}${item.source_citation.pages?.length === 2 ? `, pages ${item.source_citation.pages[0]}–${item.source_citation.pages[1]}` : ''}`
@@ -467,7 +467,7 @@ const QuestionCard: React.FC<{
               <Sparkles size={9} /> AI
             </span>
           )}
-          <span className={`text-[9px] font-black px-2 py-0.5 rounded-full ${item.scope === 'global' ? 'bg-slate-100 text-slate-600' : 'bg-rose-100 text-rose-700'}`}>
+          <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${item.scope === 'global' ? 'bg-slate-100 text-slate-600' : 'bg-rose-100 text-rose-700'}`}>
             {item.scope}
           </span>
         </div>
@@ -478,14 +478,14 @@ const QuestionCard: React.FC<{
                 <button
                   onClick={() => void handleDelete()}
                   disabled={deleting}
-                  className="text-[10px] font-bold text-rose-600 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50 cursor-pointer disabled:opacity-50"
+                  className="text-[11px] font-bold text-rose-600 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50 cursor-pointer disabled:opacity-50"
                 >
                   {deleting ? 'Deleting…' : 'Delete?'}
                 </button>
                 <button
                   onClick={() => setConfirmingDelete(false)}
                   disabled={deleting}
-                  className="text-[10px] font-bold text-slate-400 hover:text-slate-600 px-1.5 py-1 cursor-pointer"
+                  className="text-[11px] font-bold text-slate-500 hover:text-slate-600 px-1.5 py-1 cursor-pointer"
                 >
                   No
                 </button>
@@ -500,7 +500,7 @@ const QuestionCard: React.FC<{
               </button>
             )
           )}
-          <button onClick={() => setExpanded(e => !e)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+          <button onClick={() => setExpanded(e => !e)} className="text-slate-500 hover:text-slate-600 cursor-pointer">
             {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
         </div>

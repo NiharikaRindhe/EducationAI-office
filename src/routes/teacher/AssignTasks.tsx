@@ -149,20 +149,20 @@ export const TeacherAssignTasks: React.FC = () => {
       <div className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm flex flex-col gap-5">
         <div>
           <h2 className="font-display font-bold text-lg text-slate-800">New Task</h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Pick one or more of your sections — the same task goes to every selected section. Create separate tasks to give sections different work.
           </p>
         </div>
 
         {mySections && mySections.sections.length === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-6">
+          <p className="text-xs text-slate-500 text-center py-6">
             No sections are mapped to you yet — ask your School Admin to assign you on the Classes &amp; Sections page.
           </p>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {/* Section picker */}
             <div>
-              <label className="text-[9px] font-label-caps text-slate-400 tracking-wider block mb-2">ASSIGN TO SECTIONS</label>
+              <label className="text-[11px] font-label-caps text-slate-500 tracking-wider block mb-2">ASSIGN TO SECTIONS</label>
               <div className="flex flex-wrap gap-2">
                 {mySections?.sections.map((s) => {
                   const isSelected = selectedSectionIds.has(s.classSectionId);
@@ -189,7 +189,7 @@ export const TeacherAssignTasks: React.FC = () => {
                 className="md:col-span-2 px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:border-indigo-400" />
 
               <select required value={subject} onChange={(e) => setSubject(e.target.value)} disabled={selectedSectionIds.size === 0}
-                className="px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs outline-none disabled:bg-slate-50 disabled:text-slate-400">
+                className="px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs outline-none disabled:bg-slate-50 disabled:text-slate-500">
                 <option value="">{selectedSectionIds.size === 0 ? 'Select sections first' : 'Subject'}</option>
                 {subjectOptions.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
@@ -230,12 +230,12 @@ export const TeacherAssignTasks: React.FC = () => {
           <ClipboardList size={17} className="text-indigo-500" /> My Tasks ({tasks.length})
         </h2>
         {tasks.length === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-8">No tasks yet — assign your first one above.</p>
+          <p className="text-xs text-slate-500 text-center py-8">No tasks yet — assign your first one above.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-left text-slate-400 font-label-caps text-[9px] border-b border-slate-100">
+                <tr className="text-left text-slate-500 font-label-caps text-[11px] border-b border-slate-100">
                   <th className="pb-2">Title</th><th className="pb-2">Subject</th><th className="pb-2">Type</th><th className="pb-2">XP</th><th className="pb-2">Due</th><th className="pb-2">Progress</th>
                 </tr>
               </thead>

@@ -53,7 +53,7 @@ export const SchoolAdminFeatureToggles: React.FC = () => {
             </span>
           )}
         </div>
-        <p className="text-xs text-slate-400 font-medium mt-0.5">Enable or disable specific features per class level across your school.</p>
+        <p className="text-xs text-slate-500 font-medium mt-0.5">Enable or disable specific features per class level across your school.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -61,7 +61,7 @@ export const SchoolAdminFeatureToggles: React.FC = () => {
         <div className="bento-card border border-slate-100 bg-white p-5 flex flex-col gap-4">
           <div>
             <h3 className="font-display font-bold text-sm text-slate-800">AI Chat Tutor</h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">Students can consult the RAG chatbot grounded in whitelisted class subjects.</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">Students can consult the RAG chatbot grounded in whitelisted class subjects.</p>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -83,7 +83,7 @@ export const SchoolAdminFeatureToggles: React.FC = () => {
         <div className="bento-card border border-slate-100 bg-white p-5 flex flex-col gap-4">
           <div>
             <h3 className="font-display font-bold text-sm text-slate-800">Leaderboard Center</h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">Displays weekly/monthly XP lists to encourage friendly competition.</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">Displays weekly/monthly XP lists to encourage friendly competition.</p>
           </div>
 
           <div className="flex flex-col gap-2">

@@ -60,17 +60,17 @@ export const LabInchargeDashboard: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white border border-slate-100 rounded-3xl p-5 flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Live Right Now</span>
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Live Right Now</span>
             <h4 className="font-display font-black text-2xl text-slate-800 mt-1">{sessions?.length ?? '—'}</h4>
           </div>
           <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center"><Radio size={18} /></div>
         </div>
         <div className="bg-white border border-slate-100 rounded-3xl p-5">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Sections</span>
+          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Sections</span>
           <h4 className="font-display font-black text-2xl text-slate-800 mt-1">{sections?.length ?? '—'}</h4>
         </div>
         <div className="bg-white border border-slate-100 rounded-3xl p-5">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Total Students</span>
+          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Total Students</span>
           <h4 className="font-display font-black text-2xl text-slate-800 mt-1">{totalStudents}</h4>
         </div>
       </div>
@@ -80,7 +80,7 @@ export const LabInchargeDashboard: React.FC = () => {
         {sessions === null ? (
           <div className="flex justify-center py-8"><Loader2 className="animate-spin text-teal-400" /></div>
         ) : sessions.length === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-8">
+          <p className="text-xs text-slate-500 text-center py-8">
             No class is live right now — Batch 1 (Class 1–4) students can only log in with their PIN while a session is active for their section.
           </p>
         ) : (
@@ -95,7 +95,7 @@ export const LabInchargeDashboard: React.FC = () => {
                   <span className="font-display font-bold text-slate-800">Class {s.class_num}-{s.section}</span>
                 </div>
                 <span className="text-[11px] text-slate-500">{s.subject ?? 'No subject set'} · {teacherName(s)}</span>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[11px] text-slate-500">
                   Since {new Date(s.started_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>

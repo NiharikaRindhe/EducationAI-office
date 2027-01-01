@@ -224,9 +224,9 @@ export const SchoolAdminClassesSections: React.FC = () => {
       {/* All sections, one dense table — Class + Section, students, class teacher */}
       <div className="portal-panel">
         {isLoading ? (
-          <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-400" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-500" /></div>
         ) : allSectionsSorted.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-16 text-slate-400">
+          <div className="flex flex-col items-center gap-2 py-16 text-slate-500">
             <LayoutGrid size={28} strokeWidth={1.5} />
             <p className="text-[13px]">No sections yet — add one above, or import students and sections will appear automatically.</p>
           </div>
@@ -250,7 +250,7 @@ export const SchoolAdminClassesSections: React.FC = () => {
                       </span>
                     </td>
                     <td className="px-4 py-2.5 text-[13px] text-slate-600 tabular-nums">
-                      <span className="inline-flex items-center gap-1"><Users size={12} className="text-slate-400" /> {section.studentCount}</span>
+                      <span className="inline-flex items-center gap-1"><Users size={12} className="text-slate-500" /> {section.studentCount}</span>
                     </td>
                     <td className="px-4 py-2.5">
                       <select
@@ -276,7 +276,7 @@ export const SchoolAdminClassesSections: React.FC = () => {
       <div className="portal-panel p-6 flex flex-col gap-4">
         <div>
           <h2 className="font-display font-bold text-lg text-slate-800">Subject Teachers</h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Assign which teacher teaches each subject to each section. This is what scopes a teacher's tasks, exams and student lists.
           </p>
         </div>
@@ -309,12 +309,12 @@ export const SchoolAdminClassesSections: React.FC = () => {
 
         {matrixClass !== null && matrixSections.length > 0 && (
           matrixSubjects.length === 0 ? (
-            <p className="text-xs text-slate-400 text-center py-6">No subjects configured for Class {matrixClass}.</p>
+            <p className="text-xs text-slate-500 text-center py-6">No subjects configured for Class {matrixClass}.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="text-left text-slate-400 font-label-caps text-[9px] border-b border-slate-100">
+                  <tr className="text-left text-slate-500 font-label-caps text-[11px] border-b border-slate-100">
                     <th className="pb-2 pr-4">Subject</th>
                     {matrixSections.map((s) => (
                       <th key={s.id} className="pb-2 pr-3">{matrixClass}-{s.section_label}</th>
@@ -335,7 +335,7 @@ export const SchoolAdminClassesSections: React.FC = () => {
                               disabled={savingCell === cellKey}
                               onChange={(e) => void handleMatrixChange(section, subject, e.target.value)}
                               className={`w-full min-w-32 px-2 py-1.5 border rounded-lg outline-none text-xs focus:border-rose-400 ${
-                                assignment ? 'bg-white border-slate-200 text-slate-700' : 'bg-slate-50 border-slate-100 text-slate-400'
+                                assignment ? 'bg-white border-slate-200 text-slate-700' : 'bg-slate-50 border-slate-100 text-slate-500'
                               } ${savingCell === cellKey ? 'opacity-50' : ''}`}
                             >
                               <option value="">—</option>

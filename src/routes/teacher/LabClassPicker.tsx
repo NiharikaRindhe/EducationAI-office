@@ -26,7 +26,7 @@ export const LabClassPicker: React.FC<{
           >
             Class {n}
             {taught.includes(n) && (
-              <span className={`rounded px-1 py-px text-[10px] font-bold ${selected ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-600'}`}>
+              <span className={`rounded px-1 py-px text-[11px] font-bold ${selected ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-600'}`}>
                 You teach
               </span>
             )}
@@ -34,7 +34,7 @@ export const LabClassPicker: React.FC<{
         );
       })}
     </div>
-    <span className="ml-auto hidden whitespace-nowrap text-[11px] text-slate-400 md:inline">
+    <span className="ml-auto hidden whitespace-nowrap text-[11px] text-slate-500 md:inline">
       Students only ever see their own class.
     </span>
   </div>

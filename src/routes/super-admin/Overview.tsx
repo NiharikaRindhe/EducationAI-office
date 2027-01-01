@@ -66,7 +66,7 @@ export const SuperAdminOverview: React.FC = () => {
   }
 
   if (!overview) {
-    return <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-500" /></div>;
   }
 
   const stats = [
@@ -86,7 +86,7 @@ export const SuperAdminOverview: React.FC = () => {
           <div key={s.label} className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex flex-col gap-2">
             <s.icon className={s.colorClass} size={20} />
             <span className="font-display font-black text-2xl text-slate-800">{s.value}</span>
-            <span className="text-[10px] font-label-caps text-slate-400">{s.label}</span>
+            <span className="text-[11px] font-label-caps text-slate-500">{s.label}</span>
           </div>
         ))}
       </div>
@@ -96,12 +96,12 @@ export const SuperAdminOverview: React.FC = () => {
       <div className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm">
         <h2 className="font-display font-bold text-lg text-slate-800 mb-4">Schools</h2>
         {overview.schools.length === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-8">No schools yet.</p>
+          <p className="text-xs text-slate-500 text-center py-8">No schools yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-left text-slate-400 font-label-caps text-[9px] border-b border-slate-100">
+                <tr className="text-left text-slate-500 font-label-caps text-[11px] border-b border-slate-100">
                   <th className="pb-2">Name</th>
                   <th className="pb-2">Code</th>
                   <th className="pb-2">Status</th>
@@ -119,7 +119,7 @@ export const SuperAdminOverview: React.FC = () => {
                     </td>
                     <td className="py-2.5 font-mono">{s.code}</td>
                     <td className="py-2.5">
-                      {s.isActive ? <span className="text-emerald-600 font-bold">Active</span> : <span className="text-slate-400 font-bold">Inactive</span>}
+                      {s.isActive ? <span className="text-emerald-600 font-bold">Active</span> : <span className="text-slate-500 font-bold">Inactive</span>}
                     </td>
                     <td className="py-2.5">{s.studentCount}</td>
                     <td className="py-2.5">{s.teacherCount}</td>
@@ -227,7 +227,7 @@ const NeedsAttentionPanel: React.FC<{ attention: Overview['attention'] }> = ({ a
               </Link>
             ))}
             {dormantSchools.length > 8 && (
-              <span className="text-[11px] text-slate-400 py-1">+{dormantSchools.length - 8} more</span>
+              <span className="text-[11px] text-slate-500 py-1">+{dormantSchools.length - 8} more</span>
             )}
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { assertTeachesSection } from './teacher.service.js';
 import { supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
 import { currentAcademicYearForSchool } from '../lib/schoolAcademicYear.js';
@@ -19,6 +20,8 @@ import type { StartSessionInput } from '../schemas/liveSession.schema.js';
 // this pre-emptive cleanup is what lets a legitimate new session actually
 // take that slot instead of colliding with it.
 export async function startSession(teacherId: string, schoolId: string, input: StartSessionInput) {
+  await assertTeachesSection(teacherId, schoolId, input.classNum, input.section);
+
   await supabaseAdmin
     .from('live_sessions')
     .update({ ended_at: new Date().toISOString(), is_active: false })
@@ -338,12 +341,25 @@ export async function markAttendance(
 ) {
   const { data: session } = await supabaseAdmin
     .from('live_sessions')
-    .select('id, teacher_id')
+    .select('id, teacher_id, school_id, class_num, section')
     .eq('id', sessionId)
     .maybeSingle();
   if (!session || session.teacher_id !== teacherId) {
     throw new ApiError('NOT_FOUND', 'Session not found or not yours');
   }
+
+  // The register is for this class. Without the check any student id was
+  // accepted, another class's or even another school's.
+  const { data: pupil } = await supabaseAdmin
+    .from('user_profiles')
+    .select('id, student_profiles!inner(class_num, section)')
+    .eq('id', studentId)
+    .eq('school_id', session.school_id)
+    .eq('is_active', true)
+    .eq('student_profiles.class_num', session.class_num)
+    .eq('student_profiles.section', session.section)
+    .maybeSingle();
+  if (!pupil) throw new ApiError('NOT_FOUND', `That student is not in Class ${session.class_num}-${session.section}`);
 
   if (!present) {
     const { error } = await supabaseAdmin

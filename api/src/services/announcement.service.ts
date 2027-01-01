@@ -1,8 +1,12 @@
+import { assertTeachesSection } from './teacher.service.js';
 import { supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
 import type { CreateAnnouncementInput } from '../schemas/announcement.schema.js';
 
 export async function createAnnouncement(teacherId: string, schoolId: string, input: CreateAnnouncementInput) {
+  if (input.classNum === undefined) throw new ApiError('VALIDATION_ERROR', 'Choose the class this is for');
+  await assertTeachesSection(teacherId, schoolId, input.classNum, input.section);
+
   const { data, error } = await supabaseAdmin
     .from('announcements')
     .insert({

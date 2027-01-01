@@ -289,13 +289,13 @@ export const TeacherLiveSession: React.FC = () => {
         <div className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm flex flex-col gap-4">
           <div>
             <h2 className="font-display font-bold text-lg text-slate-800">Start a Lab Session</h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Students of the selected section can then join from their screens. Class 1–4 students can only log in with their PIN while your session is live.
             </p>
           </div>
 
           {mySections && mySections.sections.length === 0 ? (
-            <p className="text-xs text-slate-400 text-center py-6">
+            <p className="text-xs text-slate-500 text-center py-6">
               No sections are mapped to you yet — ask your School Admin to assign you on the Classes &amp; Sections page.
             </p>
           ) : (
@@ -327,7 +327,7 @@ export const TeacherLiveSession: React.FC = () => {
                 onChange={(e) => setSelectedLabId(e.target.value)}
                 disabled={labs.length === 0}
                 title={labs.length === 0 ? 'No labs registered for this school yet' : undefined}
-                className="px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:border-indigo-400 disabled:bg-slate-50 disabled:text-slate-400"
+                className="px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:border-indigo-400 disabled:bg-slate-50 disabled:text-slate-500"
               >
                 <option value="">In the classroom (no lab)</option>
                 {labs.map((l) => <option key={l.id} value={l.id}>{l.name} · {l.seat_capacity} seats</option>)}
@@ -361,7 +361,7 @@ export const TeacherLiveSession: React.FC = () => {
                   )}
                   {session.ends_at_expected && <Countdown endsAt={session.ends_at_expected} />}
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Started {new Date(session.started_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                   {' · '}{joined.length} joined{raisedHands.length > 0 ? ` · ${raisedHands.length} hand${raisedHands.length === 1 ? '' : 's'} raised` : ''}
                 </p>
@@ -390,9 +390,9 @@ export const TeacherLiveSession: React.FC = () => {
           {session.join_code && (
             <div className="bg-slate-900 rounded-3xl p-6 shadow-sm flex items-center justify-between gap-6 flex-wrap">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Session code</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">Session code</p>
                 <p className="mt-1 font-mono text-5xl font-black tracking-[0.2em] text-white">{session.join_code}</p>
-                <p className="mt-2 text-xs text-slate-400">
+                <p className="mt-2 text-xs text-slate-500">
                   Students type this on their Home screen to join — useful when the group is not one whole section.
                 </p>
               </div>
@@ -411,7 +411,7 @@ export const TeacherLiveSession: React.FC = () => {
               <Users size={15} className="text-indigo-500" /> Joined Students ({joined.length})
             </h3>
             {joined.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-8">
+              <p className="text-xs text-slate-500 text-center py-8">
                 No one has joined yet — students will appear here as they log in and join.
               </p>
             ) : (
@@ -447,27 +447,27 @@ export const TeacherLiveSession: React.FC = () => {
                   Attendance · Class {session.class_num}-{session.section}
                 </h2>
                 {attendance && (
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     {attendance.present} of {attendance.total} present
                   </p>
                 )}
               </div>
-              <button onClick={() => setShowRegister(false)} className="p-1.5 text-slate-400 hover:text-slate-600 cursor-pointer"><X size={17} /></button>
+              <button onClick={() => setShowRegister(false)} className="p-1.5 text-slate-500 hover:text-slate-600 cursor-pointer"><X size={17} /></button>
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 py-4">
               {!attendance ? (
                 <div className="flex justify-center py-10"><Loader2 className="animate-spin text-slate-300" /></div>
               ) : attendance.rows.length === 0 ? (
-                <p className="text-xs text-slate-400 text-center py-8">No students on this section&apos;s roster.</p>
+                <p className="text-xs text-slate-500 text-center py-8">No students on this section&apos;s roster.</p>
               ) : (
                 <ul className="flex flex-col gap-1.5">
                   {attendance.rows.map((r) => (
                     <li key={r.student_id} className="flex items-center gap-3 rounded-xl border border-slate-100 px-3 py-2.5">
-                      <span className="w-10 shrink-0 font-mono text-[11px] text-slate-400">{r.roll_number ?? '—'}</span>
+                      <span className="w-10 shrink-0 font-mono text-[11px] text-slate-500">{r.roll_number ?? '—'}</span>
                       <span className="flex-1 truncate text-[13px] font-semibold text-slate-700">{r.full_name}</span>
                       {r.attended && (
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-slate-500">
                           {r.marked_by_teacher
                             ? 'marked'
                             : r.joined_at

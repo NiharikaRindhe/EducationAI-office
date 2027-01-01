@@ -175,7 +175,7 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
         <div className="flex items-center justify-between gap-3">
           <Link
             to="/super-admin/schools"
-            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-400 hover:text-slate-600 transition-colors"
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-500 hover:text-slate-600 transition-colors"
           >
             <ArrowLeft size={13} /> All schools
           </Link>
@@ -245,7 +245,7 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
             </div>
           ) : (
             <div className="px-6 py-5 text-[13px] text-slate-500 flex items-center gap-2">
-              <Mail size={14} className="text-slate-400" />
+              <Mail size={14} className="text-slate-500" />
               No administrator account was created. Add one from the school&apos;s page when ready.
             </div>
           )}
@@ -272,12 +272,12 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
       <div>
         <Link
           to="/super-admin/schools"
-          className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-400 hover:text-slate-600 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-500 hover:text-slate-600 transition-colors"
         >
           <ArrowLeft size={13} /> All schools
         </Link>
         <h1 className="text-[19px] font-bold text-slate-800 mt-2">Onboard a school</h1>
-        <p className="text-[13px] text-slate-400 mt-0.5">
+        <p className="text-[13px] text-slate-500 mt-0.5">
           Set up the school, choose what it has bought, and hand its administrator their access.
         </p>
       </div>
@@ -304,7 +304,7 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
                 >
                   {state === 'done' ? <Check size={12} /> : i + 1}
                 </span>
-                <span className={`text-[12px] font-semibold ${state === 'todo' ? 'text-slate-400' : 'text-slate-700'}`}>
+                <span className={`text-[12px] font-semibold ${state === 'todo' ? 'text-slate-500' : 'text-slate-700'}`}>
                   {s.label}
                 </span>
               </button>
@@ -338,7 +338,7 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
                 <div>
                   <label className={labelCls}>School code <span className="text-rose-500">*</span></label>
                   <input value={form.code} onChange={setCode} placeholder="SPS-DELHI-01" className={`${inputCls} font-mono`} />
-                  <p className="text-[11px] text-slate-400 mt-1.5">
+                  <p className="text-[11px] text-slate-500 mt-1.5">
                     Uppercase letters, numbers and hyphens. Students in Classes 1–4 type this to sign in, so keep it short.
                   </p>
                 </div>
@@ -347,7 +347,7 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
                   <select value={form.board} onChange={set('board')} className={inputCls}>
                     {SUPPORTED_BOARDS.map((b) => <option key={b} value={b}>{b}</option>)}
                   </select>
-                  <p className="text-[11px] text-slate-400 mt-1.5">
+                  <p className="text-[11px] text-slate-500 mt-1.5">
                     EduAI ships CBSE content today, so CBSE is the only board on offer.
                   </p>
                 </div>
@@ -405,7 +405,7 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
           <div className="px-6 py-5 flex flex-col gap-5">
             <div>
               <h2 className="text-[14px] font-bold text-slate-800">Who runs this school on EduAI?</h2>
-              <p className="text-[12px] text-slate-400 mt-0.5">
+              <p className="text-[12px] text-slate-500 mt-0.5">
                 The School Admin imports teachers and students, builds the timetable, and manages promotions.
               </p>
             </div>
@@ -421,7 +421,7 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
                 <span className="block text-[13px] font-semibold text-slate-800">
                   Create the administrator account now
                 </span>
-                <span className="block text-[12px] text-slate-400 mt-0.5">
+                <span className="block text-[12px] text-slate-500 mt-0.5">
                   Generates a password and emails a welcome message. Leave unticked to add one later.
                 </span>
               </span>
@@ -439,7 +439,7 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
                 <div>
                   <label className={labelCls}>Email <span className="text-rose-500">*</span></label>
                   <input value={form.adminEmail} onChange={set('adminEmail')} placeholder="anita.sharma@school.edu.in" className={inputCls} />
-                  <p className="text-[11px] text-slate-400 mt-1.5">This becomes their sign-in username.</p>
+                  <p className="text-[11px] text-slate-500 mt-1.5">This becomes their sign-in username.</p>
                 </div>
               </fieldset>
             )}
@@ -451,7 +451,7 @@ export const SuperAdminSchoolOnboarding: React.FC = () => {
           <div className="px-6 py-5 flex flex-col gap-5">
             <div>
               <h2 className="text-[14px] font-bold text-slate-800">Review before creating</h2>
-              <p className="text-[12px] text-slate-400 mt-0.5">
+              <p className="text-[12px] text-slate-500 mt-0.5">
                 The school code cannot be changed afterwards — students sign in with it.
               </p>
             </div>

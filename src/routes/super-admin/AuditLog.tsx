@@ -91,7 +91,7 @@ export const SuperAdminAuditLog: React.FC = () => {
         </div>
       )}
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <select
           value={schoolFilter}
           onChange={(e) => setSchoolFilter(e.target.value)}
@@ -119,7 +119,7 @@ export const SuperAdminAuditLog: React.FC = () => {
           <option value={365}>Last 12 months</option>
         </select>
         {rows && (
-          <span className="text-[12px] text-slate-400 ml-auto">
+          <span className="text-[12px] text-slate-500 ml-auto">
             {rows.length >= ROW_LIMIT
               ? `First ${ROW_LIMIT} events — export for the full set`
               : `${rows.length} event${rows.length === 1 ? '' : 's'}`}
@@ -137,9 +137,9 @@ export const SuperAdminAuditLog: React.FC = () => {
 
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         {rows === null ? (
-          <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-400" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-500" /></div>
         ) : rows.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-16 text-slate-400">
+          <div className="flex flex-col items-center gap-2 py-16 text-slate-500">
             <ScrollText size={28} strokeWidth={1.5} />
             <p className="text-[13px]">No audit events in this period.</p>
           </div>
@@ -159,14 +159,14 @@ export const SuperAdminAuditLog: React.FC = () => {
                     <td className="px-4 py-3 text-[12px] text-slate-500 whitespace-nowrap">{new Date(r.created_at).toLocaleString()}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className="block text-[13px] text-slate-700">{r.actor?.full_name ?? 'Unknown'}</span>
-                      <span className="block text-[11px] text-slate-400 capitalize">{r.actor?.role.replace('_', ' ') ?? ''}</span>
+                      <span className="block text-[11px] text-slate-500 capitalize">{r.actor?.role.replace('_', ' ') ?? ''}</span>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className="inline-flex text-[11px] font-semibold px-2 py-1 rounded-md bg-slate-100 text-slate-600 font-mono">{r.action}</span>
                     </td>
                     <td className="px-4 py-3 text-[13px] text-slate-600 whitespace-nowrap">{r.entity}</td>
                     <td className="px-4 py-3 text-[13px] text-slate-600 whitespace-nowrap">{r.schools?.name ?? '—'}</td>
-                    <td className="px-4 py-3 text-[12px] text-slate-400 font-mono max-w-xs">
+                    <td className="px-4 py-3 text-[12px] text-slate-500 font-mono max-w-xs">
                       {r.metadata ? <span className="line-clamp-2 break-all">{JSON.stringify(r.metadata)}</span> : '—'}
                     </td>
                   </tr>

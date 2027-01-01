@@ -99,7 +99,7 @@ export const TeacherDashboard: React.FC = () => {
         <div className="absolute inset-y-0 right-0 hidden w-1/3 border-l border-white/10 bg-indigo-500/10 lg:block" aria-hidden="true" />
         <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-300">Today’s overview</div>
+            <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-indigo-300">Today’s overview</div>
             <h2 className="font-display text-xl font-bold sm:text-2xl">Plan, teach and follow up.</h2>
             <p className="mt-1 max-w-2xl text-xs leading-5 text-indigo-100">See today’s sessions, review student progress and take the next teaching action without leaving the dashboard.</p>
           </div>
@@ -120,9 +120,9 @@ export const TeacherDashboard: React.FC = () => {
             <span className={`absolute inset-x-0 top-0 h-1 ${card.accent}`} aria-hidden="true" />
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">{card.label}</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">{card.label}</p>
                 <p className="mt-2 truncate font-display text-2xl font-black text-slate-900">{isLoading ? '…' : card.value}</p>
-                <p className="mt-1 truncate text-[11px] text-slate-400">{card.hint}</p>
+                <p className="mt-1 truncate text-[11px] text-slate-500">{card.hint}</p>
               </div>
               <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ${card.tone}`}>
                 <card.icon size={19} />
@@ -140,7 +140,7 @@ export const TeacherDashboard: React.FC = () => {
         <div className="bento-card border border-red-100 bg-white p-5 flex flex-col gap-4">
           <div className="flex justify-between items-center select-none">
             <h3 className="font-display font-bold text-sm text-slate-800 flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center font-display font-bold text-[10px]">
+              <span className="w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center font-display font-bold text-[11px]">
                 {atRisk?.length ?? 0}
               </span>
               Students Falling Behind
@@ -154,12 +154,12 @@ export const TeacherDashboard: React.FC = () => {
             <div className="flex flex-col items-center gap-2 py-8 text-center">
               <AlertTriangle size={22} className="text-amber-500" strokeWidth={1.5} />
               <p className="text-[12px] font-semibold text-slate-600">Couldn't load this dashboard.</p>
-              <p className="text-[11px] text-slate-400">{error}</p>
+              <p className="text-[11px] text-slate-500">{error}</p>
             </div>
           ) : isLoading ? (
             <div className="flex justify-center py-8"><Loader2 className="animate-spin text-slate-300" /></div>
           ) : atRisk!.length === 0 ? (
-            <p className="text-xs text-slate-400 py-6 text-center">No students flagged right now — nice work.</p>
+            <p className="text-xs text-slate-500 py-6 text-center">No students flagged right now — nice work.</p>
           ) : (
             <div className="flex flex-col gap-3 font-sans text-xs">
               {atRisk!.map((stud) => (
@@ -170,7 +170,7 @@ export const TeacherDashboard: React.FC = () => {
                     </span>
                     <div>
                       <span className="font-bold text-slate-800 block">{stud.fullName}</span>
-                      <span className="text-[10px] text-slate-400 block mt-0.5">
+                      <span className="text-[11px] text-slate-500 block mt-0.5">
                         Class {stud.classInfo.class_num}-{stud.classInfo.section} · Streak: {stud.classInfo.streak}d
                       </span>
                     </div>
@@ -180,7 +180,7 @@ export const TeacherDashboard: React.FC = () => {
                     <span className="badge pill-rose font-bold">{stud.risks.map((r) => r.label).join(' · ')}</span>
                     <button
                       onClick={() => navigate('/teacher/students')}
-                      className="py-1 px-3 bg-red-600 hover:bg-red-700 text-white font-sans font-bold text-[10px] rounded-lg shadow-xs cursor-pointer transition-all"
+                      className="py-1 px-3 bg-red-600 hover:bg-red-700 text-white font-sans font-bold text-[11px] rounded-lg shadow-xs cursor-pointer transition-all"
                     >
                       View student
                     </button>
@@ -200,7 +200,7 @@ export const TeacherDashboard: React.FC = () => {
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"><ClipboardCheck size={16} /></span>
             <div>
               <h3 className="font-display text-sm font-bold text-slate-800">Quick actions</h3>
-              <p className="text-[11px] text-slate-400">Common teaching workflows</p>
+              <p className="text-[11px] text-slate-500">Common teaching workflows</p>
             </div>
           </div>
           <div className="grid gap-2.5 select-none">
@@ -264,7 +264,7 @@ const TodayLabPeriodsStrip: React.FC = () => {
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"><CalendarClock size={15} /></span>
             Today's lab periods
           </h3>
-          <p className="ml-10 -mt-1 text-[11px] text-slate-400">Your practical sessions scheduled for today</p>
+          <p className="ml-10 -mt-1 text-[11px] text-slate-500">Your practical sessions scheduled for today</p>
         </div>
         <Link to="/teacher/timetable" className="text-[11px] font-bold text-indigo-600 hover:underline flex items-center gap-0.5">
           Full Timetable <ArrowRight size={12} />
@@ -277,15 +277,15 @@ const TodayLabPeriodsStrip: React.FC = () => {
           {periods.map((p, i) => (
             <div key={i} className={`min-w-0 rounded-xl border px-3.5 py-3 ${p.status === 'cancelled' ? 'bg-slate-50 border-slate-100 opacity-60' : 'bg-gradient-to-br from-indigo-50/80 to-white border-indigo-100'}`}>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold text-indigo-400">P{p.periodNo} · {shortTime(p.startsAt)}–{shortTime(p.endsAt)}</span>
+                <span className="text-[11px] font-bold text-indigo-400">P{p.periodNo} · {shortTime(p.startsAt)}–{shortTime(p.endsAt)}</span>
                 {p.status === 'cancelled' && <Ban size={11} className="text-rose-400" />}
               </div>
-              <span className={`block text-xs font-bold mt-0.5 truncate ${p.status === 'cancelled' ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
+              <span className={`block text-xs font-bold mt-0.5 truncate ${p.status === 'cancelled' ? 'text-slate-500 line-through' : 'text-slate-800'}`}>
                 Class {p.classNum}-{p.sectionLabel}
               </span>
-              <span className="block text-[10px] text-slate-500 truncate">{p.subject}</span>
+              <span className="block text-[11px] text-slate-500 truncate">{p.subject}</span>
               {p.labName && (
-                <span className="flex items-center gap-1 text-[10px] text-slate-400 truncate mt-0.5">
+                <span className="flex items-center gap-1 text-[11px] text-slate-500 truncate mt-0.5">
                   <FlaskConical size={10} /> {p.labName}
                 </span>
               )}
@@ -294,7 +294,7 @@ const TodayLabPeriodsStrip: React.FC = () => {
                   not a plain classroom period. Class 1-4 sign-in has its own
                   one-tap card above and doesn't need a period context. */}
               {p.status !== 'cancelled' && p.labName && (
-                <Link to="/teacher/live-session" className="mt-1.5 inline-block text-[10px] font-bold text-indigo-600 hover:underline">
+                <Link to="/teacher/live-session" className="mt-1.5 inline-block text-[11px] font-bold text-indigo-600 hover:underline">
                   Start period
                 </Link>
               )}
@@ -315,10 +315,11 @@ const TodayLabPeriodsStrip: React.FC = () => {
  * teacher a single one-tap switch instead. It calls the exact same
  * start/end endpoints LiveSession.tsx uses, just without a subject or lab,
  * so nothing about session behavior changes — only how it's reached.
- * Teachers without a Class 1-4 homeroom section see nothing here.
+ * Teachers with no Class 1-4 section see nothing here.
  */
 const ClassSignInCard: React.FC = () => {
   const [homeroom, setHomeroom] = useState<TeachingSection | null | undefined>(undefined);
+  const [choices, setChoices] = useState<TeachingSection[]>([]);
   const [session, setSession] = useState<ActiveSession | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -330,9 +331,16 @@ const ClassSignInCard: React.FC = () => {
           api.get<MySections>('/teacher/my-sections'),
           api.get<ActiveSession | null>('/teacher/sessions/active'),
         ]);
-        const c14 = sections.sections.find((s) => s.isClassTeacher && s.classNum >= 1 && s.classNum <= 4) ?? null;
-        setHomeroom(c14);
-        setSession(c14 && active && active.class_num === c14.classNum && active.section === c14.section ? active : null);
+        // Their own class first, then any other Class 1-4 they teach. With the
+        // class teacher alone, a school that had not chosen one had nobody who
+        // could let those children in.
+        const young = sections.sections
+          .filter((s) => s.classNum >= 1 && s.classNum <= 4)
+          .sort((a, b) => Number(b.isClassTeacher) - Number(a.isClassTeacher));
+        const running = active && young.find((s) => active.class_num === s.classNum && active.section === s.section);
+        setChoices(young);
+        setHomeroom(running || young[0] || null);
+        setSession(running ? active : null);
       } catch {
         setHomeroom(null);
       }
@@ -368,14 +376,14 @@ const ClassSignInCard: React.FC = () => {
       session ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100 bg-white'
     }`}>
       <div className="flex items-center gap-3">
-        <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${session ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>
+        <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${session ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-500'}`}>
           <Radio size={16} />
         </span>
         <div>
           <h3 className="font-display font-bold text-xs text-slate-800">
             Class {homeroom.classNum}-{homeroom.section} sign-in
           </h3>
-          <p className="text-[11px] text-slate-400 mt-0.5">
+          <p className="text-[11px] text-slate-500 mt-0.5">
             {session
               ? 'Your students can log in with their PIN right now.'
               : 'Turn this on so your students can log in with their PIN.'}
@@ -384,9 +392,19 @@ const ClassSignInCard: React.FC = () => {
         </div>
       </div>
       <div className="flex items-center gap-4">
-        <Link to="/teacher/live-session" className="text-[10px] font-bold text-slate-400 hover:text-indigo-600 hover:underline">
+        <Link to="/teacher/live-session" className="text-[11px] font-bold text-slate-500 hover:text-indigo-600 hover:underline">
           Running a lab period instead?
         </Link>
+        {choices.length > 1 && !session && (
+          <select
+            aria-label="Class to sign in"
+            value={homeroom.classSectionId}
+            onChange={(e) => setHomeroom(choices.find((c) => c.classSectionId === e.target.value) ?? null)}
+            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700"
+          >
+            {choices.map((c) => <option key={c.classSectionId} value={c.classSectionId}>Class {c.classNum}-{c.section}</option>)}
+          </select>
+        )}
         <button
           onClick={() => void toggle()}
           disabled={busy}
@@ -420,17 +438,17 @@ const NeedsGradingCard: React.FC = () => {
     }`}>
       <div className="flex items-center justify-between">
         <h3 className="font-display font-bold text-xs text-slate-800 flex items-center gap-2">
-          <PenLine size={14} className={totalPending > 0 ? 'text-amber-500' : 'text-slate-400'} />
+          <PenLine size={14} className={totalPending > 0 ? 'text-amber-500' : 'text-slate-500'} />
           Needs Grading
         </h3>
         {totalPending > 0 && (
-          <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-white">{totalPending} pending</span>
+          <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-white">{totalPending} pending</span>
         )}
       </div>
       {reviews === null ? (
         <Loader2 size={14} className="animate-spin text-slate-300" />
       ) : reviews.length === 0 ? (
-        <p className="text-xs text-slate-400">All submissions graded ✓</p>
+        <p className="text-xs text-slate-500">All submissions graded ✓</p>
       ) : (
         <div className="flex flex-col gap-2">
           {reviews.slice(0, 3).map(r => (

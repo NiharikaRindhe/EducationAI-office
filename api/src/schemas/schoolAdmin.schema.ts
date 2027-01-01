@@ -2,8 +2,12 @@ import { z } from 'zod';
 
 export const studentCsvRowSchema = z.object({
   full_name: z.string().trim().min(2, 'Name must have at least 2 characters'),
-  class_num: z.coerce.number().int().min(1).max(10),
-  section: z.string().min(1).max(4).default('A'),
+  class_num: z.coerce
+    .number({ invalid_type_error: 'Class must be a number from 1 to 10' })
+    .int('Class must be a number from 1 to 10')
+    .min(1, 'Class must be a number from 1 to 10')
+    .max(10, 'Class must be a number from 1 to 10'),
+  section: z.string().min(1).max(4, 'Section can have at most 4 letters').default('A'),
   roll_number: z.string().optional(),
 });
 

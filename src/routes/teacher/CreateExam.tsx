@@ -67,7 +67,7 @@ const QUESTION_TYPES: { value: QuestionRow['type']; label: string }[] = [
 const STATUS_STYLES: Record<ExamListRow['status'], string> = {
   draft: 'bg-slate-100 text-slate-500',
   published: 'bg-emerald-100 text-emerald-700',
-  closed: 'bg-slate-200 text-slate-400',
+  closed: 'bg-slate-200 text-slate-500',
 };
 
 const toIso = (local: string): string | undefined => (local ? new Date(local).toISOString() : undefined);
@@ -187,14 +187,14 @@ export const TeacherCreateExam: React.FC = () => {
                 <h2 className="font-display font-bold text-[15px] text-slate-900 flex items-center gap-2">
                   <FileText size={17} className="text-indigo-500" /> Saved exams
                 </h2>
-                <p className="mt-1 text-xs text-slate-400">Open an exam to edit, duplicate, publish or review results.</p>
+                <p className="mt-1 text-xs text-slate-500">Open an exam to edit, duplicate, publish or review results.</p>
               </div>
               <span className="self-start rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-500 sm:self-auto">{exams.length} total</span>
             </div>
             {exams.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-8">No exams yet — create your first one above.</p>
+              <p className="text-xs text-slate-500 text-center py-8">No exams yet — create your first one above.</p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="w-full min-w-[860px] table-fixed text-xs">
                   <colgroup>
                     <col className="w-[27%]" />
@@ -206,7 +206,7 @@ export const TeacherCreateExam: React.FC = () => {
                     <col className="w-[9%]" />
                   </colgroup>
                   <thead className="bg-white">
-                    <tr className="border-b border-slate-200 text-left text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                    <tr className="border-b border-slate-200 text-left text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500">
                       <th className="px-5 py-3.5">Exam</th>
                       <th className="px-3 py-3.5">Subject</th>
                       <th className="px-3 py-3.5">Duration</th>
@@ -223,7 +223,7 @@ export const TeacherCreateExam: React.FC = () => {
                           <td colSpan={7} className="px-5 py-3">
                             <div className="flex items-center gap-2">
                               <span className="font-display text-xs font-bold text-slate-700">Class {classNum}</span>
-                              <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-slate-400 ring-1 ring-slate-200">
+                              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-slate-500 ring-1 ring-slate-200">
                                 {classExams.length} exam{classExams.length === 1 ? '' : 's'}
                               </span>
                             </div>
@@ -244,13 +244,13 @@ export const TeacherCreateExam: React.FC = () => {
                                 <span className="text-slate-300">Not published</span>
                               ) : (
                                 <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600">
-                                  <Users size={12} className="text-slate-400" />
+                                  <Users size={12} className="text-slate-500" />
                                   {exam.assignedStudentCount} student{exam.assignedStudentCount === 1 ? '' : 's'}
                                 </span>
                               )}
                             </td>
                             <td className="whitespace-nowrap px-3 py-4">
-                              <span className={`inline-flex rounded-md px-2 py-1 text-[10px] font-bold uppercase ${STATUS_STYLES[exam.status]}`}>{exam.status}</span>
+                              <span className={`inline-flex rounded-md px-2 py-1 text-[11px] font-bold uppercase ${STATUS_STYLES[exam.status]}`}>{exam.status}</span>
                             </td>
                             <td className="px-5 py-4 text-right">
                               <button
@@ -340,13 +340,13 @@ const NewExamCard: React.FC<{
           </span>
           <div>
             <h2 className="font-display text-[15px] font-bold text-slate-900">Create a new exam</h2>
-            <p className="mt-0.5 text-xs text-slate-400">Start with the basic details. Questions and publishing come next.</p>
+            <p className="mt-0.5 text-xs text-slate-500">Start with the basic details. Questions and publishing come next.</p>
           </div>
         </div>
-        <span className="self-start rounded-lg border border-slate-200 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 sm:self-auto">Step 1 of 3</span>
+        <span className="self-start rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 sm:self-auto">Step 1 of 3</span>
       </div>
       {classOptions.length === 0 ? (
-        <p className="text-xs text-slate-400 text-center py-4">No sections are mapped to you yet — ask your School Admin to assign you on the Classes &amp; Sections page.</p>
+        <p className="text-xs text-slate-500 text-center py-4">No sections are mapped to you yet — ask your School Admin to assign you on the Classes &amp; Sections page.</p>
       ) : (
         <form onSubmit={handleCreate}>
           <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-2 xl:grid-cols-12">
@@ -375,14 +375,14 @@ const NewExamCard: React.FC<{
               <div className="relative">
                 <input type="number" min={5} max={240} value={durationMin} onChange={(e) => setDurationMin(Number(e.target.value))}
                   className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 pr-14 text-sm text-slate-800 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400">min</span>
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500">min</span>
               </div>
             </label>
             <div className="sm:col-span-2 xl:col-span-12">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-[11px] font-bold text-slate-600">Sections</p>
-                  <p className="mt-0.5 text-[10px] text-slate-400">Choose the Class {classNum} sections that will receive this exam.</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">Choose the Class {classNum} sections that will receive this exam.</p>
                 </div>
                 {sectionOptions.length > 1 && (
                   <button type="button" onClick={selectAllSections} className="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 cursor-pointer">
@@ -412,14 +412,14 @@ const NewExamCard: React.FC<{
                 })}
               </div>
               {selectedSectionIds.size === 0 ? (
-                <p className="mt-2 text-[10px] font-medium text-amber-600">Select at least one section to continue.</p>
+                <p className="mt-2 text-[11px] font-medium text-amber-600">Select at least one section to continue.</p>
               ) : (
-                <p className="mt-2 text-[10px] font-medium text-emerald-600">{selectedSectionIds.size} section{selectedSectionIds.size === 1 ? '' : 's'} selected</p>
+                <p className="mt-2 text-[11px] font-medium text-emerald-600">{selectedSectionIds.size} section{selectedSectionIds.size === 1 ? '' : 's'} selected</p>
               )}
             </div>
           </div>
           <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/50 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[11px] text-slate-400">This exam will remain private until you publish it.</p>
+            <p className="text-[11px] text-slate-500">This exam will remain private until you publish it.</p>
             <button type="submit" disabled={isCreating || selectedSectionIds.size === 0}
               className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-xs font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
               {isCreating ? <Loader2 size={14} className="animate-spin" /> : <ArrowRight size={14} />} Create draft &amp; add questions
@@ -477,9 +477,9 @@ const ExamBuilder: React.FC<{
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-display text-xl font-bold text-slate-900">{exam.title}</h2>
-              <span className={`px-2 py-0.5 rounded-md font-bold text-[10px] uppercase ${STATUS_STYLES[exam.status]}`}>{exam.status}</span>
+              <span className={`px-2 py-0.5 rounded-md font-bold text-[11px] uppercase ${STATUS_STYLES[exam.status]}`}>{exam.status}</span>
             </div>
-              <p className="mt-1 text-xs text-slate-400">Review the paper, add questions and publish it when everything is ready.</p>
+              <p className="mt-1 text-xs text-slate-500">Review the paper, add questions and publish it when everything is ready.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">Class {exam.class_num}</span>
                 <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">{exam.subject}</span>
@@ -514,15 +514,15 @@ const ExamBuilder: React.FC<{
           <div className="grid grid-cols-1 border-t border-slate-100 bg-slate-50/60 sm:grid-cols-3 sm:divide-x sm:divide-slate-100">
             <div className="flex items-center gap-3 px-5 py-3">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><CheckCircle2 size={14} /></span>
-              <div><p className="text-[11px] font-bold text-slate-700">1. Exam details</p><p className="text-[10px] text-slate-400">Complete</p></div>
+              <div><p className="text-[11px] font-bold text-slate-700">1. Exam details</p><p className="text-[11px] text-slate-500">Complete</p></div>
             </div>
             <div className="flex items-center gap-3 px-5 py-3">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-indigo-700"><FileText size={14} /></span>
-              <div><p className="text-[11px] font-bold text-slate-700">2. Add questions</p><p className="text-[10px] text-slate-400">{exam.questions.length} added</p></div>
+              <div><p className="text-[11px] font-bold text-slate-700">2. Add questions</p><p className="text-[11px] text-slate-500">{exam.questions.length} added</p></div>
             </div>
             <div className="flex items-center gap-3 px-5 py-3">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-slate-400 ring-1 ring-slate-200"><Send size={13} /></span>
-              <div><p className="text-[11px] font-bold text-slate-700">3. Publish</p><p className="text-[10px] text-slate-400">Choose sections</p></div>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-slate-500 ring-1 ring-slate-200"><Send size={13} /></span>
+              <div><p className="text-[11px] font-bold text-slate-700">3. Publish</p><p className="text-[11px] text-slate-500">Choose sections</p></div>
             </div>
           </div>
         )}
@@ -537,7 +537,7 @@ const ExamBuilder: React.FC<{
               <div key={s.sectionId ?? 'individual'} className="border border-slate-100 rounded-2xl p-4 bg-slate-50/50">
                 <div className="flex items-center justify-between">
                   <span className="font-display font-bold text-slate-800 text-sm">{s.label}</span>
-                  <span className="text-[10px] font-bold text-slate-400">{s.studentCount} student{s.studentCount === 1 ? '' : 's'}</span>
+                  <span className="text-[11px] font-bold text-slate-500">{s.studentCount} student{s.studentCount === 1 ? '' : 's'}</span>
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1.5">
                   {s.startsAt || s.endsAt
@@ -582,17 +582,17 @@ const StudentTrackerCard: React.FC<{ exam: ExamDetail }> = ({ exam }) => {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><Users size={16} /></span>
           <div>
             <h3 className="font-display text-sm font-bold text-slate-800">Students</h3>
-            <p className="mt-0.5 text-[11px] text-slate-400">Who has appeared for this exam, updated live.</p>
+            <p className="mt-0.5 text-[11px] text-slate-500">Who has appeared for this exam, updated live.</p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-emerald-700">{submittedCount} submitted</span>
           {inProgressCount > 0 && <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-amber-700">{inProgressCount} in progress</span>}
           <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-500">{notStartedCount} not started</span>
         </div>
       </div>
       {exam.studentTracker.length === 0 ? (
-        <p className="px-5 py-6 text-center text-xs text-slate-400">No students assigned yet.</p>
+        <p className="px-5 py-6 text-center text-xs text-slate-500">No students assigned yet.</p>
       ) : (
         <div className="divide-y divide-slate-100">
           {exam.studentTracker.map((s) => {
@@ -601,7 +601,7 @@ const StudentTrackerCard: React.FC<{ exam: ExamDetail }> = ({ exam }) => {
               <div key={s.studentId} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-slate-800">{s.fullName}</p>
-                  <p className="mt-0.5 text-[10px] text-slate-400">Class {s.sectionLabel}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">Class {s.sectionLabel}</p>
                 </div>
                 <div className="flex items-center gap-2.5">
                   {s.status === 'submitted' && (
@@ -611,11 +611,11 @@ const StudentTrackerCard: React.FC<{ exam: ExamDetail }> = ({ exam }) => {
                     </span>
                   )}
                   {s.autoSubmitted && (
-                    <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold text-rose-500">
+                    <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-[11px] font-bold text-rose-500">
                       <ShieldAlert size={9} /> AUTO-SUBMITTED
                     </span>
                   )}
-                  <span className={`rounded-md px-2 py-1 text-[10px] font-bold uppercase ${style.className}`}>{style.label}</span>
+                  <span className={`rounded-md px-2 py-1 text-[11px] font-bold uppercase ${style.className}`}>{style.label}</span>
                 </div>
               </div>
             );
@@ -654,14 +654,14 @@ const QuestionList: React.FC<{
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <div>
             <h3 className="font-display text-sm font-bold text-slate-800">Question paper</h3>
-            <p className="mt-0.5 text-[11px] text-slate-400">Review every question here before publishing.</p>
+            <p className="mt-0.5 text-[11px] text-slate-500">Review every question here before publishing.</p>
           </div>
-          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-500">0 questions</span>
+          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500">0 questions</span>
         </div>
         <div className="flex flex-col items-center px-5 py-9 text-center">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-400"><FileText size={18} /></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><FileText size={18} /></span>
           <p className="mt-3 text-sm font-semibold text-slate-700">Your question paper is empty</p>
-          <p className="mt-1 max-w-sm text-xs leading-5 text-slate-400">Generate questions with AI or add them manually using the sections below.</p>
+          <p className="mt-1 max-w-sm text-xs leading-5 text-slate-500">Generate questions with AI or add them manually using the sections below.</p>
         </div>
       </div>
     );
@@ -672,11 +672,11 @@ const QuestionList: React.FC<{
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
         <div>
           <h3 className="font-display text-sm font-bold text-slate-800">Question paper</h3>
-          <p className="mt-0.5 text-[11px] text-slate-400">Review every question here before publishing.</p>
+          <p className="mt-0.5 text-[11px] text-slate-500">Review every question here before publishing.</p>
         </div>
         <div className="text-right">
           <p className="text-xs font-bold text-slate-700">{exam.total_marks} marks</p>
-          <p className="text-[10px] text-slate-400">{exam.questions.length} question{exam.questions.length === 1 ? '' : 's'}</p>
+          <p className="text-[11px] text-slate-500">{exam.questions.length} question{exam.questions.length === 1 ? '' : 's'}</p>
         </div>
       </div>
       <div className="divide-y divide-slate-100 px-5">
@@ -686,7 +686,7 @@ const QuestionList: React.FC<{
             <p className="text-sm font-semibold leading-6 text-slate-800">
               <span className="mr-2 text-indigo-500">{i + 1}.</span>{q.text}
             </p>
-            <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+            <p className="mt-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
               {QUESTION_TYPES.find((t) => t.value === q.type)?.label ?? q.type} · {q.marks} mark{q.marks === 1 ? '' : 's'}
             </p>
             {q.options && (
@@ -698,7 +698,7 @@ const QuestionList: React.FC<{
                 ))}
               </div>
             )}
-            {q.correct_answer && <p className="text-[10px] text-emerald-600 font-bold mt-1.5">Answer: {q.correct_answer}</p>}
+            {q.correct_answer && <p className="text-[11px] text-emerald-600 font-bold mt-1.5">Answer: {q.correct_answer}</p>}
           </div>
           {isDraft && (
             <button onClick={() => void remove(q.id)} aria-label={`Delete question ${i + 1}`} className="shrink-0 rounded-xl p-2 text-slate-300 transition hover:bg-rose-50 hover:text-rose-500 cursor-pointer">
@@ -757,7 +757,7 @@ const AddQuestionCard: React.FC<{ examId: string; onReload: () => void; onError:
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><PencilLine size={16} /></span>
         <div>
           <h3 className="font-display text-sm font-bold text-slate-800">Add a question manually</h3>
-          <p className="mt-0.5 text-[11px] text-slate-400">Choose a format, write the question and set its answer.</p>
+          <p className="mt-0.5 text-[11px] text-slate-500">Choose a format, write the question and set its answer.</p>
         </div>
       </div>
       <form onSubmit={handleAdd} className="flex flex-col gap-5 px-5 py-5">
@@ -780,7 +780,7 @@ const AddQuestionCard: React.FC<{ examId: string; onReload: () => void; onError:
 
         {type === 'mcq' && (
           <div>
-            <p className="mb-2 text-[11px] font-bold text-slate-600">Answer options <span className="font-normal text-slate-400">— select the correct one</span></p>
+            <p className="mb-2 text-[11px] font-bold text-slate-600">Answer options <span className="font-normal text-slate-500">— select the correct one</span></p>
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {optionTexts.map((opt, i) => (
               <label key={i} className={`flex items-center gap-2 rounded-xl border p-2 transition ${correctIndex === i ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200'}`}>
@@ -867,7 +867,7 @@ const AiGeneratorCard: React.FC<{
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><Sparkles size={16} /></span>
           <div>
             <h3 className="font-display text-sm font-bold text-slate-800">Generate questions with AI</h3>
-            <p className="mt-0.5 text-[11px] text-slate-400">Uses your school books for Class {exam.class_num} {exam.subject}.</p>
+            <p className="mt-0.5 text-[11px] text-slate-500">Uses your school books for Class {exam.class_num} {exam.subject}.</p>
           </div>
         </div>
         <button
@@ -975,7 +975,7 @@ const PublishCard: React.FC<{
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><Send size={15} /></span>
         <div>
           <h3 className="font-display text-sm font-bold text-slate-800">Publish exam</h3>
-          <p className="mt-0.5 text-[11px] text-slate-400">Choose who receives the exam and when it will be available.</p>
+          <p className="mt-0.5 text-[11px] text-slate-500">Choose who receives the exam and when it will be available.</p>
         </div>
       </div>
       <div className="flex flex-col gap-4 px-5 py-5">
@@ -987,7 +987,7 @@ const PublishCard: React.FC<{
         </p>
 
       {eligibleSections.length === 0 ? (
-        <p className="text-xs text-slate-400 text-center py-3">You don't teach any Class {exam.class_num} sections.</p>
+        <p className="text-xs text-slate-500 text-center py-3">You don't teach any Class {exam.class_num} sections.</p>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -1006,16 +1006,16 @@ const PublishCard: React.FC<{
           {sameSchedule && (
             <div className="flex flex-wrap items-center gap-3 bg-indigo-50/40 border border-indigo-100 rounded-2xl p-3.5">
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] text-slate-400 font-bold">OPENS</span>
+                <span className="text-[11px] text-slate-500 font-bold">OPENS</span>
                 <input type="datetime-local" value={sharedStartsAt} onChange={(e) => setSharedStartsAt(e.target.value)}
                   className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] outline-none" />
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] text-slate-400 font-bold">CLOSES</span>
+                <span className="text-[11px] text-slate-500 font-bold">CLOSES</span>
                 <input type="datetime-local" value={sharedEndsAt} onChange={(e) => setSharedEndsAt(e.target.value)}
                   className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] outline-none" />
               </div>
-              <span className="text-[10px] text-slate-400">Applies to every section checked below.</span>
+              <span className="text-[11px] text-slate-500">Applies to every section checked below.</span>
             </div>
           )}
 
@@ -1031,12 +1031,12 @@ const PublishCard: React.FC<{
                   {t?.checked && !sameSchedule && (
                     <>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-slate-400 font-bold">OPENS</span>
+                        <span className="text-[11px] text-slate-500 font-bold">OPENS</span>
                         <input type="datetime-local" value={t.startsAt} onChange={(e) => setTarget(s.classSectionId, { startsAt: e.target.value })}
                           className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] outline-none" />
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-slate-400 font-bold">CLOSES</span>
+                        <span className="text-[11px] text-slate-500 font-bold">CLOSES</span>
                         <input type="datetime-local" value={t.endsAt} onChange={(e) => setTarget(s.classSectionId, { endsAt: e.target.value })}
                           className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] outline-none" />
                       </div>
@@ -1061,18 +1061,18 @@ const PublishCard: React.FC<{
         </label>
         <input type="number" min={1} max={10} value={switchLimit} onChange={(e) => setSwitchLimit(Number(e.target.value))}
           className="w-16 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs outline-none" />
-        <span className="text-xs text-slate-400">tab switches</span>
+        <span className="text-xs text-slate-500">tab switches</span>
       </div>
 
         <div className="flex flex-col gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[11px] text-slate-400">Students will see the exam only after it is published.</p>
+          <p className="text-[11px] text-slate-500">Students will see the exam only after it is published.</p>
           <button onClick={() => void handlePublish()} disabled={isPublishing || exam.questions.length === 0}
             className="flex h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-xs font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
             {isPublishing ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
             Publish exam
           </button>
         </div>
-        {exam.questions.length === 0 && <p className="text-[10px] text-slate-400">Add at least one question before publishing.</p>}
+        {exam.questions.length === 0 && <p className="text-[11px] text-slate-500">Add at least one question before publishing.</p>}
       </div>
     </div>
   );

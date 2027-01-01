@@ -77,7 +77,7 @@ export const SuperAdminSupportLookup: React.FC = () => {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-xl font-semibold text-slate-900">Support lookup</h1>
-        <p className="text-[13px] text-slate-400 mt-1 max-w-2xl">
+        <p className="text-[13px] text-slate-500 mt-1 max-w-2xl">
           Find a student or teacher in one school while solving a ticket. Every search is written to the audit log.
           Multiple Super Admins can work different schools at the same time.
         </p>
@@ -137,7 +137,7 @@ export const SuperAdminSupportLookup: React.FC = () => {
             </Link>
           </div>
           {result.results.length === 0 ? (
-            <p className="text-[13px] text-slate-400 text-center py-10">No matching people in this school.</p>
+            <p className="text-[13px] text-slate-500 text-center py-10">No matching people in this school.</p>
           ) : (
             <table className="w-full text-[13px]">
               <thead>
@@ -154,7 +154,7 @@ export const SuperAdminSupportLookup: React.FC = () => {
                   <tr key={r.id} className="border-t border-slate-100">
                     <td className="px-5 py-3 font-medium text-slate-800">
                       {r.fullName}
-                      {r.rollNumber && <span className="block text-[11px] text-slate-400">Roll {r.rollNumber}</span>}
+                      {r.rollNumber && <span className="block text-[11px] text-slate-500">Roll {r.rollNumber}</span>}
                     </td>
                     <td className="px-4 py-3 text-slate-600">{ROLE_LABEL[r.role] ?? r.role}</td>
                     <td className="px-4 py-3 text-slate-600">
@@ -162,7 +162,7 @@ export const SuperAdminSupportLookup: React.FC = () => {
                     </td>
                     <td className="px-4 py-3 text-slate-500">{formatLastSeen(r.lastSeenAt)}</td>
                     <td className="px-4 py-3">
-                      <span className={r.isActive ? 'text-emerald-700' : 'text-slate-400'}>
+                      <span className={r.isActive ? 'text-emerald-700' : 'text-slate-500'}>
                         {r.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </td>

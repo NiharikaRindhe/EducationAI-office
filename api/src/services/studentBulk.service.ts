@@ -1,3 +1,4 @@
+import { ensureSectionExists } from './classSection.service.js';
 import ExcelJS from 'exceljs';
 import { supabaseAdmin } from '../lib/supabase.js';
 import { ApiError } from '../lib/errors.js';
@@ -85,6 +86,9 @@ export async function bulkMoveStudents(
 
   const targetIsBatch1 = target.classNum <= 4;
   const crossBatch = (before ?? []).filter((r) => (r.class_num <= 4) !== targetIsBatch1).length;
+
+  // A section that exists only on the student has no teachers and no timetable.
+  await ensureSectionExists(schoolId, target.classNum, section);
 
   const { error } = await supabaseAdmin
     .from('student_profiles')

@@ -139,7 +139,7 @@ export const LeaderboardView: React.FC<{ accent: Accent }> = ({ accent }) => {
                     <span className="text-xl">{r.student_profiles?.avatar ?? '🙂'}</span>
                     <span className="text-slate-800 font-semibold text-xs">{nameOf(r)}{r.student_id === user?.id ? ' (You)' : ''}</span>
                   </div>
-                  <div className="flex items-center gap-3 text-slate-400 font-bold text-[10px]">
+                  <div className="flex items-center gap-3 text-slate-400 font-bold text-[11px]">
                     <span>{basis === 'xp' ? `${r.xp_score} XP` : `${r.exam_avg?.toFixed(1) ?? 0}%`}</span>
                     {r.rank_change !== 0 && (
                       <span className={r.rank_change > 0 ? 'text-emerald-500' : 'text-red-500'}>

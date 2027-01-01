@@ -14,24 +14,39 @@ function getNextAcademicYear(currentYear: string): string {
   return `${nextStart}-${String(nextEnd).padStart(2, '0')}`;
 }
 
-async function getSchoolYearSettings(schoolId: string) {
-  const settings = await getSchoolAcademicYearSettings(schoolId);
+async function getSchoolYearSettings(schoolId: string, now = new Date()) {
+  const settings = await getSchoolAcademicYearSettings(schoolId, now);
   return { ...settings, nextYear: getNextAcademicYear(settings.currentYear) };
 }
 
-export async function updateAcademicYearStartMonth(schoolId: string, academicYearStartMonth: number) {
-  const currentSettings = await getSchoolYearSettings(schoolId);
-  const { count: runCount, error: runError } = await supabaseAdmin
-    .from('promotion_runs')
-    .select('id', { count: 'exact', head: true })
-    .eq('school_id', schoolId)
-    .eq('from_year', currentSettings.currentYear)
-    .in('status', ['running', 'completed']);
-  if (runError) throw new ApiError('INTERNAL_ERROR', 'Failed to verify rollover history', runError.message);
-  if ((runCount ?? 0) > 0 && academicYearStartMonth !== currentSettings.academicYearStartMonth) {
-    throw new ApiError('CONFLICT', 'The session start month cannot be changed after this academic year has been rolled over.');
-  }
+/** A new session is prepared in the last weeks of the old one, not earlier. */
+const EARLY_ROLLOVER_MONTHS = 3;
 
+/**
+ * The rollover that brought the school into its present year, if it is too
+ * soon for another one. The school's year moves on as soon as a rollover
+ * finishes, so without this a second click would promote everybody again.
+ */
+async function recentRollover(
+  schoolId: string,
+  settings: { currentYear: string; academicYearStartMonth: number },
+  now: Date,
+) {
+  const { data } = await supabaseAdmin
+    .from('promotion_runs')
+    .select('from_year, to_year, completed_at')
+    .eq('school_id', schoolId)
+    .eq('to_year', settings.currentYear)
+    .eq('status', 'completed')
+    .maybeSingle();
+  if (!data) return null;
+
+  const nextSessionYear = parseInt(settings.currentYear, 10) + 1;
+  const opens = new Date(Date.UTC(nextSessionYear, settings.academicYearStartMonth - 1 - EARLY_ROLLOVER_MONTHS, 1));
+  return now < opens ? { ...data, opens } : null;
+}
+
+export async function updateAcademicYearStartMonth(schoolId: string, academicYearStartMonth: number) {
   const { error } = await supabaseAdmin
     .from('schools')
     .update({ academic_year_start_month: academicYearStartMonth })
@@ -90,8 +105,10 @@ export interface SectionMapEntry {
  * `Cannot read properties of undefined (reading 'map')` on mount and the
  * entire feature was unreachable.
  */
-export async function getPromotionPreview(schoolId: string) {
-  const { currentYear, nextYear, academicYearStartMonth } = await getSchoolYearSettings(schoolId);
+export async function getPromotionPreview(schoolId: string, now = new Date()) {
+  const settings = await getSchoolYearSettings(schoolId, now);
+  const { currentYear, nextYear, academicYearStartMonth } = settings;
+  const recent = await recentRollover(schoolId, settings, now);
 
   const { data: students, error } = await supabaseAdmin
     .from('user_profiles')
@@ -205,8 +222,11 @@ export async function getPromotionPreview(schoolId: string) {
     class10Count: byClass[10] ?? 0,
     /** Class 1 empties out on rollover — the wizard prompts for a new intake. */
     incomingClass1Needed: true,
-    alreadyRun: Boolean(existingRun),
-    alreadyRunAt: existingRun?.completed_at ?? null,
+    /** The new session has begun by date, but the school is still in last year. */
+    overdue: settings.calendarYear > currentYear,
+    nextRolloverOpens: recent?.opens.toISOString() ?? null,
+    alreadyRun: Boolean(existingRun || recent),
+    alreadyRunAt: recent?.completed_at ?? existingRun?.completed_at ?? null,
   };
 }
 
@@ -269,8 +289,18 @@ export async function executePromotion(
   holdBackIds: string[] = [],
   /** Where sections with no counterpart in the class above should land. */
   sectionMap: SectionMapEntry[] = [],
+  now = new Date(),
 ) {
-  const { currentYear, nextYear } = await getSchoolYearSettings(schoolId);
+  const settings = await getSchoolYearSettings(schoolId, now);
+  const { currentYear, nextYear } = settings;
+
+  const recent = await recentRollover(schoolId, settings, now);
+  if (recent) {
+    throw new ApiError(
+      'CONFLICT',
+      `Promotion for ${recent.from_year} has already been run for this school. The next one opens in ${recent.opens.toLocaleString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' })}.`,
+    );
+  }
   const holdBack = new Set(holdBackIds);
 
   // Normalised once, and reused for the credential slips below so a printed
@@ -330,19 +360,9 @@ export async function executePromotion(
     if (sErr) throw new ApiError('INTERNAL_ERROR', 'Failed to fetch students for promotion', sErr.message);
 
     if (!students || students.length === 0) {
-      await supabaseAdmin
-        .from('promotion_runs')
-        .update({ status: 'completed', completed_at: new Date().toISOString() })
-        .eq('id', runId);
-      return {
-        message: 'No active students to promote',
-        oldYear: currentYear,
-        newYear: nextYear,
-        passedOutCount: 0,
-        promotedCount: 0,
-        heldBackCount: 0,
-        class4To5Credentials: [],
-      };
+      // Not "completed": that would use up this year's one rollover while
+      // nothing moved, and no later attempt would be accepted.
+      throw new ApiError('VALIDATION_ERROR', 'There are no active students to promote yet.');
     }
 
     // Only Class 4 students who are actually advancing need a password: a

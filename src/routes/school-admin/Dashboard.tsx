@@ -80,7 +80,7 @@ export const SchoolAdminDashboard: React.FC = () => {
   }
 
   if (!students || !teachers || !sections || !activity) {
-    return <div className="flex justify-center py-20"><Loader2 className="animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="animate-spin text-slate-500" /></div>;
   }
 
   const teacherNameById = new Map(teachers.map((t) => [t.id, t.full_name]));
@@ -107,7 +107,7 @@ export const SchoolAdminDashboard: React.FC = () => {
         <div className="absolute -right-10 -top-16 h-48 w-48 rounded-full bg-rose-500/15 blur-2xl" aria-hidden="true" />
         <div className="relative flex items-center justify-between gap-8">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-rose-200">
+            <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-rose-200">
               <Building2 size={13} /> School operations overview
             </div>
             <h2 className="text-xl font-bold tracking-tight">Your school at a glance.</h2>
@@ -130,9 +130,9 @@ export const SchoolAdminDashboard: React.FC = () => {
             <span className={`absolute inset-x-0 top-0 h-1 ${s.accent}`} aria-hidden="true" />
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">{s.label}</span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">{s.label}</span>
                 <span className="mt-2 block text-2xl font-bold text-slate-900 tabular-nums">{s.value}</span>
-                <span className="mt-1 block text-[11px] text-slate-400">{s.sub}</span>
+                <span className="mt-1 block text-[11px] text-slate-500">{s.sub}</span>
               </div>
               <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ${s.tone}`}>
                 <s.icon size={19} />
@@ -149,7 +149,7 @@ export const SchoolAdminDashboard: React.FC = () => {
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
               <div>
                 <h2 className="text-[14px] font-bold text-slate-800">Sections &amp; staffing</h2>
-                <p className="text-[12px] text-slate-400 mt-0.5">Students and assigned teachers per section</p>
+                <p className="text-[12px] text-slate-500 mt-0.5">Students and assigned teachers per section</p>
               </div>
               <Link to="/school-admin/classes" className="inline-flex items-center gap-1 text-[12px] font-semibold text-slate-500 hover:text-slate-800 transition-colors">
                 Manage <ArrowRight size={13} />
@@ -157,7 +157,7 @@ export const SchoolAdminDashboard: React.FC = () => {
             </div>
 
             {activeSections.length === 0 ? (
-              <p className="text-[13px] text-slate-400 text-center py-12">No sections yet — set them up under Classes &amp; Sections.</p>
+              <p className="text-[13px] text-slate-500 text-center py-12">No sections yet — set them up under Classes &amp; Sections.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
@@ -180,7 +180,7 @@ export const SchoolAdminDashboard: React.FC = () => {
                           </td>
                           <td className="px-4 py-3">
                             {staff.length === 0 ? (
-                              <span className="text-[12px] text-slate-400">—</span>
+                              <span className="text-[12px] text-slate-500">—</span>
                             ) : (
                               <div className="flex flex-wrap gap-1.5">
                                 {staff.map((st, i) => (
@@ -216,7 +216,7 @@ export const SchoolAdminDashboard: React.FC = () => {
             </div>
             <div className="p-4">
               {activity.liveSessions.length === 0 ? (
-                <p className="text-[13px] text-slate-400 text-center py-4">No sessions running right now.</p>
+                <p className="text-[13px] text-slate-500 text-center py-4">No sessions running right now.</p>
               ) : (
                 <div className="flex flex-col gap-2">
                   {activity.liveSessions.map((ls) => (
@@ -225,7 +225,7 @@ export const SchoolAdminDashboard: React.FC = () => {
                         <span className="block text-[13px] font-semibold text-slate-800">
                           Class {ls.classNum}-{ls.section}{ls.subject ? ` · ${ls.subject}` : ''}
                         </span>
-                        <span className="block text-[12px] text-slate-400">{ls.teacherName ?? 'Unknown teacher'} · started {timeAgo(ls.startedAt)}</span>
+                        <span className="block text-[12px] text-slate-500">{ls.teacherName ?? 'Unknown teacher'} · started {timeAgo(ls.startedAt)}</span>
                       </div>
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                     </div>
@@ -242,20 +242,20 @@ export const SchoolAdminDashboard: React.FC = () => {
             </div>
             <div className="p-4">
               {activity.activeNow.length === 0 ? (
-                <p className="text-[13px] text-slate-400 text-center py-4">Nobody online right now.</p>
+                <p className="text-[13px] text-slate-500 text-center py-4">Nobody online right now.</p>
               ) : (
                 <div className="flex flex-col">
                   {activity.activeNow.slice(0, 8).map((u) => (
                     <div key={u.userId} className="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
                       <div className="min-w-0">
                         <span className="block text-[13px] text-slate-700 truncate">{u.fullName}</span>
-                        <span className="block text-[11px] text-slate-400 capitalize">{u.role.replace('_', ' ')}</span>
+                        <span className="block text-[11px] text-slate-500 capitalize">{u.role.replace('_', ' ')}</span>
                       </div>
-                      <span className="text-[11px] text-slate-400 shrink-0">{timeAgo(u.lastSeenAt)}</span>
+                      <span className="text-[11px] text-slate-500 shrink-0">{timeAgo(u.lastSeenAt)}</span>
                     </div>
                   ))}
                   {activity.activeNow.length > 8 && (
-                    <span className="text-[12px] text-slate-400 pt-2">+ {activity.activeNow.length - 8} more</span>
+                    <span className="text-[12px] text-slate-500 pt-2">+ {activity.activeNow.length - 8} more</span>
                   )}
                 </div>
               )}
@@ -273,7 +273,7 @@ export const SchoolAdminDashboard: React.FC = () => {
               <Link key={l.to} to={l.to} className="flex items-center justify-between px-3.5 py-2.5 rounded-lg hover:bg-slate-50 transition-colors group">
                 <div>
                   <span className="block text-[13px] font-medium text-slate-700">{l.label}</span>
-                  <span className="block text-[12px] text-slate-400">{l.desc}</span>
+                  <span className="block text-[12px] text-slate-500">{l.desc}</span>
                 </div>
                 <ArrowRight size={14} className="text-slate-300 group-hover:text-slate-500 transition-colors" />
               </Link>

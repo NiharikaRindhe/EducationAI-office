@@ -127,7 +127,7 @@ Reason (optional):`,
       <div className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm flex flex-col gap-4">
         <div>
           <h2 className="font-display font-bold text-lg text-slate-800">Lab In-charges</h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Can reset student PINs and teacher passwords, and see today's roster and live sessions — no access to grades, exams, or tasks. Most schools need just one or two.
           </p>
         </div>
@@ -169,12 +169,12 @@ Reason (optional):`,
         {isLoading ? (
           <div className="flex justify-center py-8"><Loader2 className="animate-spin text-rose-400" /></div>
         ) : rows.length === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-8">No lab in-charges yet — add one above.</p>
+          <p className="text-xs text-slate-500 text-center py-8">No lab in-charges yet — add one above.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-left text-slate-400 font-label-caps text-[9px] border-b border-slate-100">
+                <tr className="text-left text-slate-500 font-label-caps text-[11px] border-b border-slate-100">
                   <th className="pb-2">Name</th><th className="pb-2">Status</th><th className="pb-2"></th>
                 </tr>
               </thead>
@@ -184,7 +184,7 @@ Reason (optional):`,
                     <td className="py-2.5 font-semibold text-slate-700">{r.full_name}</td>
                     <td className="py-2.5">
                       {r.exited_at ? (
-                        <span className="text-slate-400 font-bold" title={r.exit_reason ?? undefined}>Left the school</span>
+                        <span className="text-slate-500 font-bold" title={r.exit_reason ?? undefined}>Left the school</span>
                       ) : r.has_logged_in_ever ? (
                         <span className="text-emerald-600 font-bold">Active</span>
                       ) : (
@@ -196,7 +196,7 @@ Reason (optional):`,
                         <button
                           onClick={() => void handleReinstate(r)}
                           disabled={busyId === r.id}
-                          className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 hover:bg-emerald-50 px-2 py-1 rounded-lg transition-all cursor-pointer disabled:opacity-40"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:bg-emerald-50 px-2 py-1 rounded-lg transition-all cursor-pointer disabled:opacity-40"
                         >
                           {busyId === r.id ? <Loader2 size={11} className="animate-spin" /> : <Undo2 size={11} />}
                           Bring Back
@@ -206,7 +206,7 @@ Reason (optional):`,
                           <button
                             onClick={() => void handleReset(r)}
                             disabled={resettingId === r.id}
-                            className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400 hover:text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg transition-all cursor-pointer disabled:opacity-40"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg transition-all cursor-pointer disabled:opacity-40"
                           >
                             {resettingId === r.id ? <Loader2 size={11} className="animate-spin" /> : <KeyRound size={11} />}
                             Reset Password
@@ -214,7 +214,7 @@ Reason (optional):`,
                           <button
                             onClick={() => void handleExit(r)}
                             disabled={busyId === r.id}
-                            className="ml-1 inline-flex items-center gap-1 text-[10px] font-bold text-slate-400 hover:text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg transition-all cursor-pointer disabled:opacity-40"
+                            className="ml-1 inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg transition-all cursor-pointer disabled:opacity-40"
                           >
                             {busyId === r.id ? <Loader2 size={11} className="animate-spin" /> : <LogOut size={11} />}
                             Remove

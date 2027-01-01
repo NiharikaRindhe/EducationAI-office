@@ -365,7 +365,7 @@ export const Login: React.FC = () => {
                 </p>
               </div>
               <span className="rounded-lg bg-[#f5f4f0] px-2.5 py-1 text-[10px] font-bold text-[#667085]">
-                {roster.length} students
+                {roster.length} {roster.length === 1 ? 'student' : 'students'}
               </span>
             </div>
             <div className="grid max-h-[248px] grid-cols-2 gap-3 overflow-y-auto pr-1 sm:grid-cols-3">

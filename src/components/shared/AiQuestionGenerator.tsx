@@ -596,7 +596,7 @@ export const AiQuestionGenerator: React.FC<Props> = ({ scope, onSaved, lockedTo,
                         className="w-full resize-y rounded-lg border border-transparent bg-transparent px-2 py-1 text-[13px] leading-5 text-slate-800 outline-none transition hover:border-slate-200 focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100"
                       />
                       <div className="mt-1 flex flex-wrap items-center gap-2 px-2">
-                        <span className="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-600">
+                        <span className="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold uppercase text-slate-600">
                           {typeMeta?.short ?? q.type}
                         </span>
                         <span className="text-[11px] capitalize text-slate-400">{q.difficulty}</span>

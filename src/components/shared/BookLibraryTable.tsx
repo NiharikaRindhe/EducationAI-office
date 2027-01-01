@@ -256,7 +256,7 @@ export const BookLibraryTable: React.FC<Props> = ({
                 <span className="block truncate text-[13px] font-semibold text-slate-800">{job.book_title}</span>
                 {job.is_pyq && (
                   <span
-                    className="inline-flex shrink-0 items-center rounded-md bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-violet-700"
+                    className="inline-flex shrink-0 items-center rounded-md bg-violet-50 px-1.5 py-0.5 text-[11px] font-bold uppercase text-violet-700"
                     title={job.pyq_source ? `Previous year paper — ${job.pyq_source}` : 'Previous year paper'}
                   >
                     PYQ{job.pyq_year ? ` ${job.pyq_year}` : ''}

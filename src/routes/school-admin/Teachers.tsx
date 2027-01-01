@@ -1,3 +1,4 @@
+import { ImportErrors, IssuedLogins } from '../../components/shared/IssuedLogins';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import {
   UploadCloud, Loader2, Download, Plus, AlertCircle, Printer, KeyRound,
@@ -109,10 +110,10 @@ const ClassPicker: React.FC<{
         aria-expanded={open}
         className={`${inputCls} flex cursor-pointer items-center justify-between gap-2 text-left`}
       >
-        <span className={value.length ? 'text-slate-800' : 'text-slate-400'}>{label}</span>
+        <span className={value.length ? 'text-slate-800' : 'text-slate-500'}>{label}</span>
         <ChevronDown
           size={14}
-          className={`shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`shrink-0 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
@@ -125,7 +126,7 @@ const ClassPicker: React.FC<{
           }`}
         >
           <div className="flex items-center justify-between px-2 py-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Select all that apply
             </span>
             {value.length > 0 && (
@@ -617,7 +618,7 @@ export const SchoolAdminTeachers: React.FC = () => {
             <button onClick={downloadRosterCsv} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
               <Download size={15} /> Export CSV
             </button>
-            <button onClick={() => setShowImport(true)} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+            <button onClick={() => { setError(''); setShowImport(true); }} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
               <UploadCloud size={15} /> Import faculty
             </button>
             <button onClick={() => { setError(''); setShowAdd(true); }} className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-slate-800">
@@ -637,7 +638,7 @@ export const SchoolAdminTeachers: React.FC = () => {
           inline instead. A rejected save (a duplicate employee ID, say) other-
           wise painted the reason *behind* the overlay, so the form just looked
           like it had silently refused to submit. */}
-      {error && !showAdd && !editing && (
+      {error && !showAdd && !editing && !showImport && (
         <div className="bg-rose-50 border border-rose-200 text-rose-700 text-[13px] rounded-lg px-4 py-3 flex items-center gap-2">
           <AlertCircle size={15} /> {error}
           <button onClick={() => setError('')} className="ml-auto cursor-pointer"><X size={14} /></button>
@@ -655,7 +656,7 @@ export const SchoolAdminTeachers: React.FC = () => {
         <div className="bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3.5 flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
             <span className="text-[13px] font-semibold text-emerald-800">
-              {importResult.created} account{importResult.created === 1 ? '' : 's'} created — download or print the credentials now, they are shown only once.
+              {importResult.created} account{importResult.created === 1 ? '' : 's'} created — keep the logins now, they are shown only once.
             </span>
             <div className="flex items-center gap-2 shrink-0">
               <button onClick={() => printSlips(importResult.credentials)} className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-emerald-700 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg cursor-pointer">
@@ -667,9 +668,8 @@ export const SchoolAdminTeachers: React.FC = () => {
               <button onClick={() => setImportResult(null)} className="text-emerald-500 hover:text-emerald-700 p-1 cursor-pointer"><X size={15} /></button>
             </div>
           </div>
-          {importResult.errors.length > 0 && (
-            <span className="text-[12px] text-rose-600">{importResult.errors.length} row(s) failed: {importResult.errors.map((er) => er.reason).join('; ')}</span>
-          )}
+          <IssuedLogins credentials={importResult.credentials} />
+          <ImportErrors errors={importResult.errors} />
         </div>
       )}
 
@@ -692,7 +692,7 @@ export const SchoolAdminTeachers: React.FC = () => {
       {/* Toolbar */}
       <div className="portal-toolbar">
         <div className="relative max-w-xs flex-1 min-w-[200px]">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -754,9 +754,9 @@ export const SchoolAdminTeachers: React.FC = () => {
       {/* Table */}
       <div className="portal-panel">
         {isLoading ? (
-          <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-400" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-500" /></div>
         ) : pageRows.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-16 text-slate-400">
+          <div className="flex flex-col items-center gap-2 py-16 text-slate-500">
             <GraduationCap size={28} strokeWidth={1.5} />
             <p className="text-[13px]">{teachers.length === 0 ? 'No teachers yet — add or import to get started.' : 'No teachers match these filters.'}</p>
           </div>
@@ -809,7 +809,7 @@ export const SchoolAdminTeachers: React.FC = () => {
                         <td className="px-4 py-2.5 text-[13px] text-slate-600">{p?.specialization ?? '—'}</td>
                         <td className="px-4 py-2.5">
                           {(p?.classes_taught ?? []).length === 0 ? (
-                            <span className="text-[13px] text-slate-400">—</span>
+                            <span className="text-[13px] text-slate-500">—</span>
                           ) : (
                             <div className="flex flex-wrap gap-1">
                               {(p?.classes_taught ?? []).map((c) => (
@@ -846,17 +846,19 @@ export const SchoolAdminTeachers: React.FC = () => {
                           <div className="inline-flex items-center gap-1">
                             <button
                               onClick={() => openEdit(t)}
-                              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-400 hover:text-slate-700 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+                              title="Edit" aria-label={`Edit ${t.full_name}`}
+                              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
                             >
-                              <Pencil size={12} /> Edit
+                              <Pencil size={14} /> <span className="hidden 2xl:inline">Edit</span>
                             </button>
                             <button
                               onClick={() => void handleResetPassword(t)}
+                              title="Reset password" aria-label={`Reset password for ${t.full_name}`}
                               disabled={resettingId === t.id}
-                              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-400 hover:text-slate-700 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                             >
-                              {resettingId === t.id ? <Loader2 size={12} className="animate-spin" /> : <KeyRound size={12} />}
-                              Reset password
+                              {resettingId === t.id ? <Loader2 size={12} className="animate-spin" /> : <KeyRound size={14} />}
+                              <span className="hidden 2xl:inline">Reset password</span>
                             </button>
                             {/* A former teacher only gets "Bring back" — the
                                 deactivate/remove pair makes no sense once they
@@ -874,20 +876,22 @@ export const SchoolAdminTeachers: React.FC = () => {
                               <>
                                 <button
                                   onClick={() => void handleToggleActive(t)}
+                                  title={t.is_active ? 'Deactivate' : 'Reactivate'} aria-label={`${t.is_active ? 'Deactivate' : 'Reactivate'} ${t.full_name}`}
                                   disabled={togglingId === t.id}
                                   className={`inline-flex items-center gap-1.5 text-[12px] font-semibold px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50 ${
-                                    t.is_active ? 'text-slate-400 hover:text-rose-700 hover:bg-rose-50' : 'text-emerald-600 hover:bg-emerald-50'
+                                    t.is_active ? 'text-slate-500 hover:text-rose-700 hover:bg-rose-50' : 'text-emerald-600 hover:bg-emerald-50'
                                   }`}
                                 >
-                                  {togglingId === t.id ? <Loader2 size={12} className="animate-spin" /> : t.is_active ? <UserRoundX size={12} /> : <UserCheck size={12} />}
-                                  {t.is_active ? 'Deactivate' : 'Reactivate'}
+                                  {togglingId === t.id ? <Loader2 size={12} className="animate-spin" /> : t.is_active ? <UserRoundX size={14} /> : <UserCheck size={14} />}
+                                  <span className="hidden 2xl:inline">{t.is_active ? 'Deactivate' : 'Reactivate'}</span>
                                 </button>
                                 <button
                                   onClick={() => void handleExit(t)}
+                                  title="Remove from the school" aria-label={`Remove ${t.full_name}`}
                                   disabled={togglingId === t.id}
-                                  className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-400 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                                  className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-500 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                                 >
-                                  <LogOut size={12} /> Remove
+                                  <LogOut size={14} /> <span className="hidden 2xl:inline">Remove</span>
                                 </button>
                               </>
                             )}
@@ -934,11 +938,11 @@ export const SchoolAdminTeachers: React.FC = () => {
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
               <div>
                 <h2 className="text-[15px] font-semibold text-slate-800">Edit teacher</h2>
-                <p className="text-[12px] text-slate-400 mt-0.5">
+                <p className="text-[12px] text-slate-500 mt-0.5">
                   Changes are recorded in the audit log. Login credentials are not changed here.
                 </p>
               </div>
-              <button onClick={() => setEditing(null)} className="text-slate-400 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
+              <button onClick={() => setEditing(null)} className="text-slate-500 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
             </div>
             <form
               onSubmit={(e) => { e.preventDefault(); void handleSaveEdit(); }}
@@ -966,7 +970,7 @@ export const SchoolAdminTeachers: React.FC = () => {
               <div>
                 <label className={labelCls}>Classes taught</label>
                 <ClassPicker value={editClasses} onChange={setEditClasses} options={classOptions} />
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-[11px] text-slate-500 mt-1">
                   Section and subject mapping lives on Classes &amp; Sections.
                 </p>
               </div>
@@ -992,9 +996,9 @@ export const SchoolAdminTeachers: React.FC = () => {
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
               <div>
                 <h2 className="text-[15px] font-semibold text-slate-800">Bulk import teachers</h2>
-                <p className="text-[12px] text-slate-400 mt-0.5">.csv or .xlsx with columns: full_name, employee_id, specialization, classes_taught (e.g. "6|7|8")</p>
+                <p className="text-[12px] text-slate-500 mt-0.5">.csv or .xlsx with columns for Name, Employee ID, Specialization and Classes Taught (such as 6|7|8)</p>
               </div>
-              <button onClick={() => setShowImport(false)} className="text-slate-400 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
+              <button onClick={() => setShowImport(false)} className="text-slate-500 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
             </div>
             <div className="p-6 flex flex-col gap-3">
               <button
@@ -1005,11 +1009,12 @@ export const SchoolAdminTeachers: React.FC = () => {
                 <Download size={13} /> Download a blank template with the columns filled in
               </button>
               <label className={`border-2 border-dashed rounded-lg px-4 py-10 flex flex-col items-center gap-2 cursor-pointer transition-colors ${isImporting ? 'border-slate-200 bg-slate-50' : 'border-slate-300 hover:border-slate-500 hover:bg-slate-50'}`}>
-                {isImporting ? <Loader2 size={24} className="animate-spin text-slate-400" /> : <UploadCloud size={24} className="text-slate-400" />}
+                {isImporting ? <Loader2 size={24} className="animate-spin text-slate-500" /> : <UploadCloud size={24} className="text-slate-500" />}
                 <span className="text-[13px] font-medium text-slate-600">{isImporting ? 'Importing…' : 'Click to choose the file'}</span>
                 <input type="file" accept=".csv,.xlsx" className="hidden" onChange={handleFileUpload} disabled={isImporting} />
               </label>
-              <p className="text-[11px] text-slate-400">After the import, map each teacher to their sections and subjects on the Classes &amp; Sections page.</p>
+              {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] font-medium text-rose-700">{error}</p>}
+              <p className="text-[11px] text-slate-500">After the import, map each teacher to their sections and subjects on the Classes &amp; Sections page.</p>
             </div>
           </div>
         </div>
@@ -1021,7 +1026,7 @@ export const SchoolAdminTeachers: React.FC = () => {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
               <h2 className="text-[15px] font-semibold text-slate-800">Add one teacher</h2>
-              <button onClick={() => setShowAdd(false)} className="text-slate-400 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
+              <button onClick={() => setShowAdd(false)} className="text-slate-500 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
             </div>
             <form onSubmit={handleAddSingle} className="p-6 flex flex-col gap-4">
               {error && (

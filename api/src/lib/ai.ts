@@ -132,6 +132,18 @@ export interface ChatOpts {
   usageContext?: AiUsageContext;
 }
 
+/**
+ * NVIDIA's hosted models reason at length before they answer: 1,063 tokens and
+ * 14 s for two questions, against 86 tokens and 2 s without. A teacher asking
+ * for four questions waited two minutes and got a timeout. Switched off where
+ * a person is waiting. Marking keeps it: nobody is watching, and it must be
+ * right. Sent to NVIDIA only, because other providers refuse unknown fields.
+ */
+function answerDirectly(tier: ModelTier): Record<string, unknown> {
+  if (tier === 'grading' || tier === 'vision' || !/nvidia\.com/i.test(env.cloudAiBaseUrl ?? '')) return {};
+  return { chat_template_kwargs: { enable_thinking: false } };
+}
+
 // OpenAI-compatible /chat/completions. Vision messages become multimodal
 // content parts (data URIs), which is how every OpenAI-compatible provider
 // (and vLLM) accepts images.
@@ -155,6 +167,7 @@ async function cloudChatCompletion(messages: ChatMessage[], opts: ChatOpts): Pro
         : { role: m.role, content: m.content },
     ),
     ...(opts.jsonMode ? { response_format: { type: 'json_object' } } : {}),
+    ...answerDirectly(tier),
   };
 
   const keys = env.cloudAiApiKeys;
@@ -318,6 +331,7 @@ async function cloudChatCompletionStream(messages: ChatMessage[], opts: ChatOpts
     // back to the same `?? 0` pattern chatCompletion() already uses.
     stream_options: { include_usage: true },
     ...(opts.jsonMode ? { response_format: { type: 'json_object' } } : {}),
+    ...answerDirectly(tier),
   };
 
   const keys = env.cloudAiApiKeys;

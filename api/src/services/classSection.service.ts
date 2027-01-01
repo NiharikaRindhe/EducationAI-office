@@ -34,7 +34,9 @@ export async function listSections(schoolId: string): Promise<SectionRow[]> {
     .from('user_profiles')
     .select('id, student_profiles!inner(class_num, section)')
     .eq('school_id', schoolId)
-    .eq('role', 'student');
+    .eq('role', 'student')
+    // Last year's Class 10 and children who left keep their old class on file.
+    .eq('is_active', true);
   if (countError) throw new ApiError('INTERNAL_ERROR', 'Failed to count students', countError.message);
 
   const counts = new Map<string, number>();
@@ -256,7 +258,8 @@ async function syncClassesTaught(teacherId: string, schoolId: string) {
     ),
   ].sort((a, b) => a - b);
 
-  if (classNums.length > 0) {
-    await supabaseAdmin.from('teacher_profiles').update({ classes_taught: classNums }).eq('user_id', teacherId);
-  }
+  // Written even when it is empty. classes_taught is the fallback for a teacher
+  // with no mappings and covers EVERY section of a class, so leaving the old
+  // value meant that removing a teacher's last mapping widened what they saw.
+  await supabaseAdmin.from('teacher_profiles').update({ classes_taught: classNums }).eq('user_id', teacherId);
 }

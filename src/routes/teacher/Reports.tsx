@@ -192,7 +192,7 @@ export const TeacherReports: React.FC = () => {
   }, [taskData]);
 
   const getHeatmapColorClass = (score: number | null) => {
-    if (score === null || score === undefined) return 'bg-slate-100 text-slate-400';
+    if (score === null || score === undefined) return 'bg-slate-100 text-slate-500';
     if (score >= 80) return 'bg-emerald-500 text-white';
     if (score >= 65) return 'bg-amber-400 text-white';
     if (score >= 50) return 'bg-orange-400 text-white';
@@ -226,7 +226,7 @@ export const TeacherReports: React.FC = () => {
       <div className="bg-white border border-slate-100 p-5 rounded-3xl flex flex-col md:flex-row justify-between items-center gap-4 shadow-xs no-print">
         <div>
           <h3 className="font-display font-bold text-lg text-slate-800">Academic Analytics Reports</h3>
-          <p className="font-sans text-xs text-slate-400 font-medium">Class-wise score matrices, language diagnostics, and homework trackers.</p>
+          <p className="font-sans text-xs text-slate-500 font-medium">Class-wise score matrices, language diagnostics, and homework trackers.</p>
         </div>
 
         {/* Section Picker */}
@@ -267,7 +267,7 @@ export const TeacherReports: React.FC = () => {
             className={`py-2 px-5 rounded-full font-sans text-xs font-bold transition-all cursor-pointer ${
               activeTab === tab.id 
                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' 
-                : 'text-slate-400 hover:text-slate-700'
+                : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             {tab.label}
@@ -298,10 +298,10 @@ export const TeacherReports: React.FC = () => {
           <div className="flex flex-col items-center gap-2 py-16 text-center">
             <AlertTriangle size={28} className="text-amber-500" strokeWidth={1.5} />
             <p className="text-[13px] font-semibold text-slate-700">This report could not be loaded.</p>
-            <p className="text-[12px] text-slate-400">{error}</p>
+            <p className="text-[12px] text-slate-500">{error}</p>
           </div>
         ) : !selectedSection ? (
-          <div className="text-center py-16 text-slate-400 font-semibold">Select a section from the dropdown above to generate reports.</div>
+          <div className="text-center py-16 text-slate-500 font-semibold">Select a section from the dropdown above to generate reports.</div>
         ) : (
           <>
             {/* TAB 1: HEATMAP */}
@@ -310,7 +310,7 @@ export const TeacherReports: React.FC = () => {
                 <div className="flex justify-between items-center no-print">
                   <span className="font-display font-bold text-sm text-slate-800">Class Performance Heatmap</span>
                   {/* Heatmap Legend */}
-                  <div className="flex items-center gap-3 text-[9px] font-bold font-sans text-slate-400">
+                  <div className="flex items-center gap-3 text-[11px] font-bold font-sans text-slate-500">
                     <span className="flex items-center gap-1"><div className="w-2.5 h-2.5 bg-emerald-500 rounded-xs"></div> &ge;80%</span>
                     <span className="flex items-center gap-1"><div className="w-2.5 h-2.5 bg-amber-400 rounded-xs"></div> 65-79%</span>
                     <span className="flex items-center gap-1"><div className="w-2.5 h-2.5 bg-orange-400 rounded-xs"></div> 50-64%</span>
@@ -321,7 +321,7 @@ export const TeacherReports: React.FC = () => {
                 <div className="overflow-x-auto text-xs">
                   <table className="w-full text-center border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-100 text-slate-400 font-bold">
+                      <tr className="border-b border-slate-100 text-slate-500 font-bold">
                         <th className="py-2 pb-3 text-left">Student</th>
                         {heatmapData.exams.map(ex => (
                           <th key={ex.id} className="py-2 pb-3 truncate max-w-[120px]" title={ex.title}>
@@ -337,7 +337,7 @@ export const TeacherReports: React.FC = () => {
                           <td className="py-3 text-left font-bold text-slate-800">
                             {stud.fullName}
                             {stud.rollNumber && (
-                              <span className="ml-2 font-mono text-[10px] font-normal text-slate-400">#{stud.rollNumber}</span>
+                              <span className="ml-2 font-mono text-[11px] font-normal text-slate-500">#{stud.rollNumber}</span>
                             )}
                           </td>
                           {heatmapData.exams.map(ex => {
@@ -373,7 +373,7 @@ export const TeacherReports: React.FC = () => {
                   <div className="overflow-x-auto text-xs">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-100 text-slate-400 font-bold">
+                        <tr className="border-b border-slate-100 text-slate-500 font-bold">
                           <th className="py-2 pb-3">Student</th>
                           <th className="py-2 pb-3 text-center">Accuracy</th>
                           <th className="py-2 pb-3 text-center">Fluency</th>
@@ -387,7 +387,7 @@ export const TeacherReports: React.FC = () => {
                             <td className="py-3 font-bold text-slate-800">
                               {stud.fullName}
                               {stud.rollNumber && (
-                                <span className="ml-2 font-mono text-[10px] font-normal text-slate-400">#{stud.rollNumber}</span>
+                                <span className="ml-2 font-mono text-[11px] font-normal text-slate-500">#{stud.rollNumber}</span>
                               )}
                             </td>
                             <td className="py-3 text-center">
@@ -409,11 +409,11 @@ export const TeacherReports: React.FC = () => {
                             </td>
                             <td className="py-3 text-center">
                               {stud.totalAttempts === 0 ? (
-                                <span className="badge text-[9px] font-bold text-slate-400">No attempts yet</span>
+                                <span className="badge text-[11px] font-bold text-slate-500">No attempts yet</span>
                               ) : stud.status === 'needs_attention' ? (
-                                <span className="badge pill-rose text-[9px] font-black uppercase">Needs Attention</span>
+                                <span className="badge pill-rose text-[11px] font-black uppercase">Needs Attention</span>
                               ) : (
-                                <span className="badge pill-green text-[9px] font-bold">On Track</span>
+                                <span className="badge pill-green text-[11px] font-bold">On Track</span>
                               )}
                             </td>
                           </tr>
@@ -449,7 +449,7 @@ export const TeacherReports: React.FC = () => {
                       {englishData.needsAttention.map((stud) => (
                         <div key={stud.studentId} className="bg-white border border-rose-100 p-3 rounded-2xl flex items-center justify-between text-xs font-semibold text-slate-700">
                           <span>{stud.fullName}</span>
-                          <span className="text-[10px] text-rose-600">
+                          <span className="text-[11px] text-rose-600">
                             Acc: {stud.avgAccuracy === null ? '—' : `${Math.round(stud.avgAccuracy)}%`}
                             {stud.avgWpm !== null && ` · ${stud.avgWpm} WPM`}
                           </span>
@@ -466,7 +466,7 @@ export const TeacherReports: React.FC = () => {
               <div className="bento-card border border-slate-100 bg-white p-5 flex flex-col gap-4 text-left">
                 <div className="flex justify-between items-center no-print">
                   <span className="font-display font-bold text-sm text-slate-800">Task Completion Matrix</span>
-                  <div className="flex items-center gap-3 text-[9px] font-bold font-sans text-slate-400">
+                  <div className="flex items-center gap-3 text-[11px] font-bold font-sans text-slate-500">
                     <span className="flex items-center gap-1">✓ Completed</span>
                     <span className="flex items-center gap-1">⋯ In Progress</span>
                     <span className="flex items-center gap-1">✗ Not Started / Overdue</span>
@@ -474,12 +474,12 @@ export const TeacherReports: React.FC = () => {
                 </div>
 
                 {taskData.tasks.length === 0 ? (
-                  <p className="text-xs text-slate-400 py-6 text-center">No tasks assigned to this section yet.</p>
+                  <p className="text-xs text-slate-500 py-6 text-center">No tasks assigned to this section yet.</p>
                 ) : (
                   <div className="overflow-x-auto text-xs">
                     <table className="w-full text-center border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-100 text-slate-400 font-bold">
+                        <tr className="border-b border-slate-100 text-slate-500 font-bold">
                           <th className="py-2 pb-3 text-left">Student</th>
                           {taskData.tasks.map(t => (
                             <th key={t.id} className="py-2 pb-3 truncate max-w-[120px]" title={`${t.title} (${t.subject})`}>
@@ -495,7 +495,7 @@ export const TeacherReports: React.FC = () => {
                             <td className="py-3 text-left font-bold text-slate-800">
                               {stud.fullName}
                               {stud.rollNumber && (
-                                <span className="ml-2 font-mono text-[10px] font-normal text-slate-400">#{stud.rollNumber}</span>
+                                <span className="ml-2 font-mono text-[11px] font-normal text-slate-500">#{stud.rollNumber}</span>
                               )}
                             </td>
                             {taskData.tasks.map(t => (

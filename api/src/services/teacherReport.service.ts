@@ -57,7 +57,8 @@ export async function getClassPerformanceHeatmap(
     .from('exam_submissions')
     .select('exam_id, student_id, total_score, max_score, submitted_at')
     .in('student_id', studentIds)
-    .not('submitted_at', 'is', null);
+    .not('submitted_at', 'is', null)
+    .eq('is_reviewed', true); // an unmarked paper is not a score of 0%
 
   if (subErr) throw new ApiError('INTERNAL_ERROR', 'Failed to fetch exam submissions', subErr.message);
 

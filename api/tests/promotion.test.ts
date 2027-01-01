@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { getPromotionPreview, executePromotion } from '../src/services/promotion.service.js';
+import { currentAcademicYearForSchool } from '../src/lib/schoolAcademicYear.js';
 
 /**
  * ACADEMIC YEAR ROLLOVER — end-to-end against real data.
@@ -57,9 +58,13 @@ describe('promotion.service — academic year rollover on real data', () => {
 
   afterAll(async () => {
     const sb = admin();
-    // Cascades: schools -> user_profiles/student_profiles/class_sections/promotion_runs.
-    if (schoolId) await sb.from('schools').delete().eq('id', schoolId);
+    // Children first: a school with people in it cannot be deleted, and the
+    // refusal used to go unseen and leave a "ZZ Promotion Test" school behind.
+    await sb.from('student_enrollments').delete().eq('school_id', schoolId);
     for (const id of studentIds) await sb.auth.admin.deleteUser(id);
+    for (const table of ['promotion_runs', 'class_sections']) await sb.from(table).delete().eq('school_id', schoolId);
+    const { error } = await sb.from('schools').delete().eq('id', schoolId);
+    if (error) throw new Error(`test school left behind: ${error.message}`);
   });
 
   it('provisions a throwaway school and a mixed roster', async () => {
@@ -102,6 +107,14 @@ describe('promotion.service — academic year rollover on real data', () => {
     expect(fourA?.needsDecision).toBe(false);
   });
 
+  it('keeps its classes after 1 April until the rollover is run', async () => {
+    const april = new Date('2027-04-05T06:00:00Z');
+    expect(await currentAcademicYearForSchool(schoolId, april)).toBe(YEAR);
+    const late = await getPromotionPreview(schoolId, april);
+    expect(late).toMatchObject({ currentYear: YEAR, nextYear: '2027-28', overdue: true, alreadyRun: false });
+    expect(late.sectionDecisionsNeeded).toBe(1);
+  });
+
   it('execute promotes, passes out, holds back, merges a section, and issues Class 5 credentials — atomically, on real rows', async () => {
     const result = await executePromotion(schoolId, undefined, [c9held], [{ fromClass: 9, fromSection: 'Z', toSection: 'A' }]);
 
@@ -123,6 +136,12 @@ describe('promotion.service — academic year rollover on real data', () => {
 
     const { data: c10Profile } = await sb.from('user_profiles').select('is_active').eq('id', c10).single();
     expect(c10Profile?.is_active).toBe(false);
+  });
+
+  it('moves the school into the new year at once, and opens the next rollover only near the next session', async () => {
+    expect(await currentAcademicYearForSchool(schoolId)).toBe('2027-28');
+    expect((await getPromotionPreview(schoolId, new Date('2027-06-01T06:00:00Z'))).alreadyRun).toBe(true);
+    expect((await getPromotionPreview(schoolId, new Date('2028-02-01T06:00:00Z'))).alreadyRun).toBe(false);
   });
 
   it('a second run for the same school-year is rejected, not silently re-applied', async () => {

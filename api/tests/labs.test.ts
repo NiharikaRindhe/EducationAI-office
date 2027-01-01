@@ -10,6 +10,8 @@ import { calcOpticsMetrics } from '../../src/routes/batch3/labs/Physics/PhysicsH
 // @ts-expect-error the labs are plain JavaScript
 import { MEDIUM_PRESETS, visibleSpanMetres } from '../../src/routes/batch3/labs/Physics/SoundWave/constants/soundConstants.js';
 
+import { displacement } from '../src/services/chemistryLab.service.js';
+
 /** The science in the Class 9-10 labs. Each of these was wrong once. */
 
 interface Reaction { id: string; correctReactants: string[]; equation: { balanced: string } }
@@ -100,5 +102,22 @@ describe('sound lab', () => {
       const drawnWavelength = (medium.vNorm / frequency) * (visibleSpanMetres(key) as number);
       expect(drawnWavelength).toBeCloseTo(medium.vRef / frequency, 6);
     }
+  });
+});
+
+describe('free lab: which metal displaces which', () => {
+  it.each([
+    [['Cu', 'ZnSO4'], false],
+    [['Ag', 'CuSO4'], false],
+    [['Cu', 'HCl'], false],
+    [['Fe', 'CuSO4'], true],
+    [['Zn', 'HCl'], true],
+    [['Al', 'Fe2O3'], true],
+  ])('%s -> %s', (pair, reacts) => {
+    expect(displacement(pair)?.reacts).toBe(reacts);
+  });
+
+  it('leaves everything else to the AI', () => {
+    for (const pair of [['Na', 'Cl2'], ['HCl', 'NaOH'], ['Cu', 'HNO3'], ['Na', 'H2O'], ['CH4', 'O2']]) expect(displacement(pair), pair.join('+')).toBeNull();
   });
 });

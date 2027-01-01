@@ -118,6 +118,16 @@ export async function getTeachingScope(teacherId: string, schoolId: string): Pro
   };
 }
 
+/** Same rule as exams and tasks: a teacher acts on the classes they teach. */
+export async function assertTeachesSection(teacherId: string, schoolId: string, classNum: number, section?: string) {
+  const scope = await getTeachingScope(teacherId, schoolId);
+  const label = section?.trim().toUpperCase();
+  const teaches = scope.sections.some((s) => s.classNum === classNum && (!label || s.section.toUpperCase() === label));
+  if (!teaches) {
+    throw new ApiError('FORBIDDEN', `You do not teach Class ${classNum}${label ? `-${label}` : ''}. Ask the school admin to add it to your classes.`);
+  }
+}
+
 /** PostgREST or-filter matching students to the teacher's exact
  *  (class, section) pairs — a teacher of 7A must not see 7B. */
 function sectionPairsOrFilter(sections: TeachingSection[]): string {
@@ -134,7 +144,9 @@ function scopedStudentQuery(scope: TeachingScope, schoolId: string, select: stri
     .from('user_profiles')
     .select(select)
     .eq('school_id', schoolId)
-    .eq('role', 'student');
+    .eq('role', 'student')
+    // Children who left, and last year's Class 10, keep their old class on file.
+    .eq('is_active', true);
 
   if (!scope.legacyFallback) {
     query = query.or(sectionPairsOrFilter(scope.sections), { referencedTable: 'student_profiles' });
@@ -256,7 +268,8 @@ export async function getAtRiskStudents(teacherId: string, schoolId: string) {
       .from('exam_submissions')
       .select('total_score, max_score')
       .eq('student_id', student.id)
-      .not('submitted_at', 'is', null)
+      // An unmarked paper has a total of 0 so far. It is not a score of 0%.
+      .eq('is_reviewed', true)
       .order('submitted_at', { ascending: false })
       .limit(3);
 
@@ -266,7 +279,7 @@ export async function getAtRiskStudents(teacherId: string, schoolId: string) {
         .map((s) => (Number(s.total_score) / Number(s.max_score)) * 100);
       const avg = scores.reduce((a, b) => a + b, 0) / (scores.length || 1);
       if (scores.length > 0 && avg < 50) {
-        risks.push({ type: 'low_score', label: `Avg score ${avg.toFixed(0)}% in last ${scores.length} exams` });
+        risks.push({ type: 'low_score', label: scores.length === 1 ? `Scored ${avg.toFixed(0)}% in the last exam` : `Average ${avg.toFixed(0)}% in the last ${scores.length} exams` });
       }
     }
 

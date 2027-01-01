@@ -98,7 +98,7 @@ export const SchoolAdminLabs: React.FC = () => {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-[15px] font-semibold text-slate-800">Computer Labs</h2>
-          <p className="text-[12px] text-slate-400 mt-0.5">
+          <p className="text-[12px] text-slate-500 mt-0.5">
             Register every computer lab your school has — the timetable builder schedules sections into these.
           </p>
         </div>
@@ -112,9 +112,9 @@ export const SchoolAdminLabs: React.FC = () => {
 
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         {isLoading ? (
-          <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-400" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-500" /></div>
         ) : labs.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-16 text-slate-400">
+          <div className="flex flex-col items-center gap-2 py-16 text-slate-500">
             <FlaskConical size={28} strokeWidth={1.5} />
             <p className="text-[13px]">No labs registered yet — add your first one.</p>
           </div>
@@ -137,10 +137,10 @@ export const SchoolAdminLabs: React.FC = () => {
                       </button>
                     </td>
                     <td className="px-4 py-3 text-[13px] text-slate-700 tabular-nums">
-                      <span className="inline-flex items-center gap-1.5"><Users size={13} className="text-slate-400" /> {lab.seat_capacity}</span>
+                      <span className="inline-flex items-center gap-1.5"><Users size={13} className="text-slate-500" /> {lab.seat_capacity}</span>
                     </td>
                     <td className="px-4 py-3 text-[13px] text-slate-600">
-                      {lab.location ? <span className="inline-flex items-center gap-1.5"><MapPin size={13} className="text-slate-400" /> {lab.location}</span> : <span className="text-slate-400">—</span>}
+                      {lab.location ? <span className="inline-flex items-center gap-1.5"><MapPin size={13} className="text-slate-500" /> {lab.location}</span> : <span className="text-slate-500">—</span>}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${lab.is_active ? 'text-emerald-700' : 'text-slate-500'}`}>
@@ -174,7 +174,7 @@ export const SchoolAdminLabs: React.FC = () => {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-md">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
               <h2 className="text-[15px] font-semibold text-slate-800">{editing ? 'Edit lab' : 'Add a lab'}</h2>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
+              <button onClick={() => setShowModal(false)} className="text-slate-500 hover:text-slate-600 p-1.5 cursor-pointer"><X size={17} /></button>
             </div>
             <form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-4">
               {formError && (
@@ -190,7 +190,7 @@ export const SchoolAdminLabs: React.FC = () => {
                 <label className={labelCls}>Seat capacity <span className="text-rose-500">*</span></label>
                 <input required type="number" min={1} max={200} value={form.seatCapacity}
                   onChange={(e) => setForm((p) => ({ ...p, seatCapacity: e.target.value }))} className={inputCls} />
-                <p className="text-[11px] text-slate-400 mt-1">The timetable builder warns you if you seat a bigger section here.</p>
+                <p className="text-[11px] text-slate-500 mt-1">The timetable builder warns you if you seat a bigger section here.</p>
               </div>
               <div>
                 <label className={labelCls}>Location</label>

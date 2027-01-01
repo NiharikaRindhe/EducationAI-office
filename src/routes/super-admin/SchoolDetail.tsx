@@ -329,7 +329,7 @@ export const SuperAdminSchoolDetail: React.FC = () => {
     );
   }
 
-  if (!detail) return <div className="flex justify-center py-20"><Loader2 className="animate-spin text-slate-400" /></div>;
+  if (!detail) return <div className="flex justify-center py-20"><Loader2 className="animate-spin text-slate-500" /></div>;
 
   const { school, stats, admins } = detail;
   const maxEnrollment = Math.max(1, ...Object.values(detail.enrollmentByClass));
@@ -346,7 +346,7 @@ export const SuperAdminSchoolDetail: React.FC = () => {
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <Link to="/super-admin/schools" className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-400 hover:text-slate-700 mb-2">
+          <Link to="/super-admin/schools" className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-500 hover:text-slate-700 mb-2">
             <ArrowLeft size={13} /> All schools
           </Link>
           <div className="flex items-center gap-3">
@@ -356,7 +356,7 @@ export const SuperAdminSchoolDetail: React.FC = () => {
               {school.is_active ? 'Active' : 'Inactive'}
             </span>
           </div>
-          <p className="text-[13px] text-slate-400 mt-0.5">
+          <p className="text-[13px] text-slate-500 mt-0.5">
             <span className="font-mono">{school.code}</span> · {school.board} · onboarded {new Date(school.created_at).toLocaleDateString()}
           </p>
         </div>
@@ -414,10 +414,10 @@ export const SuperAdminSchoolDetail: React.FC = () => {
           <div key={s.label} className="bg-white border border-slate-200 rounded-xl shadow-sm px-5 py-4">
             <div className="flex items-center justify-between">
               <span className="text-[12px] font-medium text-slate-500">{s.label}</span>
-              <s.icon size={16} className="text-slate-400" />
+              <s.icon size={16} className="text-slate-500" />
             </div>
             <span className="block text-2xl font-semibold text-slate-900 mt-1.5 tabular-nums">{s.value.toLocaleString()}</span>
-            <span className="block text-[12px] text-slate-400 mt-0.5">{s.sub}</span>
+            <span className="block text-[12px] text-slate-500 mt-0.5">{s.sub}</span>
           </div>
         ))}
       </div>
@@ -435,7 +435,7 @@ export const SuperAdminSchoolDetail: React.FC = () => {
             key={t.id}
             onClick={() => setTab(t.id)}
             className={`pb-3 -mb-px text-[13px] font-semibold transition-colors cursor-pointer border-b-2 ${
-              tab === t.id ? 'text-slate-900 border-slate-900' : 'text-slate-400 border-transparent hover:text-slate-600'
+              tab === t.id ? 'text-slate-900 border-slate-900' : 'text-slate-500 border-transparent hover:text-slate-600'
             }`}
           >
             {t.label}
@@ -451,7 +451,7 @@ export const SuperAdminSchoolDetail: React.FC = () => {
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
             <div>
               <h3 className="text-[14px] font-bold text-slate-800">Features</h3>
-              <p className="text-[12px] text-slate-400 mt-0.5">
+              <p className="text-[12px] text-slate-500 mt-0.5">
                 Every school gets the full platform. Switch something off here only to suspend it for this school.
               </p>
             </div>
@@ -503,13 +503,13 @@ export const SuperAdminSchoolDetail: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <span className="text-[13px] font-semibold text-slate-800">{f.label}</span>
                           {changed && (
-                            <span className="text-[10px] font-bold uppercase tracking-wide text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
+                            <span className="text-[11px] font-bold uppercase tracking-wide text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
                               unsaved
                             </span>
                           )}
                         </div>
                         {f.description && (
-                          <p className="text-[12px] text-slate-400 mt-0.5">{f.description}</p>
+                          <p className="text-[12px] text-slate-500 mt-0.5">{f.description}</p>
                         )}
                       </div>
                       <button
@@ -572,7 +572,7 @@ export const SuperAdminSchoolDetail: React.FC = () => {
             </div>
             <div className="min-w-0">
               <h3 className="text-[13px] font-semibold text-slate-800">School logo</h3>
-              <p className="text-[12px] text-slate-400 mt-0.5">
+              <p className="text-[12px] text-slate-500 mt-0.5">
                 {school.logo_path ? 'Shown to every user at this school.' : 'Not set — the school can also upload their own.'}
               </p>
             </div>
@@ -677,7 +677,7 @@ export const SuperAdminSchoolDetail: React.FC = () => {
                 ['Contact phone', school.contact_phone],
               ].map(([label, value, mono]) => (
                 <div key={label as string}>
-                  <dt className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{label}</dt>
+                  <dt className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{label}</dt>
                   <dd className={`text-[13px] text-slate-800 mt-1 ${mono ? 'font-mono' : ''} ${!value ? 'text-slate-300' : ''} capitalize`}>{(value as string) || 'Not set'}</dd>
                 </div>
               ))}
@@ -692,7 +692,7 @@ export const SuperAdminSchoolDetail: React.FC = () => {
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
             <div>
               <h2 className="text-[14px] font-semibold text-slate-800">Admin &amp; staff accounts</h2>
-              <p className="text-[12px] text-slate-400 mt-0.5">School admins and lab in-charges for this school</p>
+              <p className="text-[12px] text-slate-500 mt-0.5">School admins and lab in-charges for this school</p>
             </div>
             <button
               onClick={() => setShowAddAdmin((v) => !v)}
@@ -719,7 +719,7 @@ export const SuperAdminSchoolDetail: React.FC = () => {
           )}
 
           {admins.length === 0 ? (
-            <p className="text-[13px] text-slate-400 text-center py-12">No admin accounts yet.</p>
+            <p className="text-[13px] text-slate-500 text-center py-12">No admin accounts yet.</p>
           ) : (
             <table className="w-full">
               <thead>
@@ -789,7 +789,7 @@ export const SuperAdminSchoolDetail: React.FC = () => {
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-100">
             <h2 className="text-[14px] font-semibold text-slate-800">Content upload usage</h2>
-            <p className="text-[12px] text-slate-400 mt-0.5">
+            <p className="text-[12px] text-slate-500 mt-0.5">
               This school's own uploads against its {detail.contentUploadUsage[0]?.limit ?? 3}-per-class-per-subject quota.
               Platform-wide books (uploaded by the Super Admin) don't count against this.
             </p>

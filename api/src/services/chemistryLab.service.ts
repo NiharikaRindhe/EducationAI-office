@@ -202,12 +202,57 @@ Return ONLY valid JSON with exactly these keys: success, compound_name, formula,
   }
 }
 
+/** The NCERT reactivity series, most reactive first. */
+const REACTIVITY = ['K', 'Na', 'Ca', 'Mg', 'Al', 'Zn', 'Fe', 'Pb', 'H', 'Cu', 'Hg', 'Ag', 'Au'];
+const METAL_NAMES: Record<string, string> = {
+  K: 'potassium', Na: 'sodium', Ca: 'calcium', Mg: 'magnesium', Al: 'aluminium', Zn: 'zinc', Fe: 'iron', Pb: 'lead',
+  H: 'hydrogen', Cu: 'copper', Hg: 'mercury', Ag: 'silver', Au: 'gold',
+};
+
+/**
+ * "Can this metal push that one out of its compound?" is a rule in the
+ * textbook, so it is looked up, not left to the AI, which once had copper
+ * displacing zinc. Returns null when the pair is not a question of this kind.
+ */
+export function displacement(reactants: string[]): { metal: string; other: string; reacts: boolean } | null {
+  if (reactants.length !== 2) return null;
+  const clean = reactants.map((r) => r.replace(/^\d+/, '').replace(/[\u2080-\u2089]/g, (c) => String(c.charCodeAt(0) - 0x2080)));
+  const metal = clean.find((r) => r !== 'H' && REACTIVITY.includes(r));
+  const compound = clean.find((r) => r !== metal);
+  if (!metal || !compound) return null;
+  const isAcid = compound === 'HCl';
+  const other = compound.match(/^([A-Z][a-z]?)[A-Z(\d]/)?.[1];
+  if (!other || !REACTIVITY.includes(other) || (other === 'H' && !isAcid)) return null;
+  return { metal, other, reacts: REACTIVITY.indexOf(metal) < REACTIVITY.indexOf(other) };
+}
+
 export async function freeReact(
   studentId: string,
   reactants: string[],
   usageContext?: AiUsageContext,
 ): Promise<FreeReactionResult> {
   const classNum = await getStudentClass(studentId);
+
+  const swap = displacement(reactants);
+  if (swap && !swap.reacts) {
+    const metal = METAL_NAMES[swap.metal]!;
+    const other = METAL_NAMES[swap.other]!;
+    const same = swap.metal === swap.other;
+    return {
+      has_reaction: false,
+      reaction_name: '',
+      balanced_equation: '',
+      products: [],
+      what_happens: `Nothing changes. The ${metal} stays as it is, with no gas, no new colour and no heat.`,
+      energy_type: 'No Reaction',
+      reaction_type: 'No Reaction',
+      fun_fact: '',
+      safety_info: '',
+      no_reaction_reason: same
+        ? `The compound already contains ${metal}, so there is nothing for ${metal} to replace.`
+        : `${metal[0]!.toUpperCase()}${metal.slice(1)} is less reactive than ${other}. In the reactivity series, a metal can only push out one that is below it.`,
+    };
+  }
   if (!(await aiConfigured('chat'))) return offlineFreeReaction();
 
   try {
@@ -236,6 +281,9 @@ Your job:
    - reaction_type: "No Reaction" or "Physical Change"
    - no_reaction_reason: explain WHY in student-friendly language
    - Leave reaction_name, balanced_equation, fun_fact as "" and products as []
+
+Reactivity series, most reactive first: ${REACTIVITY.join(' > ')}. A metal displaces only those to its right.
+${swap ? `${swap.metal} is above ${swap.other}, so displacement DOES happen here.\n` : ''}If you are not sure that a reaction happens under school-lab conditions, answer has_reaction=false.
 
 Be accurate and vivid. Prioritise observable phenomena that make chemistry feel real and exciting.
 Use simple language suitable for a Class ${classNum} student.

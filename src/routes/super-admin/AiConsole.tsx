@@ -119,7 +119,7 @@ export const SuperAdminAiConsole: React.FC = () => {
   }
 
   if (!settings || !tutor) {
-    return <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-16"><Loader2 className="animate-spin text-slate-500" /></div>;
   }
 
   const inputTokens = usage?.totals.promptTokens ?? 0;
@@ -163,7 +163,7 @@ export const SuperAdminAiConsole: React.FC = () => {
               <h2 className="text-[14px] font-semibold text-slate-900">Tutor configuration</h2>
               <p className="mt-0.5 text-[12px] text-slate-500">The active model and availability switch for AI Tutor conversations.</p>
             </div>
-            <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+            <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
               settings.cloudConfigured ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
             }`}>
               {settings.cloudConfigured ? 'Cloud provider connected' : 'Using local Ollama'}
@@ -177,12 +177,12 @@ export const SuperAdminAiConsole: React.FC = () => {
                   <Bot size={20} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">AI feature</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">AI feature</p>
                   <h3 className="text-[15px] font-bold text-slate-900">AI Tutor</h3>
                   <p className="text-[11px] text-slate-500">This model answers student questions and explains learning content.</p>
                 </div>
               </div>
-              <span className="hidden shrink-0 rounded-md bg-white px-2.5 py-1 text-[10px] font-bold text-slate-700 ring-1 ring-inset ring-slate-200 sm:inline-flex">
+              <span className="hidden shrink-0 rounded-md bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 ring-1 ring-inset ring-slate-200 sm:inline-flex">
                 Tutor Chat
               </span>
             </div>
@@ -191,7 +191,7 @@ export const SuperAdminAiConsole: React.FC = () => {
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
                 <div className="min-w-0 flex-1">
                   <label htmlFor="tutor-model" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">Select AI Tutor model</label>
-                  <p className="mt-1 text-[11px] text-slate-400">Choose the model used specifically for every AI Tutor conversation.</p>
+                  <p className="mt-1 text-[11px] text-slate-500">Choose the model used specifically for every AI Tutor conversation.</p>
                   <select
                     id="tutor-model"
                     value={modelDraft}
@@ -201,7 +201,7 @@ export const SuperAdminAiConsole: React.FC = () => {
                     <option value="" disabled>Select an AI Tutor model</option>
                     {AI_TUTOR_MODELS.map((model) => <option key={model.value} value={model.value}>{model.label}</option>)}
                   </select>
-                  <p className="mt-1.5 text-[11px] text-slate-400">
+                  <p className="mt-1.5 text-[11px] text-slate-500">
                     Currently active: <span className="font-mono font-semibold text-slate-600">{tutor.effectiveModel}</span>
                     {!isApprovedTutorModel(tutor.effectiveModel) && ' — select one of the approved models above to replace it.'}
                   </p>
@@ -270,7 +270,7 @@ export const SuperAdminAiConsole: React.FC = () => {
           <div className="flex flex-col items-center py-14 text-center">
             <MessageSquare size={26} strokeWidth={1.5} className="text-slate-300" />
             <p className="mt-2 text-[13px] font-medium text-slate-500">No AI Tutor usage in this period</p>
-            <p className="mt-0.5 text-[12px] text-slate-400">Token totals will appear after students begin using the tutor.</p>
+            <p className="mt-0.5 text-[12px] text-slate-500">Token totals will appear after students begin using the tutor.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
