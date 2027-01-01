@@ -90,7 +90,7 @@ export default function InfoTooltip({ text }) {
         onFocus={show}
         onBlur={hide}
         aria-label="More information"
-        className="flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold leading-none select-none focus:outline-none"
+        className="flex items-center justify-center w-4 h-4 rounded-full text-[11px] font-bold leading-none select-none focus:outline-none"
         style={{
           background:  open ? "rgba(0,229,255,0.18)" : "rgba(139,148,158,0.12)",
           color:       open ? CLR.wave : CLR.muted,

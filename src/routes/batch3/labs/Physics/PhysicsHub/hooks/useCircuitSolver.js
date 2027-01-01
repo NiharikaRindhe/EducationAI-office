@@ -1,9 +1,11 @@
 import { useMemo } from "react";
 
 // Resistance constants
-const R_WIRE = 0.02; // Small resistance for wires to allow current solving
-const R_AMMETER = 0.02; // Ammeter internal resistance
-const R_CLOSED_SWITCH = 0.02;
+// Wires are ideal in the textbook. The solver needs something above zero, but it
+// must be too small to see: at 0.02 Ω a piece, 9 V across 15 Ω read 0.590 A.
+export const R_WIRE = 0.00001;
+const R_AMMETER = R_WIRE;
+const R_CLOSED_SWITCH = R_WIRE;
 const R_OPEN_SWITCH = 1e9; // Open switch is practically infinite resistance
 const R_GMIN = 1e-9; // Ground conductance to prevent singular matrices (SPICE style GMIN)
 
@@ -248,6 +250,37 @@ export function solveCircuit(components) {
     isShortCircuit,
     success: true
   };
+}
+
+/**
+ * What the whole source gives: net voltage, total current and equivalent
+ * resistance. Cells in series share one current and add their voltages; cells
+ * in parallel share one voltage and add their currents.
+ */
+export function sourceTotals(components, currents) {
+  const batteries = components.filter((c) => c.type === "battery");
+  // The solver counts current INTO the positive terminal, so a cell that is
+  // supplying has a negative value, and one being charged a positive value.
+  const out = batteries.map((b) => ({ amps: -(currents[b.id] || 0), volts: b.value || 9 }));
+  const supplied = out.reduce((sum, b) => sum + b.amps * b.volts, 0);
+  const sizes = out.map((b) => Math.abs(b.amps)).filter((a) => a > 0.0005);
+  if (sizes.length === 0) return { volts: batteries[0]?.value || (batteries.length ? 9 : 0), amps: 0, supplied: 0 };
+  const series = Math.max(...sizes) - Math.min(...sizes) < Math.max(...sizes) * 0.001 && sizes.length === out.length
+    && !sameTerminals(batteries, components);
+  const amps = series ? sizes[0] : sizes.reduce((a, b) => a + b, 0);
+  return { volts: Math.abs(supplied) / amps, amps, supplied: Math.abs(supplied) };
+}
+
+/** True when every cell's + is joined to the others' + by plain wire: parallel. */
+function sameTerminals(batteries, components) {
+  if (batteries.length < 2) return false;
+  const parent = new Map();
+  const find = (n) => { while (parent.has(n) && parent.get(n) !== n) n = parent.get(n); return n; };
+  for (const c of components) {
+    const plain = c.type === "wire" || c.type === "ammeter" || (c.type === "switch" && !c.state?.open);
+    if (plain) { const a = find(c.nodeA); const b = find(c.nodeB); if (a !== b) parent.set(a, b); }
+  }
+  return batteries.every((b) => find(b.nodeA) === find(batteries[0].nodeA) && find(b.nodeB) === find(batteries[0].nodeB));
 }
 
 /**

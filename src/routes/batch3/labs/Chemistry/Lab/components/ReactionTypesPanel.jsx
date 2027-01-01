@@ -152,7 +152,7 @@ export default function ReactionTypesPanel({
                   </div>
                 </div>
 
-                <p className={`text-[10px] leading-relaxed mb-1.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}>{meta.description}</p>
+                <p className={`text-[11px] leading-relaxed mb-1.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}>{meta.description}</p>
 
                 <div className="flex items-center justify-between">
                   <motion.code
@@ -161,7 +161,7 @@ export default function ReactionTypesPanel({
                       color:      isCategoryActive ? meta.color         : (isDark ? "#94a3b8" : "#64748b"),
                     }}
                     transition={{ duration: 0.2 }}
-                    className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded"
+                    className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded"
                   >
                     {meta.pattern}
                   </motion.code>

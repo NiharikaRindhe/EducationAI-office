@@ -45,7 +45,7 @@ export default function FrictionHeader({ onBack, simState, STATES }) {
             <p className="text-sm font-bold leading-none" style={{ color: CLR.text }}>
               Friction &amp; Incline Simulator
             </p>
-            <p className="text-[10px] mt-0.5" style={{ color: CLR.muted }}>
+            <p className="text-[11px] mt-0.5" style={{ color: CLR.muted }}>
               Block on Ramp — Force Analysis
             </p>
           </div>

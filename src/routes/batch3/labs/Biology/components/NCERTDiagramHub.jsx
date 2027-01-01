@@ -62,7 +62,7 @@ function ScoreBadge({ mode, testState, onRestart }) {
       style={{ background: "#f59e0b10", borderColor: "#f59e0b44" }}
     >
       <Trophy className="w-3.5 h-3.5 text-amber-400" />
-      <span className="text-[10px] font-mono tabular-nums font-bold text-amber-300">
+      <span className="text-[11px] font-mono tabular-nums font-bold text-amber-300">
         {testState.correctCount}/{testState.totalQuestions} Solved
       </span>
       <button
@@ -122,7 +122,7 @@ function TopicStrip({ topic, mode, testState, onStudy, onTest, onRestart, onBack
             </span>
             {topic?.grade && (
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-mono border shrink-0 ${
+                className={`px-2 py-0.5 rounded-full text-[11px] font-mono border shrink-0 ${
                   isDark
                     ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
                     : "bg-emerald-50 text-emerald-700 border-emerald-200"
@@ -316,7 +316,7 @@ export default function NCERTDiagramHub({ active }) {
       />
 
       {/* ── Main 3-column workspace ─────────────────────────── */}
-      <div className="flex-1 flex overflow-hidden min-w-0">
+      <div className="bio-work flex-1 flex overflow-hidden min-w-0">
         {/* Left: Sidebar Nav */}
         <SidebarNav
           activeTopicId={activeTopicId}

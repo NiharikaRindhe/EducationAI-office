@@ -23,7 +23,7 @@ function ComingSoon({ tab }) {
             Grade {tab?.grade} · {tab?.topic}
           </p>
         </div>
-        <span className="text-[9px] uppercase tracking-widest font-semibold px-3 py-1 rounded-full border"
+        <span className="text-[11px] uppercase tracking-widest font-semibold px-3 py-1 rounded-full border"
           style={{ borderColor: accent + "55", color: accent, background: accent + "10" }}>
           Coming Soon
         </span>

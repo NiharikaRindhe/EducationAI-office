@@ -21,7 +21,7 @@ export default function SidebarNav({
 }) {
   const labClass = useLabClass();
   const isDark = theme === "dark";
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(() => window.innerWidth < 900); // a tablet held upright has no room for it
   const [expandedUnits, setExpandedUnits] = useState({
     unit1: true,
     unit2: true,
@@ -88,7 +88,7 @@ export default function SidebarNav({
 
   // ── FULL EXPANDED SIDEBAR VIEW ──────────────────────────────────────────────
   return (
-    <aside className={`w-80 h-full border-r flex flex-col shrink-0 select-none overflow-hidden transition-colors ${
+    <aside className={`w-64 xl:w-80 h-full border-r flex flex-col shrink-0 select-none overflow-hidden transition-colors ${
       isDark
         ? "border-slate-800 bg-slate-900/90 backdrop-blur-md text-slate-100"
         : "border-slate-200 bg-white shadow-xs text-slate-800"

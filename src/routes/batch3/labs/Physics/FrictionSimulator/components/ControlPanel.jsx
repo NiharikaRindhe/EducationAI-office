@@ -71,7 +71,7 @@ export default function ControlPanel({
 
   return (
     <div
-      className="w-80 xl:w-88 shrink-0 border-l flex flex-col overflow-y-auto"
+      className="phys-right w-64 xl:w-88 shrink-0 border-l flex flex-col overflow-y-auto"
       style={{ borderColor: CLR.border, background: CLR.panel }}
     >
       <div className="flex flex-col gap-3 p-3.5">
@@ -160,7 +160,7 @@ export default function ControlPanel({
 
             {/* µk warning if equal */}
             {muK >= muS && muS > 0 && (
-              <p className="text-[10px] px-0.5" style={{ color: CLR.friction }}>
+              <p className="text-[11px] px-0.5" style={{ color: CLR.friction }}>
                 ⚠ µk = µs — no kinetic energy loss difference
               </p>
             )}

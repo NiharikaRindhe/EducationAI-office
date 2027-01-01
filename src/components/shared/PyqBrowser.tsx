@@ -43,7 +43,8 @@ const PyqCard: React.FC<{ item: PYQItem; accent: Accent; showRubric: boolean }> 
           <span className={`text-xs font-black px-2 py-0.5 rounded-full ${a.pill}`}>{item.subject}</span>
           {item.pyq_year && (
             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
-              {item.pyq_source ?? 'CBSE'} {item.pyq_year}
+              {/* Many sources already end with the year: "Board 2024 2024". */}
+              {(item.pyq_source ?? 'CBSE').replace(new RegExp(`\\s*${item.pyq_year}$`), '')} {item.pyq_year}
             </span>
           )}
           <span className={`text-xs font-bold px-2 py-0.5 rounded-full capitalize ${DIFF_COLOR[item.difficulty] ?? ''}`}>
@@ -53,6 +54,8 @@ const PyqCard: React.FC<{ item: PYQItem; accent: Accent; showRubric: boolean }> 
         </div>
         <button
           onClick={() => setExpanded(e => !e)}
+          aria-expanded={expanded}
+          aria-label={expanded ? 'Close this question' : 'Open this question'}
           className="shrink-0 text-slate-500 hover:text-slate-600 transition-colors cursor-pointer"
         >
           {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -81,19 +84,21 @@ const PyqCard: React.FC<{ item: PYQItem; accent: Accent; showRubric: boolean }> 
       {/* Reveal / rubric */}
       {expanded && (
         <div className="flex gap-2 border-t border-slate-100 pt-2">
-          {item.type === 'mcq' || item.correct_answer ? (
+          {item.type === 'mcq' || item.correct_answer || item.rubric ? (
             <button
               onClick={() => setRevealed(r => !r)}
               className={`flex-1 py-2 rounded-xl text-xs font-bold text-white transition-all cursor-pointer ${a.btn}`}
             >
               {revealed ? 'Hide Answer' : 'Reveal Answer'}
             </button>
-          ) : null}
+          ) : (
+            <p className="text-sm text-slate-600">There is no model answer for this question yet. Write your own, then show it to your teacher.</p>
+          )}
         </div>
       )}
 
       {/* Revealed answer for non-MCQ */}
-      {expanded && revealed && item.type !== 'mcq' && item.correct_answer && (
+      {expanded && revealed && item.type !== 'mcq' && (item.correct_answer || item.rubric) && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-col gap-1">
           <span className="text-xs font-black text-emerald-700 uppercase tracking-wide">Answer</span>
           <p className="text-xs text-emerald-800 font-medium">{item.correct_answer}</p>

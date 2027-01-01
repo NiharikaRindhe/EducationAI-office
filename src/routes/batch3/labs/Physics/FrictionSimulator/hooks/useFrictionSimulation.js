@@ -121,7 +121,7 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
     }
 
     const currentD = s.state === STATES.DONE ? maxD : s.d;
-    const targetD  = (s.state === STATES.DONE || s.state === STATES.IDLE) ? maxD : currentD;
+    const targetD  = s.state === STATES.DONE ? maxD : s.state === STATES.IDLE ? 0 : currentD;
 
     const tExact = accel > 0 && targetD > 0 ? Math.sqrt((2 * targetD) / accel) : 0;
     const vExact = accel > 0 && targetD > 0 ? Math.sqrt(2 * accel * targetD) : 0;
@@ -135,9 +135,9 @@ export function useFrictionSimulation({ canvasRef, canvasSize }) {
 
     const currentSpeed   = s.state === STATES.DONE ? vExact : (s.state === STATES.IDLE ? 0 : s.v);
     const currentElapsed = s.state === STATES.DONE ? tExact : s.t;
-    const activeDistance = s.state === STATES.IDLE ? maxD : currentD;
+    const activeDistance = s.state === STATES.IDLE ? 0 : currentD;
 
-    const evalV = s.state === STATES.IDLE ? vExact : currentSpeed;
+    const evalV = currentSpeed;
     const kineticEnergy  = 0.5 * m * evalV * evalV;
     const workByGravity  = fParallel * targetD;
     const workByFriction = fFric * targetD;

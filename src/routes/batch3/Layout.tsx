@@ -63,7 +63,7 @@ export const Batch3Layout: React.FC = () => {
     if (path.includes('/reader')) return { title: 'PDF Simulator', sub: 'Interactive simulations from your textbooks.' };
     if (path.includes('/chat')) return { title: 'AI Doubt Tutor', sub: 'Ask questions from your class textbooks and get source-backed explanations.' };
     if (path.includes('/exams')) return { title: 'Practice Exams', sub: 'CBSE Board exam pattern mock tests.' };
-    if (path.includes('/pyq')) return { title: 'Board PYQ Papers', sub: 'CBSE past year papers with examiner schemes.' };
+    if (path.includes('/pyq')) return { title: 'Board PYQ Papers', sub: 'Questions from past papers.' };
     if (path.includes('/profile')) return { title: 'Syllabus Profile', sub: 'View board readiness progress levels.' };
     return { title: 'Exam dashboard', sub: 'Your focused workspace for Class 9–10.' };
   };

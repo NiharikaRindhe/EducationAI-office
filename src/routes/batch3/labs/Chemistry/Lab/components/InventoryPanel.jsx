@@ -49,7 +49,7 @@ function SectionHeader({ icon: Icon, label, accent, count }) {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ type: "spring", stiffness: 500, damping: 22 }}
-            className="text-[9px] font-bold px-1.5 py-0.5 rounded-full"
+            className="text-[11px] font-bold px-1.5 py-0.5 rounded-full"
             style={{ background: accent + "15", color: accent }}
           >
             {count}
@@ -129,14 +129,14 @@ function EmptyCompounds({ accent, onOpenCrafter, bg, border, theme = "light" }) 
       <p className="text-[11px] font-semibold" style={{ color: isDark ? "#a78bfa" : accent === "#4a7c59" ? "#2d5a3d" : "#5b21b6" }}>
         No compounds crafted yet
       </p>
-      <p className="text-[10px] leading-snug" style={{ color: isDark ? "#cbd5e1" : accent }}>
+      <p className="text-[11px] leading-snug" style={{ color: isDark ? "#cbd5e1" : accent }}>
         Switch to <strong>Compound Crafter</strong> to synthesize compounds — they'll appear here once crafted.
       </p>
       <motion.button
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={onOpenCrafter}
-        className="mt-1 px-3 py-1 rounded-md text-[10px] font-bold text-white cursor-pointer"
+        className="mt-1 px-3 py-1 rounded-md text-[11px] font-bold text-white cursor-pointer"
         style={{ background: accent }}
       >
         Open Crafter →
@@ -239,7 +239,7 @@ export default function InventoryPanel({
           <button
             key={tab.id}
             onClick={() => handleTabChange(tab.id)}
-            className="relative flex-1 py-1.5 text-[10px] font-bold rounded cursor-pointer focus:outline-none z-10"
+            className="relative flex-1 py-1.5 text-[11px] font-bold rounded cursor-pointer focus:outline-none z-10"
             style={{
               color: activeTab === tab.id
                 ? tab.id === "free" ? (isDark ? "#34d399" : "#2d5a3d") : (isDark ? "#38bdf8" : "#0284c7")
@@ -379,7 +379,7 @@ export default function InventoryPanel({
                 >
                   🧪
                 </motion.span>
-                <p className="text-[10px] leading-snug font-medium" style={{ color: isDark ? "#34d399" : "#2d5a3d" }}>
+                <p className="text-[11px] leading-snug font-medium" style={{ color: isDark ? "#34d399" : "#2d5a3d" }}>
                   Mix anything freely — the AI will tell you what happens!
                 </p>
               </motion.div>

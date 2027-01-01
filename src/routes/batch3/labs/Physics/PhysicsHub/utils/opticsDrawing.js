@@ -71,9 +71,11 @@ export function drawOpticElement(ctx, W, H, type, focalPx, lensX) {
     ctx.shadowBlur = 6;
     ctx.beginPath();
     if (isConcave) {
-      ctx.arc(lensX + arcR, midY, arcR, Math.PI - Math.PI / 4, Math.PI + Math.PI / 4);
-    } else {
+      // The object is on the left, so a concave mirror has its centre of
+      // curvature on the left too, and its edges lean towards the object.
       ctx.arc(lensX - arcR, midY, arcR, -Math.PI / 4, Math.PI / 4);
+    } else {
+      ctx.arc(lensX + arcR, midY, arcR, Math.PI - Math.PI / 4, Math.PI + Math.PI / 4);
     }
     ctx.stroke();
     const hatchLen = H * 0.3;
@@ -82,8 +84,11 @@ export function drawOpticElement(ctx, W, H, type, focalPx, lensX) {
       ctx.strokeStyle = "rgba(139,148,158,0.25)";
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(lensX + 4, hy);
-      ctx.lineTo(lensX + 12, hy + 6);
+      const rise = Math.min(arcR, Math.abs(hy - midY));
+      const sag = arcR - Math.sqrt(arcR * arcR - rise * rise);
+      const backX = isConcave ? lensX - sag : lensX + sag;
+      ctx.moveTo(backX + 4, hy);
+      ctx.lineTo(backX + 12, hy + 6);
       ctx.stroke();
     }
   } else {
@@ -136,7 +141,7 @@ export function drawOpticElement(ctx, W, H, type, focalPx, lensX) {
     ctx.beginPath(); ctx.moveTo(x, midY - 10); ctx.lineTo(x, midY + 10); ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = CLR_O.muted; ctx.font = "bold 13px 'Outfit', sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(Math.abs(offset) === fAbs ? "F" : "2F", x, midY + 22);
+    ctx.fillText(Math.abs(offset) === fAbs ? "F" : isMirror ? "C" : "2F", x, midY + 22);
     ctx.restore();
   });
 
@@ -499,7 +504,7 @@ export function drawEye(ctx, W, H) {
 
   ctx.fillStyle = CLR_O.retina;
   ctx.font = "bold 13px 'Outfit', sans-serif";
-  ctx.fillText("Retina", cx + rX * 0.85 + 14, cy + 3);
+  ctx.fillText("Retina", cx + rX + 30, cy - 10);
 
   // Pupil
   ctx.fillStyle = CLR_O.pupil;
@@ -515,7 +520,7 @@ export function drawEye(ctx, W, H) {
 export function calcEyeConvergence(W, H, defect, correctionDiopter, corrActive, corrType) {
   const cx = W * 0.55;
   const rX = W * 0.22;
-  const retinaX = cx + rX * 0.72;
+  const retinaX = cx + rX * 0.85; // where drawEye draws the retina
 
   const myopiaBase = retinaX - rX * 0.35;
   const hyperBase = retinaX + rX * 0.42;
@@ -572,7 +577,8 @@ export function drawEyeRays(ctx, W, H, defect, correctionDiopter, corrActive, co
     const atCorrY = startY;
 
     // Stage 2: after correction lens — diverge (concave) or converge (convex)
-    const afterCorrSlope = corrDeflect;
+    // Each ray bends in proportion to its height, away from the axis or towards it.
+    const afterCorrSlope = corrDeflect * (offset / (rY * 0.28));
     const atCorneaY = atCorrY + afterCorrSlope * (corneaX - corrLensX);
 
     // Stage 3: eye lens bends toward focal point
@@ -786,7 +792,11 @@ export function drawReflectRefract(ctx, W, H, { n1, n2, thetaI, showProtractor }
           relAngle = Math.min(deg - 180, 360 - deg);
         }
 
-        if (relAngle <= 90) {
+        // Angles of incidence, reflection and refraction are measured from the
+        // normal, so 0° is on the normal and 90° along the surface.
+        relAngle = 90 - relAngle;
+
+        if (relAngle >= 0) {
           const textR = protR - 16;
           const lx = cx + textR * Math.cos(rad);
           const ly = cy + textR * Math.sin(rad);
@@ -835,9 +845,9 @@ export function drawReflectRefract(ctx, W, H, { n1, n2, thetaI, showProtractor }
 
   // 6. Draw Incident Ray
   ctx.save();
-  ctx.strokeStyle = CLR_O.ray;
+  ctx.strokeStyle = CLR_O.incident;
   ctx.lineWidth = 2.5;
-  ctx.shadowColor = CLR_O.ray;
+  ctx.shadowColor = CLR_O.incident;
   ctx.shadowBlur = 6;
   ctx.beginPath();
   ctx.moveTo(sourceX, sourceY);
@@ -870,7 +880,7 @@ export function drawReflectRefract(ctx, W, H, { n1, n2, thetaI, showProtractor }
   ctx.save();
   ctx.strokeStyle = CLR_O.ray;
   ctx.lineWidth = 2.0;
-  ctx.globalAlpha = 0.15 + 0.85 * R;
+  ctx.globalAlpha = 0.4 + 0.6 * R;
   ctx.shadowColor = CLR_O.ray;
   ctx.shadowBlur = 4 * R;
   ctx.beginPath();
@@ -879,17 +889,17 @@ export function drawReflectRefract(ctx, W, H, { n1, n2, thetaI, showProtractor }
   ctx.stroke();
   ctx.restore();
 
-  // 9. Draw Refracted Ray
+  // 9. Draw Refracted Ray (its own colour, the same as in the legend)
   if (!tir) {
-    const refractAngleRad = 0.5 * Math.PI + thetaT_rad;
+    const refractAngleRad = 0.5 * Math.PI - thetaT_rad; // crosses to the other side of the normal
     const refractEndX = cx + laserDist * Math.cos(refractAngleRad);
     const refractEndY = cy + laserDist * Math.sin(refractAngleRad);
 
     ctx.save();
-    ctx.strokeStyle = CLR_O.ray;
+    ctx.strokeStyle = CLR_O.refracted;
     ctx.lineWidth = 2.5;
-    ctx.globalAlpha = T;
-    ctx.shadowColor = CLR_O.ray;
+    ctx.globalAlpha = Math.max(0.35, T);
+    ctx.shadowColor = CLR_O.refracted;
     ctx.shadowBlur = 6 * T;
     ctx.beginPath();
     ctx.moveTo(cx, cy);

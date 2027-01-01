@@ -82,17 +82,12 @@ export function calcOpticsMetrics(type, focalPx, uPx, objH) {
   };
 }
 
-function isDivergingType(type) {
-  return type === COMPONENTS.CONCAVE_LENS || type === COMPONENTS.CONVEX_MIRROR;
-}
-
-function clampObjDist(type, fPx, dist, maxDist = Infinity) {
+function clampObjDist(dist, maxDist = Infinity) {
   const minGap = 25;
   const safeMax = Math.max(minGap + 10, maxDist);
-  const min = isDivergingType(type)
-    ? minGap
-    : Math.min(safeMax - 10, Math.max(minGap, Math.abs(fPx) * 1.05));
-  return Math.min(safeMax, Math.max(min, dist));
+  // Inside the focus is allowed: that is the magnifying glass and the shaving
+  // mirror, where the image is virtual, erect and enlarged.
+  return Math.min(safeMax, Math.max(minGap, dist));
 }
 
 function imageNature(real, erect, atInfinity) {
@@ -154,7 +149,7 @@ export function useOpticsLab(options = {}) {
       const isMirror = type.includes("mirror");
       const lensX = isMirror ? W * 0.68 : W / 2;
       const maxDist = Math.max(50, lensX - 40);
-      const uPx = clampObjDist(type, fPx, objDistRef.current, maxDist);
+      const uPx = clampObjDist(objDistRef.current, maxDist);
       const objH = objHeightRef.current;
       const metrics = calcOpticsMetrics(type, fPx, uPx, objH);
       setTelemetry(prev => ({ ...prev, ...metrics, onRetina: false }));
@@ -207,7 +202,7 @@ export function useOpticsLab(options = {}) {
       const lensX = isMirror ? W * 0.68 : W / 2;
       const maxDist = Math.max(50, lensX - 40);
       const fPx = focalLenRef.current;
-      const uPx = clampObjDist(type, fPx, objDistRef.current, maxDist);
+      const uPx = clampObjDist(objDistRef.current, maxDist);
       const objX = lensX - uPx;
       const objH = objHeightRef.current;
 
@@ -301,7 +296,7 @@ export function useOpticsLab(options = {}) {
       const lensX = isMirror ? W * 0.68 : W / 2;
       const maxDist = Math.max(50, lensX - 40);
       const dist = Math.abs(mouseX - lensX);
-      const clampedDist = clampObjDist(type, focalLenRef.current, dist, maxDist);
+      const clampedDist = clampObjDist(dist, maxDist);
       objDistRef.current = clampedDist;
       updateTelemetry();
       if (onObjDistChangeRef.current) {
@@ -333,7 +328,7 @@ export function useOpticsLab(options = {}) {
     const isMirror = v.includes("mirror");
     const lensX = isMirror ? W * 0.68 : W / 2;
     const maxDist = Math.max(50, lensX - 40);
-    const clamped = clampObjDist(v, focalLenRef.current, objDistRef.current, maxDist);
+    const clamped = clampObjDist(objDistRef.current, maxDist);
     objDistRef.current = clamped;
     if (onObjDistChangeRef.current) {
       onObjDistChangeRef.current(Math.round(clamped));
@@ -347,7 +342,7 @@ export function useOpticsLab(options = {}) {
     const isMirror = componentRef.current.includes("mirror");
     const lensX = isMirror ? W * 0.68 : W / 2;
     const maxDist = Math.max(50, lensX - 40);
-    const clamped = clampObjDist(componentRef.current, v, objDistRef.current, maxDist);
+    const clamped = clampObjDist(objDistRef.current, maxDist);
     objDistRef.current = clamped;
     if (onObjDistChangeRef.current) {
       onObjDistChangeRef.current(Math.round(clamped));
@@ -360,7 +355,7 @@ export function useOpticsLab(options = {}) {
     const isMirror = componentRef.current.includes("mirror");
     const lensX = isMirror ? W * 0.68 : W / 2;
     const maxDist = Math.max(50, lensX - 40);
-    objDistRef.current = clampObjDist(componentRef.current, focalLenRef.current, v, maxDist);
+    objDistRef.current = clampObjDist(v, maxDist);
     updateTelemetry();
   }, [updateTelemetry]);
   const syncObjHeight = useCallback((v) => { objHeightRef.current = v; updateTelemetry(); }, [updateTelemetry]);

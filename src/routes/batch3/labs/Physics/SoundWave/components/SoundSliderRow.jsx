@@ -41,7 +41,7 @@ export default function SoundSliderRow({ label, value, min, max, step = 0.1, uni
               </span>
             )}
           </div>
-          {hint && <span className="text-[10px] leading-tight block mt-0.5" style={{ color: CLR.muted }}>{hint}</span>}
+          {hint && <span className="text-[11px] leading-tight block mt-0.5" style={{ color: CLR.muted }}>{hint}</span>}
         </div>
         <div className="flex items-center justify-end gap-1 shrink-0">
           <div

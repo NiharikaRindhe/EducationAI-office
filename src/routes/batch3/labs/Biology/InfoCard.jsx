@@ -41,7 +41,7 @@ export default function InfoCard({
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 80 }}
         transition={{ type: "spring", damping: 26, stiffness: 280 }}
-        className={`w-full sm:w-[320px] md:w-[340px] h-full border-l flex flex-col shrink-0 overflow-hidden shadow-2xl z-20 transition-colors duration-200 ${
+        className={`bio-info w-[280px] xl:w-[340px] h-full border-l flex flex-col shrink-0 overflow-hidden shadow-2xl z-20 transition-colors duration-200 ${
           isDark
             ? "border-slate-800 bg-slate-900 text-slate-100"
             : "border-slate-200 bg-white text-slate-800"
@@ -70,7 +70,7 @@ export default function InfoCard({
                   <ChevronLeft size={13} />
                 </button>
 
-                <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono tabular-nums font-semibold border ${
+                <span className={`px-2 py-0.5 rounded-md text-[11px] font-mono tabular-nums font-semibold border ${
                   isDark ? "bg-slate-900 text-slate-300 border-slate-800" : "bg-white text-slate-700 border-slate-200"
                 }`}>
                   {currentIndex >= 0 ? currentIndex + 1 : 1} / {totalCount}
@@ -120,7 +120,7 @@ export default function InfoCard({
             <div className="space-y-1">
                   {/* {currentTopic?.grade && (
                     <div className="flex items-center gap-2">
-                      <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded-full border ${
+                      <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded-full border ${
                         isDark ? "bg-slate-800 text-slate-400 border-slate-700" : "bg-slate-100 text-slate-600 border-slate-200"
                       }`}>
                         {currentTopic.grade}

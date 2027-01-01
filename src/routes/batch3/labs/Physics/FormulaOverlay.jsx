@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ChevronUp, X, Sigma } from "lucide-react";
+import { sourceTotals } from "./PhysicsHub/hooks/useCircuitSolver";
 
 /**
  * FormulaOverlay Component
@@ -286,14 +287,17 @@ export default function FormulaOverlay({
         if (mode === "eye") {
           const defect = telemetry.defect || "myopia";
           const diopt = telemetry.corrDiopt ?? 2.0;
+          const sign = telemetry.corrType === "concave" ? "−" : "+";
           const onRetina = telemetry.onRetina ?? false;
           const defectName = defect.charAt(0).toUpperCase() + defect.slice(1);
 
           const formulas = [
             {
               title: "Lens Power (P)",
-              symbolic: "P = 1 / f (in meters)   |   P = 1000 / f (in mm)",
-              substitution: `Correction Power P = ${diopt.toFixed(1)} D ➔ Focal Length f = ${(1000 / diopt).toFixed(0)} mm`,
+              symbolic: "P = 1 / f   (f in metres)",
+              substitution: telemetry.corrType
+                ? `Correction power P = ${sign}${diopt.toFixed(1)} D\nFocal length f = 1 / P = ${sign}${(100 / diopt).toFixed(1)} cm`
+                : "No correction lens yet. Choose concave (−) or convex (+).",
               description: "Refractive optical power measured in reciprocal meters (Diopters).",
               badge: "Diopters",
             },
@@ -320,34 +324,46 @@ export default function FormulaOverlay({
         const nature = telemetry.nature;
         const scaleText = telemetry.scaleText;
 
+        const isMirror = String(telemetry.component ?? "").includes("mirror");
+        const c = (px) => `${px > 0 ? "+" : ""}${(px / 10).toFixed(1)}`;
+        const atF = !isFinite(v);
+
         const formulas = [
           {
-            title: "Thin Lens / Mirror Formula",
-            symbolic: "1 / f = 1 / v - 1 / u   ➔   v = (u · f) / (u + f)",
-            substitution: isFinite(v)
-              ? `u = ${u.toFixed(1)} px,  f = ${f > 0 ? "+" : ""}${f.toFixed(1)} px\nv = (${u.toFixed(1)} × ${f.toFixed(1)}) / (${u.toFixed(1)} + (${f.toFixed(1)})) = ${v > 0 ? "+" : ""}${v.toFixed(1)} px`
-              : `v = ∞ (Parallel rays, object at focal point)`,
-            description: "New Cartesian sign convention relation: object distance u is negative in front of optic element.",
-            badge: "Lens Formula",
+            title: isMirror ? "Mirror Formula" : "Lens Formula",
+            symbolic: isMirror ? "1 / f = 1 / v + 1 / u   ➔   v = (u · f) / (u − f)" : "1 / f = 1 / v − 1 / u   ➔   v = (u · f) / (u + f)",
+            substitution: atF
+              ? "v = ∞ (object at the focus: the rays leave parallel)"
+              : `u = ${c(u)} cm,  f = ${c(f)} cm\nv = (${c(u)} × ${c(f)}) / (${c(u)} ${isMirror ? "−" : "+"} (${c(f)})) = ${c(v)} cm\nNature: ${nature}`,
+            description: isMirror
+              ? "New Cartesian signs: distances measured to the left of the mirror, where the object is, are negative."
+              : "New Cartesian signs: the object distance u is negative. A positive v means a real image on the other side of the lens.",
+            badge: isMirror ? "Mirror" : "Lens",
           },
           {
             title: "Linear Magnification (m)",
-            symbolic: "m = v / u = h_i / h_o",
-            substitution: isFinite(m)
-              ? `m = (${isFinite(v) ? v.toFixed(1) : "0"}) / (${u.toFixed(1)}) = ${m > 0 ? "+" : ""}${m.toFixed(2)}\nh_o = ${h_o.toFixed(1)} px,  h_i = ${isFinite(h_i) ? (h_i > 0 ? "+" : "") + h_i.toFixed(1) + " px" : "∞"}\nScale: ${scaleText || "—"}  |  Nature: ${nature || "—"}`
-              : `m = ∞ (Infinite magnification)`,
-            description: "Ratio of image height to object height. Negative m indicates inverted orientation.",
+            symbolic: isMirror ? "m = −v / u = h_i / h_o" : "m = v / u = h_i / h_o",
+            substitution: atF || !isFinite(m)
+              ? "m = ∞ (the image is at infinity)"
+              : `m = ${isMirror ? "−" : ""}(${c(v)}) / (${c(u)}) = ${m > 0 ? "+" : ""}${m.toFixed(2)}\nh_o = ${c(h_o)} cm,  h_i = ${c(h_i)} cm\n${scaleText}`,
+            description: "Ratio of image height to object height. A negative m means the image is inverted.",
             badge: "Magnification",
           },
-          {
-            title: "Lens Power (P)",
-            symbolic: "P = 1 / f (m) = 1000 / f (in mm)",
-            substitution: isFinite(power)
-              ? `P = 1000 / (${f > 0 ? "+" : ""}${f.toFixed(1)} px) = ${power > 0 ? "+" : ""}${power.toFixed(2)} D`
-              : "P = 0 D",
-            description: "Optical refractive power rating in Diopters (D). Negative for diverging, positive for converging.",
-            badge: "Power (D)",
-          },
+          isMirror
+            ? {
+                title: "Radius of Curvature (R)",
+                symbolic: "R = 2f",
+                substitution: `R = 2 × ${c(f)} cm = ${c(2 * f)} cm`,
+                description: "The focus F is halfway between the mirror and its centre of curvature C.",
+                badge: "R = 2f",
+              }
+            : {
+                title: "Lens Power (P)",
+                symbolic: "P = 1 / f   (f in metres)",
+                substitution: `P = 1 / (${(f / 1000).toFixed(3)} m) = ${power > 0 ? "+" : ""}${power.toFixed(2)} D`,
+                description: "Measured in dioptres (D). Negative for a concave lens, positive for a convex lens.",
+                badge: "Power (D)",
+              },
         ];
 
         return { title: "Geometric Optics Equations", formulas };
@@ -359,9 +375,9 @@ export default function FormulaOverlay({
         const { voltages = {}, currents = {}, powers = {}, isShortCircuit = false } = solverResults;
 
         // Calculate total circuit metrics
-        const battery = components.find(c => c.type === "battery");
-        const totalV = battery ? (battery.value || 9) : 9;
-        const totalI = battery ? Math.abs(currents[battery.id] || 0) : 0;
+        const source = sourceTotals(components, currents);
+        const totalV = source.volts;
+        const totalI = source.amps;
         
         // Sum of all load resistances (resistors + bulbs)
         const loadResistors = components.filter(c => c.type === "resistor" || c.type === "bulb");
@@ -455,7 +471,7 @@ export default function FormulaOverlay({
                 {title}
               </h4>
               <p
-                className={`text-[10px] mt-0.5 leading-none ${
+                className={`text-[11px] mt-0.5 leading-none ${
                   isLight ? "text-slate-500" : "text-slate-400"
                 }`}
               >
@@ -515,7 +531,7 @@ export default function FormulaOverlay({
                   <button
                     key={f.title}
                     onClick={() => setActiveTab(idx)}
-                    className={`px-2.5 py-1 rounded-md text-[10px] font-mono whitespace-nowrap transition-all border ${
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-mono whitespace-nowrap transition-all border ${
                       isActive
                         ? isLight
                           ? "bg-white text-sky-700 border-slate-300 font-semibold shadow-xs"
@@ -554,7 +570,7 @@ export default function FormulaOverlay({
                     {currentFormula.title}
                   </span>
                   {/* <span
-                    className={`text-[9px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
+                    className={`text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
                       isLight
                         ? "bg-sky-50 text-sky-700 border-sky-200"
                         : "bg-sky-500/10 text-sky-400 border-sky-500/20"

@@ -125,7 +125,7 @@ export default function LabHeader({
             <div className="flex items-center gap-1.5">
               <span>Questions</span>
               {isCurrentCustom && (
-                <span className="text-[10px] text-slate-400 font-normal">
+                <span className="text-[11px] text-slate-400 font-normal">
                   (Custom)
                 </span>
               )}

@@ -50,7 +50,7 @@ function BioCanvas({ canvasRef, canvasSize, onResize, onMouseDown, onMouseMove, 
 // ─── Small badge pill ──────────────────────────────────────────────────────────
 function Badge({ label, color }) {
   return (
-    <span className="text-[9px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded-full border"
+    <span className="text-[11px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded-full border"
       style={{ color, borderColor: color + "55", background: color + "11" }}>
       {label}
     </span>
@@ -74,7 +74,7 @@ function PhaseCard({ phase, accent }) {
         <span className="text-sm font-bold" style={{ color: accent }}>{phase.label}</span>
       </div>
       <p className="text-xs leading-relaxed" style={{ color: CLR.text }}>{phase.description}</p>
-      <p className="text-[10px] leading-relaxed italic" style={{ color: CLR.muted }}>{phase.detail}</p>
+      <p className="text-[11px] leading-relaxed italic" style={{ color: CLR.muted }}>{phase.detail}</p>
     </motion.div>
   );
 }
@@ -102,12 +102,12 @@ function OrganelleCard({ organ, selected, onPlace, cellType }) {
         <span className="text-xs font-semibold truncate" style={{ color: validInCell ? organ.color : CLR.muted }}>
           {organ.label}
         </span>
-        <span className="text-[9px] truncate leading-tight" style={{ color: CLR.muted }}>
+        <span className="text-[11px] truncate leading-tight" style={{ color: CLR.muted }}>
           {organ.description.substring(0, 42)}…
         </span>
       </div>
       {!validInCell && (
-        <span className="text-[8px] font-semibold" style={{ color: CLR.muted }}>✗</span>
+        <span className="text-[11px] font-semibold" style={{ color: CLR.muted }}>✗</span>
       )}
     </motion.div>
   );
@@ -233,14 +233,14 @@ export default function CellSandbox({ active }) {
             </div>
             <div>
               <p className="text-xs font-bold leading-none" style={{ color: CLR.text }}>Cell Sandbox</p>
-              <p className="text-[9px] mt-0.5" style={{ color: CLR.muted }}>Ch 5, Class 9 & 10</p>
+              <p className="text-[11px] mt-0.5" style={{ color: CLR.muted }}>Ch 5, Class 9 & 10</p>
             </div>
           </div>
         </div>
 
         {/* Mode selector */}
         <div className="px-2 py-3 border-b flex flex-col gap-1" style={{ borderColor: CLR.border }}>
-          <p className="text-[10px] font-semibold tracking-wide px-2 mb-1" style={{ color: CLR.muted }}>Mode</p>
+          <p className="text-[11px] font-semibold tracking-wide px-2 mb-1" style={{ color: CLR.muted }}>Mode</p>
           {[
             { id: CM.MICROSCOPE, label: "Microscope View", icon: <Microscope size={12} /> },
             { id: CM.BUILDER,    label: "Cell Builder",    icon: <Zap size={12} /> },
@@ -268,7 +268,7 @@ export default function CellSandbox({ active }) {
             {mode === CM.MICROSCOPE && (
               <motion.div key="micro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="flex flex-col gap-1.5">
-                <p className="text-[10px] font-semibold tracking-wide px-1" style={{ color: CLR.muted }}>Cell Type</p>
+                <p className="text-[11px] font-semibold tracking-wide px-1" style={{ color: CLR.muted }}>Cell Type</p>
                 {[
                   { id: CT.ANIMAL,    label: "Animal Cell",    emoji: "🐾", sub: "Eukaryote · No wall" },
                   { id: CT.PLANT,     label: "Plant Cell",     emoji: "🌿", sub: "Eukaryote · Has wall + chloroplasts" },
@@ -283,7 +283,7 @@ export default function CellSandbox({ active }) {
                     <span className="text-base mt-0.5">{c.emoji}</span>
                     <div>
                       <p className="text-xs font-semibold" style={{ color: cellType === c.id ? accent : CLR.text }}>{c.label}</p>
-                      <p className="text-[9px] leading-tight" style={{ color: CLR.muted }}>{c.sub}</p>
+                      <p className="text-[11px] leading-tight" style={{ color: CLR.muted }}>{c.sub}</p>
                     </div>
                   </button>
                 ))}
@@ -294,7 +294,7 @@ export default function CellSandbox({ active }) {
             {mode === CM.BUILDER && (
               <motion.div key="builder" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="flex flex-col gap-2">
-                <p className="text-[10px] font-semibold tracking-wide px-1" style={{ color: CLR.muted }}>Building</p>
+                <p className="text-[11px] font-semibold tracking-wide px-1" style={{ color: CLR.muted }}>Building</p>
                 {[CT.ANIMAL, CT.PLANT, CT.BACTERIAL].map(ct => (
                   <button key={ct} onClick={() => setCellType(ct)}
                     className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all"
@@ -306,7 +306,7 @@ export default function CellSandbox({ active }) {
                     {ct === CT.ANIMAL ? "🐾 Animal Cell" : ct === CT.PLANT ? "🌿 Plant Cell" : "🦠 Bacterial Cell"}
                   </button>
                 ))}
-                <p className="text-[9px] mt-1 leading-relaxed" style={{ color: CLR.muted }}>
+                <p className="text-[11px] mt-1 leading-relaxed" style={{ color: CLR.muted }}>
                   Click organelles on the right panel to place them in the cell. Drag to reposition.
                 </p>
                 <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
@@ -322,7 +322,7 @@ export default function CellSandbox({ active }) {
             {mode === CM.DIVISION && (
               <motion.div key="division" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="flex flex-col gap-2">
-                <p className="text-[10px] font-semibold tracking-wide px-1" style={{ color: CLR.muted }}>Division Type</p>
+                <p className="text-[11px] font-semibold tracking-wide px-1" style={{ color: CLR.muted }}>Division Type</p>
                 {[
                   { id: DT.MITOSIS, label: "Mitosis",  sub: "→ 2 diploid cells" },
                   { id: DT.MEIOSIS, label: "Meiosis",  sub: "→ 4 haploid gametes" },
@@ -335,14 +335,14 @@ export default function CellSandbox({ active }) {
                       background: divisionType === d.id ? accent + "0f" : "transparent",
                     }}>
                     <span className="text-xs font-semibold" style={{ color: divisionType === d.id ? accent : CLR.text }}>{d.label}</span>
-                    <span className="text-[9px]" style={{ color: CLR.muted }}>{d.sub}</span>
+                    <span className="text-[11px]" style={{ color: CLR.muted }}>{d.sub}</span>
                   </button>
                 ))}
 
                 {/* Asexual sub-type */}
                 {divisionType === DT.ASEXUAL && (
                   <div className="flex flex-col gap-1 mt-1">
-                    <p className="text-[10px] font-semibold tracking-wide px-1" style={{ color: CLR.muted }}>Organism</p>
+                    <p className="text-[11px] font-semibold tracking-wide px-1" style={{ color: CLR.muted }}>Organism</p>
                     {[
                       { id: AT.FISSION,      label: "Binary Fission", emoji: "🦠" },
                       { id: AT.BUDDING,      label: "Budding (Hydra)", emoji: "🌱" },
@@ -459,7 +459,7 @@ export default function CellSandbox({ active }) {
                         className="flex flex-col items-center gap-0.5">
                         <span className="w-2.5 h-2.5 rounded-full transition-all"
                           style={{ background: isActive ? ph.color : isPast ? ph.color + "55" : CLR.border }} />
-                        <span className="text-[8px] whitespace-nowrap hidden sm:block"
+                        <span className="text-[11px] whitespace-nowrap hidden sm:block"
                           style={{ color: isActive ? ph.color : CLR.muted }}>
                           {ph.label.split(" ")[0]}
                         </span>
@@ -554,7 +554,7 @@ export default function CellSandbox({ active }) {
               className="flex flex-col overflow-y-auto h-full">
               <div className="px-4 py-3 border-b" style={{ borderColor: CLR.border }}>
                 <p className="text-xs font-bold" style={{ color: CLR.text }}>Organelle Legend</p>
-                <p className="text-[9px] mt-0.5" style={{ color: CLR.muted }}>
+                <p className="text-[11px] mt-0.5" style={{ color: CLR.muted }}>
                   {cellType === CT.ANIMAL ? "Animal Cell (Eukaryote)" : cellType === CT.PLANT ? "Plant Cell (Eukaryote)" : "Bacterial Cell (Prokaryote)"}
                 </p>
               </div>
@@ -595,7 +595,7 @@ export default function CellSandbox({ active }) {
                           <span className="text-xs font-semibold" style={{ color: organ.color }}>{organ.label}</span>
                         </div>
                         {isSelected && (
-                          <span className="text-[8px] font-bold px-1 py-0.5 rounded leading-none shrink-0"
+                          <span className="text-[11px] font-bold px-1 py-0.5 rounded leading-none shrink-0"
                             style={{ background: organ.color + "22", color: organ.color }}>
                             Active
                           </span>
@@ -603,8 +603,8 @@ export default function CellSandbox({ active }) {
                       </div>
                       {(isHovered || isSelected) && (
                         <motion.div initial={{ opacity: 0, y: -2 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-1">
-                          <p className="text-[10px] leading-relaxed" style={{ color: CLR.text }}>{organ.description}</p>
-                          <p className="text-[9px] mt-0.5 italic leading-relaxed" style={{ color: CLR.muted }}>💡 {organ.fact}</p>
+                          <p className="text-[11px] leading-relaxed" style={{ color: CLR.text }}>{organ.description}</p>
+                          <p className="text-[11px] mt-0.5 italic leading-relaxed" style={{ color: CLR.muted }}>💡 {organ.fact}</p>
                         </motion.div>
                       )}
                     </motion.div>
@@ -622,7 +622,7 @@ export default function CellSandbox({ active }) {
               <div className="px-4 py-3 border-b flex items-center justify-between" style={{ borderColor: CLR.border }}>
                 <div>
                   <p className="text-xs font-bold" style={{ color: CLR.text }}>Organelle Palette</p>
-                  <p className="text-[9px] mt-0.5" style={{ color: CLR.muted }}>Click to place · Drag to move</p>
+                  <p className="text-[11px] mt-0.5" style={{ color: CLR.muted }}>Click to place · Drag to move</p>
                 </div>
                 <Badge label={`${placedOrganelles.length} placed`} color={accent} />
               </div>
@@ -638,14 +638,14 @@ export default function CellSandbox({ active }) {
               {/* Placed organelles list */}
               {placedOrganelles.length > 0 && (
                 <div className="border-t p-2 flex flex-col gap-1" style={{ borderColor: CLR.border }}>
-                  <p className="text-[9px] uppercase tracking-widest font-semibold px-1" style={{ color: CLR.muted }}>Placed</p>
+                  <p className="text-[11px] uppercase tracking-widest font-semibold px-1" style={{ color: CLR.muted }}>Placed</p>
                   <div className="flex flex-col gap-0.5 max-h-24 overflow-y-auto">
                     {placedOrganelles.map(p => {
                       const o = ORGANELLES.find(o => o.id === p.id);
                       return (
                         <div key={p.uid} className="flex items-center justify-between px-2 py-1 rounded-md"
                           style={{ background: CLR.bg }}>
-                          <span className="text-[10px] flex items-center gap-1.5" style={{ color: CLR.muted }}>
+                          <span className="text-[11px] flex items-center gap-1.5" style={{ color: CLR.muted }}>
                             <span style={{ color: o?.color }}>{o?.emoji}</span>
                             {o?.label}
                           </span>
@@ -671,7 +671,7 @@ export default function CellSandbox({ active }) {
                 <p className="text-xs font-bold" style={{ color: CLR.text }}>
                   {divisionType === DT.MITOSIS ? "Mitosis" : divisionType === DT.MEIOSIS ? "Meiosis" : "Asexual Reproduction"}
                 </p>
-                <p className="text-[9px] mt-0.5" style={{ color: CLR.muted }}>
+                <p className="text-[11px] mt-0.5" style={{ color: CLR.muted }}>
                   {divisionType === DT.MITOSIS ? "2 diploid, identical daughter cells"
                     : divisionType === DT.MEIOSIS ? "4 haploid, unique gametes"
                     : "No fertilisation required"}
@@ -711,13 +711,13 @@ export default function CellSandbox({ active }) {
                 {/* Comparison summary box */}
                 <div className="rounded-xl border p-3 flex flex-col gap-2 mt-auto"
                   style={{ borderColor: CLR.border, background: CLR.bg }}>
-                  <p className="text-[9px] uppercase tracking-widest font-semibold" style={{ color: CLR.muted }}>Quick Compare</p>
+                  <p className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: CLR.muted }}>Quick Compare</p>
                   {[
                     ["Mitosis", "2 diploid", "Growth, repair", "#39d353"],
                     ["Meiosis", "4 haploid", "Gametes (sex cells)", "#bd93f9"],
                     ["Asexual", "Clones", "No variation", "#58a6ff"],
                   ].map(([name, result, purpose, c]) => (
-                    <div key={name} className="flex items-start gap-2 text-[10px]">
+                    <div key={name} className="flex items-start gap-2 text-[11px]">
                       <span className="w-1.5 h-1.5 rounded-full mt-1 shrink-0" style={{ background: c }} />
                       <div>
                         <span className="font-semibold" style={{ color: c }}>{name}</span>

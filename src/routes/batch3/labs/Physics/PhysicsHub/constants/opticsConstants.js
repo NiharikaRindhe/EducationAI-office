@@ -28,6 +28,8 @@ export const CLR_O = {
   accent:   "#38bdf8", // sky-400
   neon:     "#34d399", // emerald-400
   ray:      "#f87171", // red-400
+  incident: "#fbbf24", // amber-400
+  refracted: "#38bdf8", // sky-400
   rayDim:   "rgba(248,113,113,0.4)",
   mirror:   "#94a3b8",
   lens:     "#38bdf8",
@@ -46,6 +48,8 @@ export const CLR_O = {
 
 export function applyOpticsTheme(isDark) {
   CLR_O.bg = isDark ? "#020617" : "#f8fafc";
+  CLR_O.incident = isDark ? "#fbbf24" : "#b45309";
+  CLR_O.refracted = isDark ? "#38bdf8" : "#0369a1";
   CLR_O.panel = isDark ? "#0f172a" : "#f1f5f9";
   CLR_O.border = isDark ? "#1e293b" : "#cbd5e1";
   CLR_O.text = isDark ? "#f8fafc" : "#0f172a";

@@ -88,7 +88,7 @@ export default function LazyElementGrid({
       {hasMore && (
         <div
           ref={sentinelRef}
-          className="py-2.5 flex items-center justify-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500 font-medium"
+          className="py-2.5 flex items-center justify-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500 font-medium"
         >
           <Loader2 size={12} className="animate-spin text-slate-400" />
           <span>Loading more ({visibleCount}/{items.length})...</span>

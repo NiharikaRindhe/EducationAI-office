@@ -26,7 +26,7 @@ function LeftPanel({
   const isDark = CLR.bg !== "#ffffff" && CLR.bg !== "#f8fafc";
   return (
     <div
-      className="w-48 shrink-0 flex flex-col border-r overflow-y-auto"
+      className="phys-left w-48 shrink-0 flex flex-col border-r overflow-y-auto"
       style={{ background: CLR.panel, borderColor: CLR.border }}
     >
       {/* Identity */}
@@ -38,7 +38,7 @@ function LeftPanel({
           </div>
           <div>
             <p className="text-xs font-bold leading-none" style={{ color: CLR.text }}>Projectile</p>
-            <p className="text-[9px] mt-0.5" style={{ color: CLR.muted }}>Motion Lab</p>
+            <p className="text-[11px] mt-0.5" style={{ color: CLR.muted }}>Motion Lab</p>
           </div>
         </div>
         {/* Status pill */}
@@ -49,7 +49,7 @@ function LeftPanel({
             className="w-1.5 h-1.5 rounded-full shrink-0"
             style={{ background: isRunning && !isPaused ? CLR.neon : isPaused ? CLR.velX : CLR.border }}
           />
-          <span className="text-[10px]" style={{ color: CLR.muted }}>
+          <span className="text-[11px]" style={{ color: CLR.muted }}>
             {isRunning && !isPaused ? "Flying" : isPaused ? "Paused" : status === "landed" ? "Landed" : "Ready"}
           </span>
         </div>
@@ -58,7 +58,7 @@ function LeftPanel({
       <div className="flex flex-col gap-3 p-3 flex-1">
         {/* ── Actions ── */}
         <div className="flex flex-col gap-1.5">
-          <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>Actions</p>
+          <p className="text-[11px] font-semibold tracking-wide" style={{ color: CLR.muted }}>Actions</p>
           <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
             onClick={onLaunch}
             className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer"
@@ -89,7 +89,7 @@ function LeftPanel({
           style={{ borderColor: CLR.border }}
         >
           <p
-            className="text-[10px] font-semibold tracking-wide"
+            className="text-[11px] font-semibold tracking-wide"
             style={{ color: CLR.muted }}
           >
             Vector Legend
@@ -117,7 +117,7 @@ function LeftPanel({
 
         {/* ── Visualization ── */}
         <div className="flex flex-col gap-1.5">
-          <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>View</p>
+          <p className="text-[11px] font-semibold tracking-wide" style={{ color: CLR.muted }}>View</p>
           {[
             { label: "Info Card", icon: <Info size={12} />, val: showFormulas,  set: setShowFormulas },
             { label: "Trails",        val: retainTrails,  set: setRetainTrails },
@@ -134,11 +134,11 @@ function LeftPanel({
                 {icon}
                 {label}
               </span>
-              <span className="text-[9px] font-mono">{val ? "On" : "Off"}</span>
+              <span className="text-[11px] font-mono">{val ? "On" : "Off"}</span>
             </button>
           ))}
           {retainTrails && (
-            <p className="text-[10px] px-1 font-mono" style={{ color: CLR.muted }}>
+            <p className="text-[11px] px-1 font-mono" style={{ color: CLR.muted }}>
               {trailCount ?? 0} trail{(trailCount ?? 0) === 1 ? "" : "s"}
             </p>
           )}
@@ -204,7 +204,7 @@ export default function ProjectileMotion({ embedded = false, theme }) {
       />
 
       {/* CENTER — canvas + telemetry */}
-      <div className="flex flex-col flex-1 min-w-0 p-3 gap-2 relative">
+      <div className="phys-main flex flex-col flex-1 min-w-0 p-3 gap-2 relative">
         <FormulaOverlay
           type="motion"
           isOpen={showFormulas}

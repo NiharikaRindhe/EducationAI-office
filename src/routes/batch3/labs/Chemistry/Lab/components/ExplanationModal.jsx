@@ -107,7 +107,7 @@ export default function ExplanationModal({ reaction, onNext, onClose, isLastQues
                 style={!isDark ? { borderColor: typeMeta.border, background: typeMeta.bg } : {}}
               >
                 <span
-                  className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-extrabold mr-2 flex-shrink-0"
+                  className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-extrabold mr-2 flex-shrink-0"
                   style={{ background: typeMeta.color, color: "#fff" }}
                 >
                   {safeStep + 1}

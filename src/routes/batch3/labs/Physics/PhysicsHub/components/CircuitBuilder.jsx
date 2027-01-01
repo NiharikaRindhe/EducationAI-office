@@ -11,7 +11,7 @@ import LabCanvas from "./LabCanvas";
 import HubSection from "./HubSection";
 import HubSliderRow from "./HubSliderRow";
 import { gridToPixel, drawGridNodes, drawComponent, drawVoltmeter, parseNode } from "../utils/circuitDrawing";
-import { solveCircuit } from "../hooks/useCircuitSolver";
+import { solveCircuit, sourceTotals, R_WIRE } from "../hooks/useCircuitSolver";
 import FormulaOverlay from "../../FormulaOverlay";
 
 // Grid dimensions are now managed dynamically inside the component state
@@ -717,7 +717,7 @@ export default function CircuitBuilder({ active, theme }) {
       
       {/* ── LEFT PANEL: INVENTORY ───────────────────────────────────────────── */}
       <div 
-        className="w-48 shrink-0 flex flex-col border-r overflow-y-auto"
+        className="phys-left w-48 shrink-0 flex flex-col border-r overflow-y-auto"
         style={{ background: CLR.panel, borderColor: CLR.border }}
       >
         <div className="px-4 pt-4 pb-3 border-b" style={{ borderColor: CLR.border }}>
@@ -730,7 +730,7 @@ export default function CircuitBuilder({ active, theme }) {
             </div>
             <div>
               <p className="font-display text-xs font-bold leading-none" style={{ color: CLR.text }}>Circuit Sandbox</p>
-              <p className="text-[10px] mt-0.5" style={{ color: CLR.muted }}>Breadboard Grid</p>
+              <p className="text-[11px] mt-0.5" style={{ color: CLR.muted }}>Breadboard Grid</p>
             </div>
           </div>
         </div>
@@ -738,7 +738,7 @@ export default function CircuitBuilder({ active, theme }) {
         <div className="flex flex-col gap-4 p-3 flex-1">
           {/* Inventory list */}
           <div className="flex flex-col gap-1.5">
-            <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>
+            <p className="text-[11px] font-semibold tracking-wide" style={{ color: CLR.muted }}>
               Components
             </p>
             {[
@@ -767,7 +767,7 @@ export default function CircuitBuilder({ active, theme }) {
 
           {/* Diagnostic tools */}
           <div className="flex flex-col gap-1.5">
-            <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>
+            <p className="text-[11px] font-semibold tracking-wide" style={{ color: CLR.muted }}>
               Diagnostic Tools
             </p>
             <button
@@ -782,7 +782,7 @@ export default function CircuitBuilder({ active, theme }) {
               <span className="text-sm leading-none">🧪</span>
               <div className="flex flex-col">
                 <span>Voltmeter</span>
-                <span className="text-[8px] font-normal" style={{ color: CLR.muted }}>Click or drag leads</span>
+                <span className="text-[11px] font-normal" style={{ color: CLR.muted }}>Click or drag leads</span>
               </div>
             </button>
 
@@ -792,7 +792,7 @@ export default function CircuitBuilder({ active, theme }) {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 onClick={() => setVoltmeterProbes({ red: null, black: null })}
-                className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[10px] font-bold border transition-all"
+                className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all"
                 style={{
                   borderColor: "rgba(244,112,103,0.3)",
                   background: "rgba(244,112,103,0.08)",
@@ -803,7 +803,7 @@ export default function CircuitBuilder({ active, theme }) {
                 <span className="flex items-center gap-1.5">
                   <RotateCcw size={11} /> Remove Leads
                 </span>
-                <span className="text-[9px] opacity-75 font-mono">
+                <span className="text-[11px] opacity-75 font-mono">
                   {voltmeterProbes.red && voltmeterProbes.black ? "2 active" : "1 active"}
                 </span>
               </motion.button>
@@ -812,7 +812,7 @@ export default function CircuitBuilder({ active, theme }) {
 
           {/* Actions */}
           <div className="flex flex-col gap-1.5 mt-auto">
-            <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>
+            <p className="text-[11px] font-semibold tracking-wide" style={{ color: CLR.muted }}>
               Actions
             </p>
             <button
@@ -839,7 +839,7 @@ export default function CircuitBuilder({ active, theme }) {
 
           {/* View toggle */}
           <div className="flex flex-col gap-1.5 mt-2">
-            <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>View</p>
+            <p className="text-[11px] font-semibold tracking-wide" style={{ color: CLR.muted }}>View</p>
             <button
               onClick={() => setShowFormulas(!showFormulas)}
               className="w-full flex items-center justify-between px-3 py-1.5 rounded-md text-xs border transition-all font-semibold"
@@ -851,14 +851,14 @@ export default function CircuitBuilder({ active, theme }) {
               <span className="flex items-center gap-1.5">
                 <Info size={12} /> Info Card
               </span>
-              <span className="text-[9px] font-mono">{showFormulas ? "On" : "Off"}</span>
+              <span className="text-[11px] font-mono">{showFormulas ? "On" : "Off"}</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* ── CENTER PANEL: CANVAS & ALERTS ───────────────────────────────────── */}
-      <div className="flex flex-col flex-1 min-w-0 p-3 gap-2 relative">
+      <div className="phys-main flex flex-col flex-1 min-w-0 p-3 gap-2 relative">
         <FormulaOverlay
           type="power"
           isOpen={showFormulas}
@@ -866,15 +866,15 @@ export default function CircuitBuilder({ active, theme }) {
           data={{ solverResults, components }}
           theme={isDark ? "dark" : "light"}
         />
-        <div className="flex items-center justify-end px-1">
+        <div className={`flex items-center justify-end px-1 min-h-9 ${showFormulas ? "pl-64" : ""}`}>
           {/* Presets */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-semibold" style={{ color: CLR.muted }}>Presets:</span>
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <span className="text-[11px] font-semibold" style={{ color: CLR.muted }}>Presets:</span>
             {["simple", "parallel", "ammeter-check"].map(name => (
               <button
                 key={name}
                 onClick={() => loadPreset(name)}
-                className="px-2 py-0.5 rounded border text-[10px] font-semibold transition-all"
+                className="px-2 py-0.5 rounded border text-[11px] font-semibold transition-all"
                 style={{ borderColor: CLR.border, color: CLR.muted }}
                 onMouseEnter={e => e.currentTarget.style.borderColor = CLR.accent}
                 onMouseLeave={e => e.currentTarget.style.borderColor = CLR.border}
@@ -937,7 +937,7 @@ export default function CircuitBuilder({ active, theme }) {
 
       {/* ── RIGHT PANEL: INSPECTOR & THEORY ─────────────────────────────────── */}
       <div 
-        className="w-72 xl:w-80 shrink-0 border-l flex flex-col overflow-y-auto"
+        className="phys-right w-64 xl:w-80 shrink-0 border-l flex flex-col overflow-y-auto"
         style={{ borderColor: CLR.border, background: CLR.panel }}
       >
         <div className="flex flex-col gap-3 p-4 flex-1">
@@ -952,7 +952,7 @@ export default function CircuitBuilder({ active, theme }) {
                   <span className="text-xs font-bold" style={{ color: CLR.text }}>
                     {selectedComponent.type}
                   </span>
-                  <span className="text-[9px] font-mono" style={{ color: CLR.muted }}>
+                  <span className="text-[11px] font-mono" style={{ color: CLR.muted }}>
                     Id: {selectedCompId}
                   </span>
                 </div>
@@ -1005,7 +1005,7 @@ export default function CircuitBuilder({ active, theme }) {
                         <span className="text-xs font-bold text-center" style={{ color: CLR.warn }}>
                           🔥 Bulb Burnt Out!
                         </span>
-                        <p className="text-[9px] text-center" style={{ color: CLR.muted }}>
+                        <p className="text-[11px] text-center" style={{ color: CLR.muted }}>
                           Current exceeded the 2.5 A safety capacity.
                         </p>
                         <button
@@ -1019,7 +1019,7 @@ export default function CircuitBuilder({ active, theme }) {
                         </button>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-between text-[10px]" style={{ color: CLR.muted }}>
+                      <div className="flex items-center justify-between text-[11px]" style={{ color: CLR.muted }}>
                         <span>Bulb Capacity:</span>
                         <span className={`font-bold font-mono ${isDark ? "text-emerald-400" : "text-emerald-700"}`}>Max 2.50 A</span>
                       </div>
@@ -1049,7 +1049,7 @@ export default function CircuitBuilder({ active, theme }) {
 
                 {/* Live physics readout for this component */}
                 <div className="rounded-lg p-2.5 border" style={{ borderColor: CLR.border, background: CLR.bg }}>
-                  <p className="text-[10px] font-semibold tracking-wide mb-2" style={{ color: CLR.muted }}>
+                  <p className="text-[11px] font-semibold tracking-wide mb-2" style={{ color: CLR.muted }}>
                     Live Branch Metrics
                   </p>
                   
@@ -1077,7 +1077,7 @@ export default function CircuitBuilder({ active, theme }) {
                           {selectedComponent.type === "switch" && selectedComponent.state?.open ? (
                             <span>{voltmeterVoltage.toFixed(2)} V (floating)</span>
                           ) : (
-                            <span>{((currents[selectedCompId] || 0) * (selectedComponent.value || 0.02)).toFixed(2)} V</span>
+                            <span>{((currents[selectedCompId] || 0) * (selectedComponent.value || R_WIRE)).toFixed(2)} V</span>
                           )}
                         </span>
                       </div>
@@ -1086,7 +1086,7 @@ export default function CircuitBuilder({ active, theme }) {
                 </div>
 
                 {/* Help tip */}
-                <div className="flex gap-2 text-[10px] leading-relaxed" style={{ color: CLR.muted }}>
+                <div className="flex gap-2 text-[11px] leading-relaxed" style={{ color: CLR.muted }}>
                   <HelpCircle size={14} className="shrink-0 mt-0.5" />
                   <span>
                     Change component values using the sliders. Changes are simulated instantly on the breadboard layout.
@@ -1121,7 +1121,7 @@ export default function CircuitBuilder({ active, theme }) {
                     onChange={handleGridHChange}
                     accentColor={CLR.accent}
                   />
-                  <p className="text-[10px]" style={{ color: CLR.muted }}>
+                  <p className="text-[11px]" style={{ color: CLR.muted }}>
                     Adjusting dimensions dynamically resizes the breadboard grid. 
                     Components outside the new limits will be automatically cleared.
                   </p>
@@ -1173,7 +1173,7 @@ export default function CircuitBuilder({ active, theme }) {
                 <div className="pt-3 flex flex-col gap-2.5 text-xs text-left" style={{ color: CLR.muted }}>
                   <div className="flex items-start gap-2">
                     <span 
-                      className="w-4 h-4 text-[10px] rounded-full flex items-center justify-center font-bold shrink-0 mt-0.5"
+                      className="w-4 h-4 text-[11px] rounded-full flex items-center justify-center font-bold shrink-0 mt-0.5"
                       style={{ background: isDark ? "#1e293b" : "#e2e8f0", color: isDark ? "#cbd5e1" : "#475569" }}
                     >
                       1
@@ -1182,7 +1182,7 @@ export default function CircuitBuilder({ active, theme }) {
                   </div>
                   <div className="flex items-start gap-2">
                     <span 
-                      className="w-4 h-4 text-[10px] rounded-full flex items-center justify-center font-bold shrink-0 mt-0.5"
+                      className="w-4 h-4 text-[11px] rounded-full flex items-center justify-center font-bold shrink-0 mt-0.5"
                       style={{ background: isDark ? "#1e293b" : "#e2e8f0", color: isDark ? "#cbd5e1" : "#475569" }}
                     >
                       2
@@ -1191,7 +1191,7 @@ export default function CircuitBuilder({ active, theme }) {
                   </div>
                   <div className="flex items-start gap-2">
                     <span 
-                      className="w-4 h-4 text-[10px] rounded-full flex items-center justify-center font-bold shrink-0 mt-0.5"
+                      className="w-4 h-4 text-[11px] rounded-full flex items-center justify-center font-bold shrink-0 mt-0.5"
                       style={{ background: isDark ? "#1e293b" : "#e2e8f0", color: isDark ? "#cbd5e1" : "#475569" }}
                     >
                       3
@@ -1231,7 +1231,7 @@ export default function CircuitBuilder({ active, theme }) {
               </div>
               <button 
                 onClick={() => setVoltmeterProbes({ red: null, black: null })}
-                className="w-full text-center py-1 mt-1 rounded border text-[9px] font-bold transition-all"
+                className="w-full text-center py-1 mt-1 rounded border text-[11px] font-bold transition-all"
                 style={{ borderColor: CLR.border, color: CLR.muted }}
                 onMouseEnter={e => e.currentTarget.style.borderColor = CLR.warn}
                 onMouseLeave={e => e.currentTarget.style.borderColor = CLR.border}
@@ -1299,12 +1299,12 @@ function CircuitTelemetry({ components, solverResults, currents, powers }) {
   const lastTickRef = useRef(Date.now());
 
   // Calculate global electrical metrics
-  const batteries = components.filter(c => c.type === "battery");
-  const vSource = batteries.length > 0 ? (batteries[0].value || 9.0) : 0;
+  const source = sourceTotals(components, success ? currents : {});
+  const vSource = source.volts;
   
   // Total current leaving battery positive terminals
-  const iTotal = success ? batteries.reduce((sum, b) => sum + Math.abs(currents[b.id] || 0), 0) : 0;
-  const pSupplied = success ? batteries.reduce((sum, b) => sum + (powers[b.id] || 0), 0) : 0;
+  const iTotal = source.amps;
+  const pSupplied = source.supplied;
   
   // Load dissipation (useful power in resistors, bulbs, wires)
   const loads = components.filter(c => c.type !== "battery");
@@ -1465,7 +1465,7 @@ function CircuitTelemetry({ components, solverResults, currents, powers }) {
             transition={{ duration: 0.2, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <div className="pt-2.5 border-t grid grid-cols-1 md:grid-cols-3 gap-3 mt-1 text-xs" style={{ borderColor: CLR.border }}>
+            <div className="phys-cards pt-2.5 border-t grid grid-cols-3 gap-3 mt-1 text-xs" style={{ borderColor: CLR.border }}>
               
               {/* Detailed Global Stats Panel */}
               <div className="flex flex-col gap-2">
@@ -1598,8 +1598,8 @@ function CircuitTelemetry({ components, solverResults, currents, powers }) {
                               // Calculate voltage drop V = I * R (or EMF directly for battery)
                               let r = 0;
                               if (c.type === "resistor" || c.type === "bulb") r = c.value || 10;
-                              else if (c.type === "wire" || c.type === "ammeter") r = 0.02;
-                              else if (c.type === "switch") r = c.state?.open ? 1e9 : 0.02;
+                              else if (c.type === "wire" || c.type === "ammeter") r = R_WIRE;
+                              else if (c.type === "switch") r = c.state?.open ? 1e9 : R_WIRE;
 
                               const vDrop = c.type === "battery" ? (c.value || 9.0) : iMag * r;
 

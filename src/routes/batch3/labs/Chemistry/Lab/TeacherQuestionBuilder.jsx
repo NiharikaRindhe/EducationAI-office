@@ -923,7 +923,7 @@ export default function TeacherQuestionBuilder() {
                 <span className="text-xs font-bold leading-tight flex items-center gap-1.5">
                   {toastMessage || "Question Sheet Saved"}
                 </span>
-                <span className={`text-[10px] leading-tight mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                <span className={`text-[11px] leading-tight mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}>
                   {toastMessage?.toLowerCase().includes("saved")
                     ? "Changes saved to storage & ready for lab"
                     : "Sheet updated successfully"}
@@ -1052,7 +1052,7 @@ export default function TeacherQuestionBuilder() {
                 >
                   <div className="flex items-center justify-between gap-1 mb-1">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className={`text-[10px] font-bold font-mono px-1 py-0.2 rounded ${
+                      <span className={`text-[11px] font-bold font-mono px-1 py-0.2 rounded ${
                         isSelected
                           ? isDark ? "bg-slate-700 text-slate-200" : "bg-slate-200 text-slate-800"
                           : isDark ? "bg-slate-800 text-slate-400" : "bg-slate-100 text-slate-600"
@@ -1064,7 +1064,7 @@ export default function TeacherQuestionBuilder() {
                       </span>
                     </div>
 
-                    <span className={`text-[9px] font-medium px-1 rounded ${
+                    <span className={`text-[11px] font-medium px-1 rounded ${
                       isReady
                         ? isDark ? "text-emerald-400 bg-emerald-950/40" : "text-emerald-700 bg-emerald-50"
                         : isDark ? "text-slate-500" : "text-slate-400"
@@ -1077,7 +1077,7 @@ export default function TeacherQuestionBuilder() {
                     {q.question.trim() || <span className="italic text-slate-400">Untitled Question</span>}
                   </p>
 
-                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <div className="flex items-center justify-between text-[11px] text-slate-400">
                     <span className="truncate font-mono">
                       {q.correctReactants.length > 0
                         ? q.correctReactants.map(r => formatFormula(r.coefficient, r.symbol, r.atomCount, r.isCompound, r.label)).join(" + ")
@@ -1446,7 +1446,7 @@ export default function TeacherQuestionBuilder() {
                                   />
                                   <span className="font-mono font-bold tracking-tight">{el.symbol}</span>
                                   <span
-                                    className="text-[9px] font-mono transition-opacity"
+                                    className="text-[11px] font-mono transition-opacity"
                                     style={{
                                       color: isReactant ? "#ffffffd0" : (isDark ? elColor : elDark),
                                       opacity: isReactant ? 0.9 : 0.65,
@@ -1506,7 +1506,7 @@ export default function TeacherQuestionBuilder() {
 
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <div>
-                                  <label className="block text-[10px] font-medium text-slate-500 mb-0.5">
+                                  <label className="block text-[11px] font-medium text-slate-500 mb-0.5">
                                     Formula (e.g. Al2(SO4)3, CuSO4)
                                   </label>
                                   <input
@@ -1524,7 +1524,7 @@ export default function TeacherQuestionBuilder() {
                                 </div>
 
                                 <div>
-                                  <label className="block text-[10px] font-medium text-slate-500 mb-0.5">
+                                  <label className="block text-[11px] font-medium text-slate-500 mb-0.5">
                                     Name (Optional)
                                   </label>
                                   <input
@@ -1675,7 +1675,7 @@ export default function TeacherQuestionBuilder() {
                                 <div className={`flex items-center gap-1 border rounded px-1 py-0.5 text-xs ${
                                   isDark ? "bg-slate-900 border-slate-700" : "bg-white border-slate-200"
                                 }`}>
-                                  <span className="text-[10px] text-slate-400">Coeff:</span>
+                                  <span className="text-[11px] text-slate-400">Coeff:</span>
                                   <button
                                     type="button"
                                     onClick={() => updateReactantValue("correctReactants", idx, { coefficient: Math.max(1, item.coefficient - 1) })}
@@ -1694,7 +1694,7 @@ export default function TeacherQuestionBuilder() {
                                   <div className={`flex items-center gap-1 border rounded px-1 py-0.5 text-xs ${
                                     isDark ? "bg-slate-900 border-slate-700" : "bg-white border-slate-200"
                                   }`}>
-                                    <span className="text-[10px] text-slate-400">Atoms:</span>
+                                    <span className="text-[11px] text-slate-400">Atoms:</span>
                                     <button
                                       type="button"
                                       onClick={() => updateReactantValue("correctReactants", idx, { atomCount: Math.max(1, item.atomCount - 1) })}
@@ -1902,7 +1902,7 @@ export default function TeacherQuestionBuilder() {
                       <div className="flex-1 flex flex-col min-h-[130px] space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
                           <span className={`font-semibold flex items-center gap-1.5 ${isDark ? "text-slate-300" : "text-slate-700"}`}>
-                            <span className="w-4 h-4 rounded-full bg-sky-500 text-white font-extrabold text-[10px] flex items-center justify-center">
+                            <span className="w-4 h-4 rounded-full bg-sky-500 text-white font-extrabold text-[11px] flex items-center justify-center">
                               {safeMechPage + 1}
                             </span>
                             Page {safeMechPage + 1} Explanation:
@@ -1930,10 +1930,10 @@ export default function TeacherQuestionBuilder() {
                         isDark ? "bg-slate-950/80 border-slate-800" : "bg-slate-50 border-slate-200"
                       }`}>
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
                             <Eye size={11} /> Student Lab Card Preview
                           </span>
-                          <span className="text-[10px] font-mono text-slate-500">
+                          <span className="text-[11px] font-mono text-slate-500">
                             Step {safeMechPage + 1} / {mechanismSteps.length}
                           </span>
                         </div>
@@ -1942,7 +1942,7 @@ export default function TeacherQuestionBuilder() {
                           isDark ? "bg-slate-900 border-slate-800 text-slate-200" : "bg-white border-slate-200 text-slate-700"
                         }`}>
                           <div className="flex items-start gap-2">
-                            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-extrabold shrink-0 bg-sky-500 text-white mt-0.5">
+                            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-extrabold shrink-0 bg-sky-500 text-white mt-0.5">
                               {safeMechPage + 1}
                             </span>
                             <p className="flex-1 min-h-[32px]">

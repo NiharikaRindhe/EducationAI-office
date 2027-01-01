@@ -10,7 +10,7 @@ import { ImageOff } from "lucide-react";
  */
 export default function MissingAssetFallback({ topicTitle, components, selectedId, onSelect, isQuiz }) {
   return (
-    <div className="w-full h-full overflow-y-auto p-6 bg-white">
+    <div className="w-full h-full overflow-y-auto p-4 xl:p-6 bg-white">
       <div className="max-w-xl mx-auto flex flex-col gap-5">
         <div className="flex items-start gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
           <ImageOff className="w-7 h-7 shrink-0 text-amber-600" />
@@ -24,7 +24,7 @@ export default function MissingAssetFallback({ topicTitle, components, selectedI
           </div>
         </div>
         {!isQuiz && (
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(190px,1fr))]">
             {components.map((c, i) => (
               <button
                 key={c.id}
@@ -35,7 +35,7 @@ export default function MissingAssetFallback({ topicTitle, components, selectedI
                 }`}
               >
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-600">{i + 1}</span>
-                {c.label}
+                <span className="min-w-0 break-words">{c.label}</span>
               </button>
             ))}
           </div>

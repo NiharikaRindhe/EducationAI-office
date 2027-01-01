@@ -6,7 +6,7 @@ Everything about improving the student screens is in this folder. **The ideas he
 |---|---|---|---|
 | 1 to 4 | [Review](classes-1-to-4/REVIEW.md) | [Improvement plan](classes-1-to-4/IMPROVEMENT_PLAN.md) | `classes-1-to-4/side-by-side.html` |
 | 5 to 8 | [Review](classes-5-to-8/REVIEW.md) | [Improvement plan](classes-5-to-8/IMPROVEMENT_PLAN.md) | `classes-5-to-8/side-by-side.html` |
-| 9 and 10 | Not started | Not started | Not started |
+| 9 and 10 | [Review](classes-9-to-10/REVIEW.md) | In the review, under "What to build" | Not made yet |
 
 The improvement plans show the pictures too. To see them larger, download this folder and open the `side-by-side.html` file in a browser.
 

@@ -265,14 +265,9 @@ export function drawWaveGraph(ctx, gLeft, gTop, gW, gH, dispArr, targetArr, nois
 }
 
 // ─── Dynamic X-Axis Spatial Ruler Ticks & Spatial Span Readout ───────────────
-export function drawGraphLabels(ctx, gLeft, gTop, gW, gH, wavelength, v, freq = 3.6) {
+export function drawGraphLabels(ctx, gLeft, gTop, gW, gH, wavelength, v, totalSpatialSpanMeters) {
   ctx.save();
   
-  // Real-World Spatial Axis Scaling (X-Axis):
-  // Canvas Spatial Width D = Visible Cycles × λ
-  const visibleCycles = Math.max(1, freq * 1.5);
-  const totalSpatialSpanMeters = visibleCycles * wavelength;
-
   const midY = gTop + gH / 2;
   const numTicks = 6;
   const stepPx = gW / (numTicks - 1);

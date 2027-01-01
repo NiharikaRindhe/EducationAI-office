@@ -18,9 +18,8 @@ export const Batch3Pyq: React.FC = () => (
       <div className="flex-1">
         <div className="mb-1 flex items-center gap-2">
           <h1 className="font-display text-xl font-extrabold tracking-tight">Board PYQ Archives</h1>
-          <span className="rounded-lg border border-white/20 bg-white/20 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide">Marking Scheme ✓</span>
         </div>
-        <p className="text-[12px] leading-relaxed text-slate-300">Includes step-by-step examiner marking schemes. Learn how to present answers to score full marks in CBSE board exams.</p>
+        <p className="text-sm leading-relaxed text-slate-300">Practise questions from past papers. Open a question to answer it, and check the model answer where there is one.</p>
       </div>
     </div>
     <PyqBrowser accent="teal" showRubric />
@@ -33,7 +32,7 @@ export const Batch3Profile: React.FC = () => (
       <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-teal-200 bg-teal-100 text-teal-700"><User size={20} /></div>
       <div>
         <h1 className="font-display text-lg font-extrabold tracking-tight text-slate-900">My Profile</h1>
-        <p className="mt-0.5 text-[11px] text-slate-400">Board readiness, exam history, and profile settings</p>
+        <p className="mt-0.5 text-xs text-slate-500">Board readiness, exam history, and profile settings</p>
       </div>
     </div>
     <ProfileCard accent="teal" showExamHistory />

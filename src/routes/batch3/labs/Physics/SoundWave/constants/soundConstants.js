@@ -16,9 +16,9 @@ export const GRAPH_POINTS  = 600; // High-resolution sampling for buttery-smooth
 // ─── Medium speed-of-sound presets ───────────────────────────────────────────
 // Base values at reference temperature. Actual v is computed via computeSpeedOfSound().
 export const MEDIUM_PRESETS = {
-  gas:    { label: "Gas (Air)",    icon: "💨", vRef: 343,  color: "#8b949e", tRef: 20,  tMin: -50, tMax: 200 },
-  liquid: { label: "Liquid (H₂O)", icon: "💧", vRef: 1480, color: "#58a6ff", tRef: 20,  tMin:  0,  tMax: 100 },
-  solid:  { label: "Solid (Iron)", icon: "⚙️", vRef: 5120, color: "#e3b341", tRef: 20,  tMin: -50, tMax: 500 },
+  gas:    { label: "Gas (Air)",    icon: "💨", vRef: 343,  vNorm: 0.6, color: "#8b949e", tRef: 20,  tMin: -50, tMax: 200 },
+  liquid: { label: "Liquid (H₂O)", icon: "💧", vRef: 1480, vNorm: 1.2, color: "#58a6ff", tRef: 20,  tMin:  0,  tMax: 100 },
+  solid:  { label: "Solid (Iron)", icon: "⚙️", vRef: 5120, vNorm: 2.8, color: "#e3b341", tRef: 20,  tMin: -50, tMax: 500 },
 };
 
 /**
@@ -41,6 +41,16 @@ export function computeSpeedOfSound(mediumKey, tempC) {
     default:
       return 343;
   }
+}
+
+/**
+ * How many metres the tank and the graph are wide. The wave is drawn at vNorm
+ * widths per second, so this is the one width that makes a wavelength read off
+ * the graph equal v / f.
+ */
+export function visibleSpanMetres(mediumKey) {
+  const m = MEDIUM_PRESETS[mediumKey] ?? MEDIUM_PRESETS.gas;
+  return m.vRef / m.vNorm;
 }
 
 // ─── Boundary types ───────────────────────────────────────────────────────────

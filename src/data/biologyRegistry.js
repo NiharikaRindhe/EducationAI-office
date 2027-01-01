@@ -2061,7 +2061,7 @@ const BIOLOGY_UNITS_RAW = [
             "labelPos": [-5, 45],
             "ncertDefinition": "The largest gland of the body located in the upper right side of the abdominal cavity, secreting bile juice.",
             "keyFunction": "Secretes bile that emulsifies fats and neutralizes the acidic chyme coming from the stomach.",
-            "examTip": "Bile contains bile salts (bilirubin, biliverdin) but contains NO digestive enzymes."
+            "examTip": "Bile has bile salts, which break up fats, and bile pigments (bilirubin, biliverdin). It has NO digestive enzymes."
           },
           {
             "id": "stomach",
@@ -2383,8 +2383,8 @@ const BIOLOGY_UNITS_RAW = [
             "label": "Right renal vein",
             "coords": [35, 22],
             "labelPos": [18, 38],
-            "ncertDefinition": "Blood vessel that drains filtered deoxygenated blood from the left kidney into the inferior vena cava.",
-            "keyFunction": "Carries purified (unleaded/urea-free) blood away from the kidney back to systemic circulation.",
+            "ncertDefinition": "Blood vessel that drains filtered deoxygenated blood from the right kidney into the inferior vena cava.",
+            "keyFunction": "Carries blood with much less urea away from the kidney, back towards the heart.",
             "examTip": "Renal vein carries the cleanest blood with the lowest concentration of urea."
           },
           {
@@ -2677,8 +2677,29 @@ const UNIT_NAMES = {
   unit3: 'Life Processes',
 };
 
+/* Upstream keeps all of a class's diagrams in one unit. The tissues and the
+   nervous system are chapters of their own in the book. */
+const OWN_CHAPTER = {
+  unit1: {
+    id: 'unit1_tissues', title: 'Tissues', ncertChapter: 'Tissues', description: 'Plant and animal tissues',
+    topicIds: ['plant_tissue', 'permanent_tissue', 'epithelial_tissue', 'muscular_tissue', 'connective_tissue_topic', 'nervous_tissue'],
+  },
+  unit3: {
+    id: 'unit3_control', title: 'Control and Coordination', ncertChapter: 'Control and Coordination', description: 'The nervous system',
+    topicIds: ['neuron', 'human_brain'],
+  },
+};
+
 function regradeUnits(units) {
   return units.flatMap((unit) => {
+    const own = OWN_CHAPTER[unit.id];
+    if (own) {
+      const { topicIds, ...rest } = own;
+      return [
+        { ...unit, ncertChapter: UNIT_NAMES[unit.id], topics: unit.topics.filter((t) => !topicIds.includes(t.id)) },
+        { ...unit, ...rest, topics: unit.topics.filter((t) => topicIds.includes(t.id)) },
+      ];
+    }
     if (unit.id !== 'unit_c6_2') return [unit];
     const class6 = unit.topics.filter((t) => !CLASS_7_TOPIC_IDS.includes(t.id));
     const class7 = unit.topics.filter((t) => CLASS_7_TOPIC_IDS.includes(t.id));

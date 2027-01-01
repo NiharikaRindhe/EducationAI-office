@@ -4,9 +4,9 @@ export const REACTIONS = [
     id: "comb-1",
     type: "combination",
     question: "Hydrogen gas burns in the presence of oxygen to form water. Which reactants do you need?",
-    hint: "Look for the gas that is the most abundant element in the universe, and the gas we breathe to survive.",
-    equation: { reactants: ["H₂", "O"], arrow: "→", products: ["H₂O"], balanced: "H₂ + O → H₂O" },
-    correctReactants: ["H2", "O"],
+    hint: "The lightest gas, and the gas we need to breathe. Both gases go about in pairs of atoms, so set each subscript to 2.",
+    equation: { reactants: ["H₂", "O₂"], arrow: "→", products: ["H₂O"], balanced: "2H₂ + O₂ → 2H₂O" },
+    correctReactants: ["H2", "O2"],
     inventory: [
       { id: "H2",  label: "H₂",   name: "Hydrogen Gas",    color: "#0ea5e9", dark: "#0369a1" },
       { id: "O",   label: "O",    name: "Oxygen",          color: "#f43f5e", dark: "#be123c" },
@@ -18,7 +18,7 @@ export const REACTIONS = [
     explanation: {
       summary: "Water Synthesis — Combination Reaction",
       mechanism: [
-        "Hydrogen (H₂) and Oxygen (O) are both diatomic molecules in their elemental form.",
+        "Hydrogen (H₂) and oxygen (O₂) are both diatomic molecules in their elemental form.",
         "When ignited, the strong H–H and O=O bonds break. The hydrogen and oxygen atoms re-bond with each other.",
         "Each oxygen atom shares electrons with two hydrogen atoms, forming two O–H covalent bonds.",
         "The product, H₂O (water), is a polar molecule where oxygen pulls electron density toward itself.",
@@ -381,7 +381,7 @@ export const REACTIONS = [
     id: "comb-5",
     type: "combination",
     question: "Sulfur powder burns in oxygen with a blue flame to form a choking gas. Select the reactants.",
-    hint: "A yellow non-metal burns in air to produce the gas that smells like rotten eggs when mixed with water.",
+    hint: "A yellow non-metal burns in the gas that supports burning. The product has a sharp, choking smell and causes acid rain.",
     equation: { reactants: ["S", "O₂"], arrow: "→", products: ["SO₂"], balanced: "S + O₂ → SO₂" },
     correctReactants: ["S", "O2"],
     inventory: [
@@ -411,7 +411,7 @@ export const REACTIONS = [
     id: "decomp-4",
     type: "decomposition",
     question: "Mercury(II) oxide breaks down when heated, producing liquid mercury and oxygen gas. Select the starting compound.",
-    hint: "A red or orange powder that was used in old thermometers — it decomposes into a shiny liquid metal and a gas.",
+    hint: "A red or orange powder. Heating it gives the shiny liquid metal used in old thermometers, and a gas.",
     equation: { reactants: ["HgO"], arrow: "→", products: ["Hg", "O₂"], balanced: "2HgO → 2Hg + O₂" },
     correctReactants: ["HgO"],
     inventory: [

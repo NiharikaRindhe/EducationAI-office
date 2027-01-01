@@ -22,6 +22,10 @@ function TelCard({ label, value, unit }) {
   );
 }
 
+/* The bench is drawn at 10 pixels to the centimetre, which also makes the lens
+   power right: f = 12 cm is 1 / 0.12 = 8.33 D. */
+const cm = (px) => (px / 10).toFixed(1);
+
 const COMPONENT_OPTIONS = [
   { key: COMPONENTS.CONCAVE_MIRROR, label: "Concave Mirror" },
   { key: COMPONENTS.CONVEX_MIRROR,  label: "Convex Mirror"  },
@@ -32,7 +36,7 @@ const COMPONENT_OPTIONS = [
 // ─── Left panel ───────────────────────────────────────────────────────────────
 function LeftPanel({ mode, setMode, OM, defect, setDefect, ED, component, setComponent, showFormulas, setShowFormulas, isDark }) {
   return (
-    <div className="w-48 shrink-0 flex flex-col border-r overflow-y-auto"
+    <div className="phys-left w-48 shrink-0 flex flex-col border-r overflow-y-auto"
       style={{ background: CLR.panel, borderColor: CLR.border }}>
 
       {/* Identity */}
@@ -44,7 +48,7 @@ function LeftPanel({ mode, setMode, OM, defect, setDefect, ED, component, setCom
           </div>
           <div>
             <p className="text-xs font-bold leading-none" style={{ color: CLR.text }}>Optics</p>
-            <p className="text-[9px] mt-0.5" style={{ color: CLR.muted }}>Mirror &amp; Eye Lab</p>
+            <p className="text-[11px] mt-0.5" style={{ color: CLR.muted }}>Mirror &amp; Eye Lab</p>
           </div>
         </div>
       </div>
@@ -52,7 +56,7 @@ function LeftPanel({ mode, setMode, OM, defect, setDefect, ED, component, setCom
       <div className="flex flex-col gap-3 p-3 flex-1">
         {/* Mode selector */}
         <div className="flex flex-col gap-1.5">
-          <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>Mode</p>
+          <p className="text-[11px] font-semibold tracking-wide" style={{ color: CLR.muted }}>Mode</p>
           {[
             { id: OM.BENCH, label: "Ray Bench" },
             { id: OM.REFLECT_REFRACT, label: "Bending Light" },
@@ -72,7 +76,7 @@ function LeftPanel({ mode, setMode, OM, defect, setDefect, ED, component, setCom
 
         {/* View toggle */}
         <div className="flex flex-col gap-1.5">
-          <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>View</p>
+          <p className="text-[11px] font-semibold tracking-wide" style={{ color: CLR.muted }}>View</p>
           <button
             onClick={() => setShowFormulas(!showFormulas)}
             className="w-full flex items-center justify-between px-3 py-1.5 rounded-md text-xs border transition-all font-semibold"
@@ -84,7 +88,7 @@ function LeftPanel({ mode, setMode, OM, defect, setDefect, ED, component, setCom
             <span className="flex items-center gap-1.5">
               <Info size={12} /> Info Card
             </span>
-            <span className="text-[9px] font-mono">{showFormulas ? "On" : "Off"}</span>
+            <span className="text-[11px] font-mono">{showFormulas ? "On" : "Off"}</span>
           </button>
         </div>
 
@@ -95,7 +99,7 @@ function LeftPanel({ mode, setMode, OM, defect, setDefect, ED, component, setCom
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
               className="flex flex-col gap-1.5">
-              <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>Component</p>
+              <p className="text-[11px] font-semibold tracking-wide" style={{ color: CLR.muted }}>Component</p>
               {COMPONENT_OPTIONS.map(opt => (
                 <button key={opt.key} onClick={() => setComponent(opt.key)}
                   className="w-full flex items-center px-3 py-1.5 rounded-md text-xs border transition-all text-left"
@@ -116,7 +120,7 @@ function LeftPanel({ mode, setMode, OM, defect, setDefect, ED, component, setCom
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
               className="flex flex-col gap-1.5">
-              <p className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>Defect</p>
+              <p className="text-[11px] font-semibold tracking-wide" style={{ color: CLR.muted }}>Defect</p>
               {[
                 { key: ED.MYOPIA,        label: "Myopia",       sub: "In front of retina" },
                 { key: ED.HYPERMETROPIA, label: "Hypermetropia", sub: "Behind retina" },
@@ -129,7 +133,7 @@ function LeftPanel({ mode, setMode, OM, defect, setDefect, ED, component, setCom
                   }}>
                   <span className="text-xs font-semibold"
                     style={{ color: defect === d.key ? (isDark ? CLR_O.retina : "#dc2626") : CLR.text }}>{d.label}</span>
-                  <span className="text-[9px]" style={{ color: CLR.muted }}>{d.sub}</span>
+                  <span className="text-[11px]" style={{ color: CLR.muted }}>{d.sub}</span>
                 </button>
               ))}
             </motion.div>
@@ -167,9 +171,9 @@ function LeftPanel({ mode, setMode, OM, defect, setDefect, ED, component, setCom
             <p className="text-xs font-semibold" style={{ color: CLR.muted }}>Legend</p>
             <div className="flex flex-col gap-1.5">
               {[
-                { color: "#e3b341", label: "Incident Ray" },
+                { color: CLR_O.incident, label: "Incident Ray" },
                 { color: CLR_O.ray, label: "Reflected Ray" },
-                { color: CLR_O.ray, label: "Refracted Ray" },
+                { color: CLR_O.refracted, label: "Refracted Ray" },
                 { color: "rgba(148,163,184,0.7)", label: "Normal (90°)", dashed: true },
               ].map(item => (
                 <div key={item.label} className="flex items-center gap-2 text-xs font-medium" style={{ color: CLR.text }}>
@@ -287,25 +291,25 @@ export default function OpticsMirrorLab({ active, theme }) {
       />
 
       {/* CENTER */}
-      <div className="flex flex-col flex-1 min-w-0 p-3 gap-2 relative">
+      <div className="phys-main flex flex-col flex-1 min-w-0 p-3 gap-2 relative">
         <FormulaOverlay
           type="optics"
           isOpen={showFormulas}
           onClose={() => setShowFormulas(false)}
-          data={{ mode, telemetry: { ...tel, mode, defect, corrDiopt } }}
+          data={{ mode, telemetry: { ...tel, mode, component, defect, corrDiopt, corrType } }}
           theme={isDark ? "dark" : "light"}
         />
         <LabCanvas canvasRef={canvasRef} canvasSize={canvasSize} onResize={setCanvasSize}
           onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp}
         />
         {mode === OM.BENCH && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+          <div className="phys-cards grid grid-cols-3 gap-2 text-xs">
             {/* CARD 1: Object & Lens */}
             <div className="flex flex-col gap-1.5 rounded-xl p-3 border shadow-sm"
               style={{ background: CLR_O.panel, borderColor: CLR_O.border }}>
               <div className="flex items-center justify-between pb-1 border-b" style={{ borderColor: CLR_O.border }}>
                 <span className={`text-sm font-bold flex items-center gap-1.5 ${isDark ? "text-rose-400" : "text-rose-700"}`}>
-                  Object &amp; Lens
+                  {isMirrorComponent ? "Object & Mirror" : "Object & Lens"}
                 </span>
                 <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded border ${
                   isDark ? "bg-rose-500/10 text-rose-300 border-rose-500/20" : "bg-rose-50 text-rose-700 border-rose-200"
@@ -317,25 +321,27 @@ export default function OpticsMirrorLab({ active, theme }) {
                 <div>
                   <p className="text-xs font-medium" style={{ color: CLR_O.muted }}>Object dist (u)</p>
                   <p className="text-sm font-mono font-bold" style={{ color: CLR_O.text }}>
-                    {tel.u !== undefined ? `${tel.u.toFixed(1)} px` : `-${objDist}.0 px`}
+                    {tel.u !== undefined ? `${cm(tel.u)} cm` : `-${cm(objDist)} cm`}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs font-medium" style={{ color: CLR_O.muted }}>Object height (Hₒ)</p>
                   <p className="text-sm font-mono font-bold" style={{ color: CLR_O.text }}>
-                    {tel.h_o !== undefined ? `${tel.h_o.toFixed(1)} px` : `${objHeight}.0 px`}
+                    {tel.h_o !== undefined ? `${cm(tel.h_o)} cm` : `${cm(objHeight)} cm`}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs font-medium" style={{ color: CLR_O.muted }}>Focal length (f)</p>
                   <p className="text-sm font-mono font-bold" style={{ color: CLR_O.text }}>
-                    {tel.f !== undefined ? `${tel.f > 0 ? "+" : ""}${tel.f.toFixed(1)} px` : `${focalLen} px`}
+                    {tel.f !== undefined ? `${tel.f > 0 ? "+" : ""}${cm(tel.f)} cm` : `${cm(focalLen)} cm`}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium" style={{ color: CLR_O.muted }}>Lens Power (P)</p>
+                  <p className="text-xs font-medium" style={{ color: CLR_O.muted }}>{isMirrorComponent ? "Radius of curvature (R)" : "Lens Power (P)"}</p>
                   <p className="text-sm font-mono font-bold" style={{ color: CLR_O.text }}>
-                    {isFinite(tel.power) ? `${tel.power > 0 ? "+" : ""}${tel.power.toFixed(2)} D` : "—"}
+                    {isMirrorComponent
+                      ? (isFinite(tel.f) ? `${tel.f > 0 ? "+" : ""}${cm(2 * tel.f)} cm` : "—")
+                      : isFinite(tel.power) ? `${tel.power > 0 ? "+" : ""}${tel.power.toFixed(2)} D` : "—"}
                   </p>
                 </div>
               </div>
@@ -358,13 +364,13 @@ export default function OpticsMirrorLab({ active, theme }) {
                 <div>
                   <p className="text-xs font-medium" style={{ color: CLR_O.muted }}>Image dist (v)</p>
                   <p className="text-sm font-mono font-bold" style={{ color: CLR_O.text }}>
-                    {isFinite(tel.v) ? `${tel.v > 0 ? "+" : ""}${tel.v.toFixed(1)} px` : "∞"}
+                    {isFinite(tel.v) ? `${tel.v > 0 ? "+" : ""}${cm(tel.v)} cm` : "∞"}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs font-medium" style={{ color: CLR_O.muted }}>Image height (Hᵢ)</p>
                   <p className="text-sm font-mono font-bold" style={{ color: CLR_O.text }}>
-                    {isFinite(tel.h_i) ? `${tel.h_i > 0 ? "+" : ""}${tel.h_i.toFixed(1)} px` : "∞"}
+                    {isFinite(tel.h_i) ? `${tel.h_i > 0 ? "+" : ""}${cm(tel.h_i)} cm` : "∞"}
                   </p>
                 </div>
                 <div>
@@ -375,7 +381,7 @@ export default function OpticsMirrorLab({ active, theme }) {
                 </div>
                 <div>
                   <p className="text-xs font-medium" style={{ color: CLR_O.muted }}>Image Scale</p>
-                  <p className="text-sm font-mono font-bold truncate" style={{ color: CLR_O.text }}>
+                  <p className="text-sm font-mono font-bold" style={{ color: CLR_O.text }}>
                     {tel.scaleText || "—"}
                   </p>
                 </div>
@@ -409,7 +415,7 @@ export default function OpticsMirrorLab({ active, theme }) {
                 <div>
                   <p className="text-xs font-medium" style={{ color: CLR_O.muted }}>Orientation</p>
                   <p className="text-sm font-bold" style={{ color: CLR_O.text }}>
-                    {tel.erect ? "Erect (Upright)" : "Inverted (Upside-down)"}
+                    {tel.atInfinity ? "—" : tel.erect ? "Erect (Upright)" : "Inverted (Upside-down)"}
                   </p>
                 </div>
               </div>
@@ -417,7 +423,7 @@ export default function OpticsMirrorLab({ active, theme }) {
           </div>
         )}
         {mode === OM.REFLECT_REFRACT && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+          <div className="phys-cards grid grid-cols-2 gap-2 text-xs">
             {/* CARD 1: Incident Light (Class 10 NCERT) */}
             <div className="flex flex-col gap-1.5 rounded-xl p-3 border shadow-sm"
               style={{ background: CLR_O.panel, borderColor: CLR_O.border }}>
@@ -478,7 +484,7 @@ export default function OpticsMirrorLab({ active, theme }) {
                 <div>
                   <p className="text-xs font-medium" style={{ color: CLR_O.muted }}>Critical Angle (θ_c)</p>
                   <p className="text-sm font-mono font-bold" style={{ color: CLR_O.text }}>
-                    {tel.thetaC !== undefined && !isNaN(tel.thetaC) ? `${tel.thetaC.toFixed(1)}°` : "N/A (n₁ < n₂)"}
+                    {tel.thetaC !== undefined && !isNaN(tel.thetaC) ? `${tel.thetaC.toFixed(1)}°` : "N/A (needs n₁ > n₂)"}
                   </p>
                 </div>
                 <div>
@@ -506,7 +512,7 @@ export default function OpticsMirrorLab({ active, theme }) {
       </div>
 
       {/* RIGHT — parameter sliders */}
-      <div className="w-80 xl:w-88 shrink-0 border-l flex flex-col overflow-y-auto"
+      <div className="phys-right w-64 xl:w-88 shrink-0 border-l flex flex-col overflow-y-auto"
         style={{ borderColor: CLR.border, background: CLR.panel }}>
         <div className="flex flex-col gap-3 p-3.5">
           <AnimatePresence mode="wait">
@@ -517,12 +523,12 @@ export default function OpticsMirrorLab({ active, theme }) {
                 className="flex flex-col gap-3">
                 <HubSection title="Parameters" icon={<Sliders size={13} style={{ color: CLR.accent }} />}>
                   <div className="pt-3 flex flex-col gap-4">
-                    <HubSliderRow label="Focal Length (f)" value={focalLen} min={40} max={300} step={5} unit="px"
-                      hint="Distance to focal point" onChange={setFocalLen} accentColor={CLR.ray} />
-                    <HubSliderRow label="Object Distance" value={Math.min(objDist, maxObjDist)} min={40} max={maxObjDist} step={5} unit="px"
-                      hint="Or drag object on canvas" onChange={setObjDist} accentColor={CLR.object} />
-                    <HubSliderRow label="Object Height" value={objHeight} min={20} max={120} step={5} unit="px"
-                      hint="Adjust height of the object arrow" onChange={setObjHeight} accentColor={CLR.object} />
+                    <HubSliderRow label="Focal Length (f)" value={focalLen / 10} min={4} max={30} step={0.5} unit="cm"
+                      hint="Distance to focal point" onChange={(v) => setFocalLen(Math.round(v * 10))} accentColor={CLR.ray} />
+                    <HubSliderRow label="Object Distance" value={Math.min(objDist, maxObjDist) / 10} min={4} max={Math.floor(maxObjDist / 5) / 2} step={0.5} unit="cm"
+                      hint="Or drag object on canvas" onChange={(v) => setObjDist(Math.round(v * 10))} accentColor={CLR.object} />
+                    <HubSliderRow label="Object Height" value={objHeight / 10} min={2} max={12} step={0.5} unit="cm"
+                      hint="Adjust height of the object arrow" onChange={(v) => setObjHeight(Math.round(v * 10))} accentColor={CLR.object} />
                   </div>
                 </HubSection>
               </motion.div>
@@ -626,7 +632,7 @@ export default function OpticsMirrorLab({ active, theme }) {
                             color:       corrType === opt.key ? (isDark ? CLR_O.corrLens : "#059669") : CLR.muted,
                           }}>
                           <span className="font-bold">{opt.label}</span>
-                          <span className="text-[9px]">{opt.hint}</span>
+                          <span className="text-[11px]">{opt.hint}</span>
                         </button>
                       ))}
                     </div>
@@ -639,7 +645,7 @@ export default function OpticsMirrorLab({ active, theme }) {
                       </motion.div>
                     )}
                     {!corrType && (
-                      <p className="text-[10px]" style={{ color: CLR.muted }}>
+                      <p className="text-[11px]" style={{ color: CLR.muted }}>
                         Select a lens type to begin correction.
                       </p>
                     )}

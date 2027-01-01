@@ -112,10 +112,19 @@ export async function finalizeAnswerScore(
 
   const { data: answer, error: fetchError } = await supabaseAdmin
     .from('exam_answers')
-    .select('id, exam_submission_id, ai_score, exam_submissions!inner(exam_id)')
+    .select('id, exam_submission_id, ai_score, exam_submissions!inner(exam_id), questions(marks)')
     .eq('id', answerId)
-    .single();
+    // The answer must be from THIS exam. Owning some exam is not permission to
+    // mark an answer in somebody else's.
+    .eq('exam_submissions.exam_id', examId)
+    .maybeSingle();
   if (fetchError || !answer) throw new ApiError('NOT_FOUND', 'Answer not found');
+
+  const question = (Array.isArray(answer.questions) ? answer.questions[0] : answer.questions) as { marks: number } | null;
+  const maxMarks = Number(question?.marks ?? 0);
+  if (finalScore > maxMarks) {
+    throw new ApiError('VALIDATION_ERROR', `This question is worth ${maxMarks} mark${maxMarks === 1 ? '' : 's'}. Give ${maxMarks} or less.`);
+  }
 
   const overrodeAi = answer.ai_score !== null && Number(answer.ai_score) !== finalScore;
 

@@ -136,7 +136,7 @@ export const ExamCenter: React.FC<{ accent: Accent }> = ({ accent }) => {
                         <CheckCircle2 size={13} className="text-emerald-500" />
                         {exam.result?.isReviewed
                           ? `Score: ${exam.result.totalScore ?? 0}/${exam.result.maxScore ?? exam.totalMarks}`
-                          : 'Submitted — being graded'}
+                          : 'Submitted — result not out yet'}
                       </p>
                       {exam.result?.autoSubmitted && (
                         <p className="text-xs text-rose-500 font-bold mt-1 flex items-center gap-1"><ShieldAlert size={10} /> Auto-submitted (tab switching)</p>

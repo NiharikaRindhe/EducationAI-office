@@ -25,11 +25,13 @@ export default function LabCanvas({ canvasRef, canvasSize, onResize, onMouseDown
         ref={canvasRef}
         width={canvasSize.w}
         height={canvasSize.h}
-        onMouseDown={onMouseDown}
-        onMouseMove={onMouseMove}
-        onMouseUp={onMouseUp}
+        /* Pointer, not mouse: a finger dragging on a tablet sends no mouse moves. */
+        onPointerDown={onMouseDown}
+        onPointerMove={onMouseMove}
+        onPointerUp={onMouseUp}
+        onPointerCancel={onMouseUp}
         onContextMenu={(e) => e.preventDefault()}
-        style={{ display: "block", width: "100%", height: "100%", cursor: "crosshair" }}
+        style={{ display: "block", width: "100%", height: "100%", cursor: "crosshair", touchAction: "none" }}
       />
     </div>
   );

@@ -2,7 +2,7 @@ import { AnimatePresence } from "framer-motion";
 import { motion } from "framer-motion";
 import {
   Beaker, FlaskConical, Atom, Trash2, Zap, Loader2,
-  CheckCircle2, AlertTriangle, AlertOctagon,
+  CheckCircle2, AlertTriangle, AlertOctagon, Info
 } from "lucide-react";
 import BeakerPill from "./BeakerPill";
 import ReactionTypeBadge from "./ReactionTypeBadge";

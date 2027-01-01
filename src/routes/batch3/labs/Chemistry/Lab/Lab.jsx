@@ -1,10 +1,10 @@
 import { authorizedFetch } from "../../../../../lib/api";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 
 import REACTIONS from "./Reactions";
-import { COMPOUND_RECIPES } from "./ElementDb";
+import { BASIC_ELEMENTS, COMPOUND_RECIPES, MAX_ATOMS } from "./ElementDb";
 import REACTION_TYPES from "./constants/REACTION_TYPES";
 import { checkAnswer, buildFormulaString } from "./utils/formulaUtils";
 import { fetchQuestionsFromDb } from "../../lib/labQuestionStore";
@@ -45,6 +45,7 @@ export default function Lab() {
   const [beaker, setBeaker] = useState([]);
   const [status, setStatus] = useState("idle"); // idle | wrong | correct
   const [score, setScore] = useState(0);
+  const [solvedIds, setSolvedIds] = useState(() => new Set());
   const [attempts, setAttempts] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
@@ -57,6 +58,10 @@ export default function Lab() {
   const [moleculeCount, setMoleculeCount] = useState(1);
   const [builderMoleculeCount, setBuilderMoleculeCount] = useState(1);
   const [activeTab, setActiveTab] = useState("builder");
+  // Goes up whenever the student does something new. A facts card that comes
+  // back late, for a compound made several steps ago, must not cover the screen.
+  const stepRef = useRef(0);
+  useEffect(() => { stepRef.current += 1; }, [activeTab, questionIndex, craftingBeaker.length]);
   const [craftingStatus, setCraftingStatus] = useState("idle");
   const [craftedMessage, setCraftedMessage] = useState("");
 
@@ -455,7 +460,7 @@ export default function Lab() {
 
   /** Update the atomCount of one element in the crafting beaker. */
   const updateAtomCount = (target, newCount) => {
-    const clamped = Math.max(1, Math.min(9, newCount));
+    const clamped = Math.max(1, Math.min(MAX_ATOMS, newCount));
     setCraftingBeaker(prev => prev.map((el, i) => {
       const isMatch = typeof target === "string" ? el.instanceId === target : i === target;
       return isMatch ? { ...el, atomCount: clamped } : el;
@@ -473,30 +478,31 @@ export default function Lab() {
       craftingBeaker.map(el => [el.id, el.atomCount ?? 1])
     );
 
-    // Local check: does the combination match any compound in the current reaction inventory?
-    const matched = reaction.inventory.find(item => {
-      const recipe = COMPOUND_RECIPES[item.id];
-      if (!recipe) return false;
-
-      // If the recipe has atomCounts, do an exact per-element count match
-      if (recipe.atomCounts) {
-        const recipeElems = Object.keys(recipe.atomCounts).sort();
-        const beakerElems = Object.keys(beakerFingerprint).sort();
-        if (recipeElems.join(",") !== beakerElems.join(",")) return false;
-        return recipeElems.every(el => recipe.atomCounts[el] === beakerFingerprint[el]);
-      }
-
-      // Fallback: element-set match (for any recipe without atomCounts)
-      return [...ids].sort().join(",") === [...recipe.elements].sort().join(",");
+    // Known compounds are checked here, atom by atom, so making one never
+    // depends on the AI being on. The AI only adds the facts about it.
+    const matchedId = Object.keys(COMPOUND_RECIPES).find((id) => {
+      const want = COMPOUND_RECIPES[id].atomCounts;
+      const elements = Object.keys(want);
+      return elements.length === Object.keys(beakerFingerprint).length
+        && elements.every((el) => want[el] === beakerFingerprint[el]);
     });
+    const matched = matchedId ? { id: matchedId } : null;
 
+    setLlmError(null);
     if (matched) {
+      // Ready at once. The facts card follows if the AI answers.
+      const compound = COMPOUND_RECIPES[matched.id];
       setCraftingBeaker([]);
+      setCraftedCompounds(prev => prev.includes(matched.id) ? prev : [...prev, matched.id]);
+      setCraftingStatus("success");
+      setCraftedMessage(`Crafted ${compound.label} (${compound.name}) — now in the Builder.`);
+    } else {
+      setIsCrafting(true);
+      setCraftingStatus("idle");
     }
 
-    setIsCrafting(true);
-    setCraftingStatus("idle");
-    setLlmError(null);
+    // +1: emptying the crafting beaker just now counts as a step itself.
+    const step = stepRef.current + (matched ? 1 : 0);
 
     try {
       const elementNames = craftingBeaker.map(b => b.symbol || b.id);
@@ -520,20 +526,19 @@ export default function Lab() {
         throw new Error("The AI model returned an empty or unparseable synthesis output.");
       }
 
-      if (data.success) {
-        // Add to craftedCompounds — use matched.id if it's a known recipe compound,
-        // otherwise derive an id from the formula returned by the API so it still
-        // shows up in the Free Lab Components list.
-        const compoundId = matched?.id ?? (data.formula || attemptedFormula);
-        setCraftedCompounds(prev => prev.includes(compoundId) ? prev : [...prev, compoundId]);
-        setCompoundInfoData(data);
-        setShowCompoundInfo(true);
-        setCraftingStatus(matched ? "success" : "unsupported");
-        setCraftedMessage(
-          matched
-            ? `Crafted ${data.compound_name} — added to inventory!`
-            : `${data.compound_name} crafted! Added to Free Lab components.`
-        );
+      if (data.success || matched) {
+        if (!matched) {
+          // Not one of ours: use the formula the AI gave, so it still shows up
+          // in the Free Lab components.
+          const compoundId = data.formula || attemptedFormula;
+          setCraftedCompounds(prev => prev.includes(compoundId) ? prev : [...prev, compoundId]);
+          setCraftingStatus("unsupported");
+          setCraftedMessage(`${data.compound_name} crafted! Added to Free Lab components.`);
+        }
+        if (data.success && (!matched || stepRef.current === step)) {
+          setCompoundInfoData(data);
+          setShowCompoundInfo(true);
+        }
       } else {
         setFailedElements(elementNames);
         setCraftFailureReason(data.failure_reason);
@@ -543,13 +548,7 @@ export default function Lab() {
       }
     } catch (err) {
       console.error("Craft compound failed:", err);
-      // Graceful fallback if API is unreachable
-      if (matched) {
-        setCraftedCompounds(prev => prev.includes(matched.id) ? prev : [...prev, matched.id]);
-        const compound = COMPOUND_RECIPES[matched.id];
-        setCraftingStatus("success");
-        setCraftedMessage(`Crafted ${compound.label} (${compound.name})!`);
-      } else {
+      if (!matched) {
         setCraftingStatus("wrong");
         setCraftedMessage("AI model failed to synthesize this combination.");
         const isNetworkError = err.name === "TypeError" || err.message?.includes("fetch");
@@ -570,6 +569,7 @@ export default function Lab() {
 
   // ── Reaction check ────────────────────────────────────────────────────────
   const checkReaction = () => {
+    if (status === "correct") { setShowExplanation(true); return; }
     // Compare the IDs of items currently in the beaker against the
     // reaction's correctReactants list (order-independent).
     const beakerIds = beaker.map(item => item.id);
@@ -577,7 +577,11 @@ export default function Lab() {
 
     if (correct) {
       setStatus("correct");
-      setScore(prev => prev + 1);
+      // A question counts once, however many times it is answered.
+      if (!solvedIds.has(reaction.id)) {
+        setSolvedIds(prev => new Set(prev).add(reaction.id));
+        setScore(prev => prev + 1);
+      }
       setTimeout(() => setShowExplanation(true), 400);
     } else {
       setStatus("wrong");
@@ -608,7 +612,7 @@ export default function Lab() {
   };
 
   const handleRestart = () => {
-    setQuestionIndex(0); setScore(0);
+    setQuestionIndex(0); setScore(0); setSolvedIds(new Set());
     setCraftedCompounds([]); // clear crafted compounds on full restart only
     resetQuestion();
   };
@@ -717,7 +721,7 @@ export default function Lab() {
       />
 
       {/* ── Main grid ───────────────────────────────────────────────────── */}
-      <main className={`flex-1 min-h-0 w-full px-4 py-3 grid grid-cols-1 ${activeTab === "free" ? "lg:grid-cols-[260px_1fr]" : "lg:grid-cols-[260px_1fr_300px]"
+      <main className={`flex-1 min-h-0 w-full px-4 py-3 grid ${activeTab === "free" ? "grid-cols-[250px_minmax(0,1fr)]" : "grid-cols-[250px_minmax(0,1fr)] lg:grid-cols-[250px_minmax(0,1fr)_230px] xl:grid-cols-[260px_minmax(0,1fr)_300px]"
         } gap-3 overflow-hidden`}>
 
         <InventoryPanel
@@ -782,6 +786,7 @@ export default function Lab() {
         />
 
         {activeTab !== "free" && (
+          <div className="hidden lg:contents">
           <ReactionTypesPanel
             currentType={reaction.type}
             questionIndex={questionIndex}
@@ -791,6 +796,7 @@ export default function Lab() {
             onSelectQuestion={handleSelectQuestion}
             theme={theme}
           />
+          </div>
         )}
 
       </main>

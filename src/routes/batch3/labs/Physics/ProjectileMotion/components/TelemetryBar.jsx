@@ -16,13 +16,13 @@ function formatEnergy(valueJ) {
 function MetricCell({ label, value, unit, accent }) {
   return (
     <div
-      className="flex items-center justify-between py-2 px-2.5 rounded-lg transition-colors border"
+      className="flex flex-col 2xl:flex-row 2xl:items-center 2xl:justify-between gap-0.5 py-1.5 px-2.5 rounded-lg transition-colors border min-w-0"
       style={{ background: CLR.bg, borderColor: CLR.border }}
     >
-      <span className="text-xs sm:text-[13px] font-medium" style={{ color: CLR.muted }}>
+      <span className="text-xs font-medium leading-tight" style={{ color: CLR.muted }}>
         {label}
       </span>
-      <div className="text-right font-mono font-bold text-sm sm:text-base tabular-nums" style={{ color: CLR.text }}>
+      <div className="font-mono font-bold text-sm sm:text-base tabular-nums whitespace-nowrap leading-tight" style={{ color: CLR.text }}>
         {value}
         <span className="text-xs font-normal ml-1" style={{ color: CLR.muted }}>
           {unit}
@@ -97,7 +97,7 @@ export default function TelemetryBar({ telemetry, gravity }) {
   const statusText = tel.status === "flying" ? "In Flight" : tel.status === "landed" ? "Landed" : tel.status === "paused" ? "Paused" : "Preview";
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 w-full">
+    <div className="phys-cards grid grid-cols-3 gap-3 w-full">
 
       {/* CARD 1: TRAJECTORY STATS */}
       <TelemetrySubCard

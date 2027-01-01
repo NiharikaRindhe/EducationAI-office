@@ -2,7 +2,7 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import {
   DT, PARTICLE_COLS, GRAPH_POINTS, MEDIUM_PRESETS, BOUNDARY, MISSION,
   DEFAULT_FREQ, DEFAULT_AMP, DEFAULT_PHASE_DEG, DEFAULT_TEMP_C,
-  computeSpeedOfSound,
+  computeSpeedOfSound, visibleSpanMetres,
 } from "../constants/soundConstants";
 import {
   clearCanvas, drawDotGrid, drawTankBorder, drawSpeaker,
@@ -38,7 +38,9 @@ function computeDisplacementNorm(xNorm, t, A, f, phaseRad, vNorm, isRigid) {
   const fwd = A * Math.sin(2 * Math.PI * f * (t - xNorm / vNorm) + phaseRad);
   if (!isRigid) return fwd;
   // Reflected wave: travels from wall (x=1) back leftward, inverted phase
-  const reflected = -A * Math.sin(2 * Math.PI * f * (t + xNorm / vNorm) + phaseRad);
+  // (2 − x) is the distance already travelled: out to the wall and back. This
+  // keeps the air touching the wall still, as a rigid wall must.
+  const reflected = -A * Math.sin(2 * Math.PI * f * (t - (2 - xNorm) / vNorm) + phaseRad);
   return fwd + reflected;
 }
 
@@ -163,9 +165,7 @@ export function useSoundSimulation({ tankCanvasRef, graphCanvasRef, canvasSize, 
     const actualV  = computeSpeedOfSound(mediumRef.current, tempRef.current);
     // v_norm: scale speed to keep wave pattern visible regardless of actual m/s
     // We map gas→0.6, liquid→1.2, solid→2.8 in normalised units, then bias by temp ratio
-    const vNormBase = { gas: 0.6, liquid: 1.2, solid: 2.8 };
-    const vBase     = vNormBase[mediumRef.current] || 0.6;
-    const vNorm     = vBase * (actualV / medium.vRef);
+    const vNorm     = medium.vNorm * (actualV / medium.vRef);
     const mission  = missionRef.current;
 
     // ── Compute particle displacement array (discrete columns) ──────────────
@@ -239,7 +239,7 @@ export function useSoundSimulation({ tankCanvasRef, graphCanvasRef, canvasSize, 
       mission === MISSION.RESONANCE ? graphTargetArrRef.current : null,
       mission === MISSION.CANCEL    ? graphNoiseArrRef.current  : null,
     );
-    drawGraphLabels(gctx, 0, 0, gW, gH, wavelength, actualV, f);
+    drawGraphLabels(gctx, 0, 0, gW, gH, wavelength, actualV, visibleSpanMetres(mediumRef.current));
   }, [tankCanvasRef, graphCanvasRef, buildNoise, isDark]);
 
   // ─── RAF loop ─────────────────────────────────────────────────────────────
@@ -280,7 +280,7 @@ export function useSoundSimulation({ tankCanvasRef, graphCanvasRef, canvasSize, 
     const boundary  = boundaryRef.current;
     const v         = computeSpeedOfSound(mediumKey, tempC);
     const wl        = f > 0 ? (v / f) : 0;
-    const totalSpatialSpanMeters = Math.max(1, f * 1.5) * wl;
+    const totalSpatialSpanMeters = visibleSpanMetres(mediumKey);
 
     const period = f > 0 ? (1 / f) : 0;
     const omega  = 2 * Math.PI * f;

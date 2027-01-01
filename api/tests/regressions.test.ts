@@ -206,6 +206,48 @@ describe('exams', () => {
     await api(teacher, `/teacher/exams/${exam.id}/results-released`, { method: 'POST', body: JSON.stringify({ released: true }) });
     expect((await mine()).result).not.toBeNull();
   });
+
+  const send = async (method: string, path: string, body: object) => {
+    const r = await api(teacher, path, { method, body: JSON.stringify(body) });
+    return { ...((await r.json().catch(() => ({}))) as { id: string }), status: r.status };
+  };
+
+  it('limits marks to what the question is worth, and to answers in that exam', async () => {
+    const make = async () => {
+      const e = await send('POST', '/teacher/exams', { title: 'ZZ-ISO marks', subject: 'Science', classNum: 6 });
+      const q = await send('POST', `/teacher/exams/${e.id}/questions`, { type: 'short_answer', text: 'Why?', marks: 2 });
+      const { data: sub } = await sb.from('exam_submissions').insert({ exam_id: e.id, student_id: f.studentA1.id, question_seed: 'x', submitted_at: new Date().toISOString() }).select('id').single();
+      const { data: ans } = await sb.from('exam_answers').insert({ exam_submission_id: sub!.id, question_id: q.id, student_answer: 'Because.' }).select('id').single();
+      return { examId: e.id, submissionId: sub!.id as string, answerId: ans!.id as string };
+    };
+    const one = await make();
+    const two = await make();
+    try {
+      const mark = (examId: string, answerId: string, finalScore: number) => send('PUT', `/teacher/exams/${examId}/answers/${answerId}/score`, { finalScore });
+      expect((await mark(one.examId, one.answerId, 99)).status).toBe(422);
+      expect((await mark(one.examId, two.answerId, 1)).status).toBe(404);
+      expect((await mark(one.examId, one.answerId, 2)).status).toBe(204);
+    } finally {
+      for (const x of [one, two]) {
+        await sb.from('exam_answers').delete().eq('id', x.answerId);
+        await sb.from('exam_submissions').delete().eq('id', x.submissionId);
+        await sb.from('exams').delete().eq('id', x.examId);
+      }
+    }
+  });
+
+  it('refuses a computer-marked question that has no right answer', async () => {
+    const e = await send('POST', '/teacher/exams', { title: 'ZZ-ISO keys', subject: 'Science', classNum: 6 });
+    try {
+      const add = async (q: object) => (await send('POST', `/teacher/exams/${e.id}/questions`, { text: 'A question', marks: 1, ...q })).status;
+      expect(await add({ type: 'true_false' })).toBe(422);
+      expect(await add({ type: 'fill_blank' })).toBe(422);
+      expect(await add({ type: 'mcq', options: [{ id: 'a', text: 'x', isCorrect: false }, { id: 'b', text: 'y', isCorrect: false }] })).toBe(422);
+      expect(await add({ type: 'true_false', correctAnswer: 'True' })).toBeLessThan(300);
+    } finally {
+      await sb.from('exams').delete().eq('id', e.id);
+    }
+  });
 });
 
 describe('tasks and timetable', () => {

@@ -108,7 +108,7 @@ export default function InventoryCard({ item, onAdd, disabled, isLocked, showAto
 
       {/* Name */}
       <span
-        className={`text-[10px] font-semibold text-center leading-tight tracking-wide ${
+        className={`text-[11px] font-semibold text-center leading-tight tracking-wide ${
           isDark ? "text-slate-100" : "text-slate-600"
         }`}
       >

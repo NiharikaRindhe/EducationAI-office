@@ -210,7 +210,7 @@ export default function BiologyModule() {
                 <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-teal-600 dark:text-teal-400">
                   Class 9–10 Biology
                 </span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono border ${
                   isDark
                     ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
                     : "bg-emerald-50 text-emerald-700 border-emerald-200"
@@ -282,7 +282,7 @@ export default function BiologyModule() {
       </header>
 
       {/* ── MAIN WORKSPACE CONTENT ─────────────────────────────────────────────────── */}
-      <div className="flex-1 flex overflow-hidden min-w-0 relative">
+      <div className="bio-work flex-1 flex overflow-hidden min-w-0 relative">
         {/* Navigation Sidebar */}
         <SidebarNav
           activeTopicId={activeTopicId}

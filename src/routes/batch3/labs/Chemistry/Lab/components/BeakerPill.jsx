@@ -1,3 +1,4 @@
+import { MAX_ATOMS } from "../ElementDb";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { FormulaText } from "../utils/formulaUtils";
@@ -121,7 +122,7 @@ export default function BeakerPill({
       <button
         type="button"
         onClick={handleIncrement}
-        disabled={currentCount >= 9}
+        disabled={currentCount >= (isCrafter ? MAX_ATOMS : 9)}
         className={`${stepBtn} pr-1`}
         style={{ color: isDark ? item.color : item.dark }}
         title={useAtomStepper ? "Increase atom count" : "Increase molecule count"}

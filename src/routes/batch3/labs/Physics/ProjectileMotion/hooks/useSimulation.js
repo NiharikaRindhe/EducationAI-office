@@ -299,10 +299,12 @@ export function useSimulation({
     const prevVx = s.vx;
     const prevVy = s.vy;
 
+    // Exact for steady acceleration, so without air the flight agrees with the
+    // formula card (it landed at 40.5 m where the formula gives 40.77 m).
+    s.x  += s.vx * DT + 0.5 * ax * DT * DT;
+    s.y  += s.vy * DT + 0.5 * ay * DT * DT;
     s.vx += ax * DT;
     s.vy += ay * DT;
-    s.x  += s.vx * DT;
-    s.y  += s.vy * DT;
     timeRef.current += DT;
 
     pathRef.current.push({ x: s.x, y: s.y });

@@ -150,7 +150,26 @@ export const COMPOUND_RECIPES = {
   CaO:    { label: "CaO",    name: "Calcium Oxide",       elements: ["Ca", "O"],         atomCounts: { Ca: 1, O: 1 } },
   Na2CO3: { label: "Na₂CO₃", name: "Sodium Carbonate",    elements: ["Na", "C", "O"],    atomCounts: { Na: 2, C: 1, O: 3 } },
   H2SO4:  { label: "H₂SO₄",  name: "Sulfuric Acid",       elements: ["H", "S", "O"],     atomCounts: { H: 2, S: 1, O: 4 } },
-  HNO3:   { label: "HNO₃",   name: "Nitric Acid",         elements: ["H", "N", "O"],     atomCounts: { H: 1, N: 1, O: 3 } }
+  HNO3:   { label: "HNO₃",   name: "Nitric Acid",         elements: ["H", "N", "O"],     atomCounts: { H: 1, N: 1, O: 3 } },
+  // Needed by the questions in Reactions.js. Without a recipe a question cannot be finished.
+  HgO:    { label: "HgO",    name: "Mercury(II) Oxide",   elements: ["Hg", "O"],         atomCounts: { Hg: 1, O: 1 } },
+  KClO3:  { label: "KClO₃",  name: "Potassium Chlorate",  elements: ["K", "Cl", "O"],    atomCounts: { K: 1, Cl: 1, O: 3 } },
+  CuCl2:  { label: "CuCl₂",  name: "Copper(II) Chloride", elements: ["Cu", "Cl"],        atomCounts: { Cu: 1, Cl: 2 } },
+  BaCl2:  { label: "BaCl₂",  name: "Barium Chloride",     elements: ["Ba", "Cl"],        atomCounts: { Ba: 1, Cl: 2 } },
+  Na2SO4: { label: "Na₂SO₄", name: "Sodium Sulfate",      elements: ["Na", "S", "O"],    atomCounts: { Na: 2, S: 1, O: 4 } },
+  KI:     { label: "KI",     name: "Potassium Iodide",    elements: ["K", "I"],          atomCounts: { K: 1, I: 1 } },
+  PbNO32: { label: "Pb(NO₃)₂", name: "Lead(II) Nitrate",  elements: ["Pb", "N", "O"],    atomCounts: { Pb: 1, N: 2, O: 6 } },
+  BaOH2:  { label: "Ba(OH)₂", name: "Barium Hydroxide",   elements: ["Ba", "O", "H"],    atomCounts: { Ba: 1, O: 2, H: 2 } },
+  C2H5OH: { label: "C₂H₅OH", name: "Ethanol",             elements: ["C", "H", "O"],     atomCounts: { C: 2, H: 6, O: 1 } },
+  C6H12O6:{ label: "C₆H₁₂O₆", name: "Glucose",            elements: ["C", "H", "O"],     atomCounts: { C: 6, H: 12, O: 6 } },
+  ZnCl2:  { label: "ZnCl₂",  name: "Zinc Chloride",       elements: ["Zn", "Cl"],        atomCounts: { Zn: 1, Cl: 2 } },
+  KCl:    { label: "KCl",    name: "Potassium Chloride",  elements: ["K", "Cl"],         atomCounts: { K: 1, Cl: 1 } },
+  KOH:    { label: "KOH",    name: "Potassium Hydroxide", elements: ["K", "O", "H"],     atomCounts: { K: 1, O: 1, H: 1 } },
+  SO2:    { label: "SO₂",    name: "Sulfur Dioxide",      elements: ["S", "O"],          atomCounts: { S: 1, O: 2 } },
+  NH3:    { label: "NH₃",    name: "Ammonia",             elements: ["N", "H"],          atomCounts: { N: 1, H: 3 } }
 };
+
+/** Most atoms of one element a compound may hold. Glucose has 12 hydrogens. */
+export const MAX_ATOMS = 12;
 
 

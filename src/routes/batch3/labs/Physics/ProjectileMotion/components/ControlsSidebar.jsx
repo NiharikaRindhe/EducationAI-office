@@ -35,7 +35,7 @@ export default function ControlsSidebar({
 }) {
   return (
     <div
-      className="w-80 xl:w-88 shrink-0 border-l flex flex-col overflow-y-auto"
+      className="phys-right w-64 xl:w-88 shrink-0 border-l flex flex-col overflow-y-auto"
       style={{ borderColor: CLR.border, background: CLR.panel }}
     >
       <div className="flex flex-col gap-3 p-3.5">
@@ -94,7 +94,7 @@ export default function ControlsSidebar({
                     >
                       {preset.icon} {preset.label}
                       {key !== "custom" && (
-                        <span className="block text-[10px] font-mono mt-0.5">
+                        <span className="block text-[11px] font-mono mt-0.5">
                           {preset.value} m/s²
                         </span>
                       )}

@@ -10,15 +10,15 @@ function MetricItem({ label, value, unit, accent, subtitle }) {
       className="flex flex-col gap-0.5 rounded-lg p-2.5 border transition-all"
       style={{ background: CLR.bg, borderColor: CLR.border }}
     >
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
         <span
-          className="text-xs font-medium leading-none"
+          className="text-xs font-medium leading-tight"
           style={{ color: CLR.muted }}
         >
           {label}
         </span>
         {subtitle && (
-          <span className="text-[10px] font-mono font-semibold" style={{ color: CLR.muted }}>{subtitle}</span>
+          <span className="text-[11px] font-mono font-semibold" style={{ color: CLR.muted }}>{subtitle}</span>
         )}
       </div>
       <span
@@ -195,7 +195,7 @@ export default function TelemetryPanel({ telemetry, slipAngle, STATES }) {
             transition={{ duration: 0.2, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <div className="pt-3 border-t grid grid-cols-1 md:grid-cols-3 gap-3 mt-1" style={{ borderColor: CLR.border }}>
+            <div className="phys-cards pt-3 border-t grid grid-cols-3 gap-3 mt-1" style={{ borderColor: CLR.border }}>
               
               {/* ── CARD 1: Motion & Kinematics ── */}
               <div className="flex flex-col gap-2 rounded-xl p-3 border" style={{ background: CLR.bg, borderColor: CLR.border }}>
@@ -223,7 +223,7 @@ export default function TelemetryPanel({ telemetry, slipAngle, STATES }) {
                       value={actualMaxSpeed.toFixed(2)}
                       unit="m/s"
                       accent={CLR.neon}
-                      subtitle="Terminal"
+                      subtitle="At the bottom"
                     />
                   ) : (
                     <MetricItem
@@ -275,11 +275,11 @@ export default function TelemetryPanel({ telemetry, slipAngle, STATES }) {
                   />
 
                   <MetricItem
-                    label="Friction (f_k)"
+                    label="Friction (f)"
                     value={fFriction.toFixed(1)}
                     unit="N"
                     accent={CLR.friction}
-                    subtitle={isSliding ? "Kinetic" : "Static Bal."}
+                    subtitle={fNet > 0.05 || isSliding || isDone ? "Kinetic" : "Static"}
                   />
                     
                       <MetricItem

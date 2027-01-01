@@ -29,7 +29,7 @@ export default function HubSliderRow({ label, value, min, max, step = 1, unit, o
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-col flex-1 min-w-0 pr-1">
           <span className="text-xs font-semibold leading-tight break-words" style={{ color: CLR.text }}>{label}</span>
-          {hint && <span className="text-[10px] leading-tight block mt-0.5" style={{ color: CLR.muted }}>{hint}</span>}
+          {hint && <span className="text-[11px] leading-tight block mt-0.5" style={{ color: CLR.muted }}>{hint}</span>}
         </div>
         <div className="flex items-center justify-end gap-1 shrink-0">
           <div

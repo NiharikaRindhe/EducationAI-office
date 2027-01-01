@@ -36,7 +36,7 @@ export default function SoundControlPanel({
 
   return (
     <div
-      className="w-80 xl:w-88 shrink-0 border-l flex flex-col overflow-y-auto"
+      className="phys-right w-64 xl:w-88 shrink-0 border-l flex flex-col overflow-y-auto"
       style={{ borderColor: CLR.border, background: CLR.panel }}
     >
       <div className="flex flex-col gap-3 p-3.5">
@@ -148,7 +148,7 @@ export default function SoundControlPanel({
                 }}
               >
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-semibold tracking-wide" style={{ color: CLR.muted }}>
+                  <span className="text-[11px] font-semibold tracking-wide" style={{ color: CLR.muted }}>
                     Speed of Sound (v)
                   </span>
                   <span className="text-[11px] font-medium" style={{ color: CLR.text }}>
@@ -159,7 +159,7 @@ export default function SoundControlPanel({
                   <span className="text-sm font-mono font-bold tabular-nums" style={{ color: preset?.color ?? CLR.wave }}>
                     {liveV} m/s
                   </span>
-                  <p className="text-[9px] font-mono" style={{ color: CLR.muted }}>
+                  <p className="text-[11px] font-mono" style={{ color: CLR.muted }}>
                     {(liveV * 3.6).toFixed(0)} km/h
                   </p>
                 </div>

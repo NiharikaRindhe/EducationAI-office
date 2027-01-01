@@ -6,7 +6,7 @@ export default function HubToggle({ label, value, onChange, hint }) {
     <div className="flex items-start justify-between gap-3">
       <div className="flex flex-col">
         <span className="text-xs font-medium" style={{ color: CLR.muted }}>{label}</span>
-        {hint && <span className="text-[10px]" style={{ color: CLR.muted }}>{hint}</span>}
+        {hint && <span className="text-[11px]" style={{ color: CLR.muted }}>{hint}</span>}
       </div>
       <button onClick={() => onChange(!value)}
         className="relative w-10 h-5 rounded-full shrink-0 transition-colors duration-200 focus:outline-none"

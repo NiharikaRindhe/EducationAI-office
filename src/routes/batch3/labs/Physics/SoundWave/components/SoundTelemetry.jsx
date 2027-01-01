@@ -45,7 +45,7 @@ export default function SoundTelemetry({ telemetry, sonarGuess, setSonarGuess, o
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+      <div className="phys-cards grid grid-cols-2 gap-2.5 text-xs">
         {/* CARD 1: WAVE CHARACTERISTICS (Class 9 NCERT) */}
         <div className="flex flex-col gap-1.5 rounded-xl p-3 border shadow-sm"
           style={{ background: CLR.panel, borderColor: CLR.border }}>

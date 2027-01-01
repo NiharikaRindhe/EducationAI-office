@@ -357,7 +357,7 @@ function InteractiveHotspots({
             {/* Revealed label tooltip when showLabels is false and hotspot is hovered/selected */}
             {!showLabels && (isHovered || isSelected) && mode === "study" && (
               <div
-                className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 rounded bg-slate-900 text-emerald-300 text-[10px] font-bold whitespace-nowrap shadow-lg border border-emerald-500/40 pointer-events-none z-30"
+                className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 rounded bg-slate-900 text-emerald-300 text-[11px] font-bold whitespace-nowrap shadow-lg border border-emerald-500/40 pointer-events-none z-30"
               >
                 {comp.label}
               </div>
@@ -447,7 +447,7 @@ function QuizInventory({ components, solvedIds, inventoryFeedback, onSelect, tes
           <p className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
             Word Bank
           </p>
-          <p className="text-[10px] font-mono text-slate-400">
+          <p className="text-[11px] font-mono text-slate-400">
             {solvedCount} / {total}
           </p>
         </div>
@@ -570,7 +570,7 @@ function QuizInventory({ components, solvedIds, inventoryFeedback, onSelect, tes
           isDark ? "bg-slate-950/80 border-slate-800" : "bg-white border-slate-200"
         }`}
       >
-        <p className="text-[10px] text-slate-400">
+        <p className="text-[11px] text-slate-400">
           {isComplete ? "Completed!" : <>Click a name for <span className="text-amber-500 font-bold">?</span> box</>}
         </p>
       </div>
@@ -847,7 +847,7 @@ export default function DiagramViewer({
 
           {/* Bottom hint bar */}
           {/* <div
-            className="absolute bottom-0 left-0 right-0 h-8 flex items-center px-4 text-[10px] border-t bg-slate-50/95 border-slate-200 text-slate-600"
+            className="absolute bottom-0 left-0 right-0 h-8 flex items-center px-4 text-[11px] border-t bg-slate-50/95 border-slate-200 text-slate-600"
           >
             {mode === "study" ? (
               showLabels ? (

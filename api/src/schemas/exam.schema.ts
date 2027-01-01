@@ -21,6 +21,18 @@ export const addQuestionSchema = z.object({
   marks: z.number().int().min(1).max(20).default(1),
   rubric: z.string().optional(),
   aiScoring: z.boolean().default(true),
+}).superRefine((q, ctx) => {
+  // These types are marked by the computer. Saved without a key, every student
+  // who answers is marked wrong, and nobody finds out until results are out.
+  if (q.type === 'mcq' && (q.options ?? []).filter((o) => o.isCorrect).length !== 1) {
+    ctx.addIssue({ code: 'custom', path: ['options'], message: 'Mark exactly one option as correct.' });
+  }
+  if (q.type === 'true_false' && !/^(true|false)$/i.test(q.correctAnswer?.trim() ?? '')) {
+    ctx.addIssue({ code: 'custom', path: ['correctAnswer'], message: 'Choose True or False as the correct answer.' });
+  }
+  if (q.type === 'fill_blank' && !q.correctAnswer?.trim()) {
+    ctx.addIssue({ code: 'custom', path: ['correctAnswer'], message: 'Write the correct answer for the blank.' });
+  }
 });
 
 export const addFromBankSchema = z.object({

@@ -127,7 +127,7 @@ function ProductsTab({ products, isDark }) {
             </span>
             <p className={`text-sm font-semibold truncate ${isDark ? "text-emerald-200" : "text-emerald-900"}`}>{product}</p>
           </div>
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded shrink-0 border ${
+          <span className={`text-[11px] font-bold px-2 py-0.5 rounded shrink-0 border ${
             isDark ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300" : "bg-emerald-100 border-emerald-200 text-emerald-800"
           }`}>
             Saved to Library ✓
@@ -207,7 +207,7 @@ export default function FreeReactionModal({ data, reactantLabels, onClose, theme
                 {/* Reactants pill */}
                 <div className="mt-1.5 flex flex-wrap gap-1">
                   {reactantLabels.map((label, i) => (
-                    <span key={i} className="px-2 py-0.5 rounded bg-white/20 text-white text-[10px] font-bold font-mono">
+                    <span key={i} className="px-2 py-0.5 rounded bg-white/20 text-white text-[11px] font-bold font-mono">
                       {label}
                     </span>
                   ))}

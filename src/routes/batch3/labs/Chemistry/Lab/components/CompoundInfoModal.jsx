@@ -85,7 +85,7 @@ function PropertiesTab({ properties, isDark }) {
           }`}>
             <div className="flex items-center gap-1.5 mb-1">
               <PIcon size={10} className="text-slate-400" />
-              <p className="text-[10px] font-semibold text-slate-400">{label}</p>
+              <p className="text-[11px] font-semibold text-slate-400">{label}</p>
             </div>
             <p className={`text-xs font-semibold font-mono ${isDark ? "text-slate-100" : "text-slate-800"}`}>{value}</p>
           </div>
@@ -111,7 +111,7 @@ function UsesTab({ uses, isDark }) {
         <div key={i} className={`flex items-start gap-2.5 p-3 rounded-md border ${
           isDark ? "bg-sky-950/30 border-sky-800/50" : "bg-blue-50 border-blue-200"
         }`}>
-          <span className="w-5 h-5 rounded-full bg-sky-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-sky-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
             {i + 1}
           </span>
           <p className={`text-xs leading-relaxed ${isDark ? "text-sky-200" : "text-blue-900"}`}>{use}</p>

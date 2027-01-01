@@ -334,10 +334,12 @@ const SubjectiveScorer: React.FC<{
   const [score, setScore] = useState<string>(answer.final_score !== null ? String(answer.final_score) : answer.ai_score !== null ? String(answer.ai_score) : '');
   const [note, setNote] = useState(answer.teacher_note ?? '');
   const [isSaving, setIsSaving] = useState(false);
+  const [problem, setProblem] = useState('');
 
   const handleSave = async () => {
     const value = Number(score);
-    if (Number.isNaN(value) || value < 0 || value > maxMarks) return;
+    if (Number.isNaN(value) || value < 0 || value > maxMarks) { setProblem(`Give a mark from 0 to ${maxMarks}.`); return; }
+    setProblem('');
     setIsSaving(true);
     try {
       await onSave(answer.id, value, note);
@@ -375,6 +377,7 @@ const SubjectiveScorer: React.FC<{
           {answer.final_score !== null ? 'Update' : 'Confirm'}
         </button>
         {answer.final_score !== null && <span className="text-[10px] font-bold text-emerald-600">✓ Finalized: {answer.final_score}</span>}
+        {problem && <p role="alert" className="w-full text-xs font-bold text-rose-600">{problem}</p>}
       </div>
     </div>
   );
